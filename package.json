@@ -1,0 +1,12 @@
+{
+  "name": "taren-ai",
+  "version": "1.0.0",
+  "description": "Taren AI",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^34.0.0"
+  }
+}
