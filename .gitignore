@@ -1,0 +1,22 @@
+
+# Claves privadas
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Base de datos y datos privados
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db

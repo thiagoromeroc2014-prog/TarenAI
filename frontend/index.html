@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171717">
+    <title>Taren AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- BARRA LATERAL -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">T</div>
+                    <span>TAREN <small>AI</small></span>
+                </div>
+
+                <button class="icon-button close-sidebar" id="closeSidebar" aria-label="Cerrar menú">
+                    ×
+                </button>
+            </div>
+
+            <button class="new-chat" id="newChat">
+                <span>＋</span> Nuevo chat
+            </button>
+
+            <div class="sidebar-section">
+                <span class="section-title">RECENTES</span>
+                <div class="history" id="history">
+                    <p class="empty-history">Tus conversaciones aparecerán aquí.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+                <button class="settings-button" id="settingsButton">
+                    <span>⚙</span>
+                    Configuración
+                </button>
+
+                <div class="profile">
+                    <div class="avatar">T</div>
+                    <div class="profile-info">
+                        <strong>Taren AI</strong>
+                        <span>Asistente personal</span>
+                    </div>
+                    <span class="profile-menu">···</span>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main">
+
+            <header class="topbar">
+                <button class="icon-button menu-button" id="menuButton" aria-label="Abrir menú">
+                    ☰
+                </button>
+
+                <div class="model-selector">
+                    <strong>Taren AI</strong>
+                    <span class="version">1.0</span>
+                    <span class="arrow">⌄</span>
+                </div>
+
+                <button class="icon-button" id="themeButton" aria-label="Cambiar apariencia">
+                    ◐
+                </button>
+            </header>
+
+            <!-- BIENVENIDA -->
+            <section class="welcome" id="welcome">
+
+                <div class="welcome-logo">T</div>
+
+                <h1>¿En qué puedo ayudarte?</h1>
+
+                <p>
+                    Soy Taren, tu asistente de inteligencia artificial.
+                    Analicemos tus ideas.
+                </p>
+
+                <div class="suggestions">
+
+                    <button class="suggestion" data-prompt="Explícame cómo funciona la inteligencia artificial.">
+                        <span>✧</span>
+                        <strong>Aprender algo</strong>
+                        <small>Explorar nuevos conocimientos</small>
+                    </button>
+
+                    <button class="suggestion" data-prompt="Ayúdame a crear un proyecto de programación.">
+                        <span>⌘</span>
+                        <strong>Programar</strong>
+                        <small>Desarrollar una idea</small>
+                    </button>
+
+                    <button class="suggestion" data-prompt="Analiza esta idea y sus posibles ventajas y desventajas.">
+                        <span>◈</span>
+                        <strong>Analizar</strong>
+                        <small>Examinar información</small>
+                    </button>
+
+                    <button class="suggestion" data-prompt="Ayúdame a escribir un documento profesional.">
+                        <span>▤</span>
+                        <strong>Escribir</strong>
+                        <small>Crear contenido</small>
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- MENSAJES -->
+            <section class="chat-messages" id="chatMessages" aria-live="polite">
+            </section>
+
+            <!-- ÁREA DE ESCRITURA -->
+            <footer class="composer-area">
+
+                <div class="composer">
+
+                    <input type="file" id="fileInput" hidden>
+
+                    <button class="attach-button" id="attachButton" aria-label="Adjuntar archivo">
+                        ＋
+                    </button>
+
+                    <textarea
+                        id="messageInput"
+                        placeholder="Escribe tu mensaje a Taren..."
+                        rows="1"
+                    ></textarea>
+
+                    <button class="send-button" id="sendButton" aria-label="Enviar mensaje">
+                        ↑
+                    </button>
+
+                </div>
+
+                <div class="composer-footer">
+                    <span> Taren AI puede cometer errores. Verifica la información importante.</span>
+                </div>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- MODAL DE CONFIGURACIÓN -->
+    <div class="modal-overlay" id="settingsModal">
+
+        <div class="settings-modal">
+
+            <div class="modal-header">
+                <h2>Configuración</h2>
+                <button class="icon-button" id="closeSettings">×</button>
+            </div>
+
+            <div class="settings-content">
+
+                <h3>Apariencia</h3>
+                <p>Personaliza cómo se ve Taren AI.</p>
+
+                <div class="theme-options">
+
+                    <button class="theme-option" data-theme="light">
+                        <span>☀</span>
+                        Claro
+                    </button>
+
+                    <button class="theme-option" data-theme="dark">
+                        <span>☾</span>
+                        Oscuro
+                    </button>
+
+                    <button class="theme-option" data-theme="system">
+                        <span>⚙</span>
+                        Automático
+                    </button>
+
+                </div>
+
+                <div class="settings-divider"></div>
+
+                <h3>Acerca de Taren AI</h3>
+                <p>Versión 1.0.0</p>
+                <p>Una inteligencia artificial en desarrollo.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

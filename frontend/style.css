@@ -1,0 +1,628 @@
+
+/* =================================
+   TAREN AI - DISEÑO PRINCIPAL
+================================= */
+
+:root {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color-scheme: dark;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s;
+}
+
+body[data-theme="dark"] {
+    --background: #171717;
+    --sidebar: #202020;
+    --surface: #262626;
+    --surface-hover: #303030;
+    --text: #eeeeee;
+    --muted: #999999;
+    --border: #343434;
+    --accent: #d7d7d7;
+    --accent-text: #171717;
+}
+
+body[data-theme="light"] {
+    --background: #ffffff;
+    --sidebar: #f7f7f7;
+    --surface: #f3f3f3;
+    --surface-hover: #eaeaea;
+    --text: #242424;
+    --muted: #777777;
+    --border: #e5e5e5;
+    --accent: #252525;
+    --accent-text: #ffffff;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+}
+
+.app {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 265px;
+    min-width: 265px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding: 0 5px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: 1.2px;
+}
+
+.brand small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.brand-icon,
+.welcome-logo {
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 800;
+}
+
+.brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+}
+
+.icon-button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    font-size: 20px;
+}
+
+.icon-button:hover {
+    background: var(--surface-hover);
+}
+
+.close-sidebar,
+.menu-button {
+    display: none;
+}
+
+.new-chat {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 11px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.new-chat:hover {
+    background: var(--surface-hover);
+}
+
+.new-chat span {
+    font-size: 19px;
+    margin-right: 8px;
+}
+
+.sidebar-section {
+    margin-top: 35px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.section-title {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.1px;
+    font-weight: 700;
+    padding: 0 9px 13px;
+}
+
+.empty-history {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 8px;
+}
+
+.history-item {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 11px 10px;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-item:hover,
+.history-item.active {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.sidebar-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+}
+
+.settings-button {
+    width: 100%;
+    background: transparent;
+    border: none;
+    text-align: left;
+    padding: 11px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.settings-button:hover {
+    background: var(--surface-hover);
+}
+
+.settings-button span {
+    margin-right: 9px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 5px 0;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface-hover);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    font-size: 12px;
+}
+
+.profile-info span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.profile-menu {
+    color: var(--muted);
+    font-size: 20px;
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.topbar {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 27px;
+    border-bottom: 1px solid var(--border);
+}
+
+.model-selector {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+}
+
+.version {
+    background: var(--surface);
+    padding: 4px 7px;
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.arrow {
+    color: var(--muted);
+}
+
+/* WELCOME */
+
+.welcome {
+    margin: auto;
+    width: min(700px, 90%);
+    text-align: center;
+    padding: 40px 0;
+}
+
+.welcome-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    font-size: 26px;
+    margin: 0 auto 25px;
+}
+
+.welcome h1 {
+    font-size: clamp(25px, 4vw, 34px);
+    font-weight: 650;
+    letter-spacing: -1.3px;
+    margin-bottom: 13px;
+}
+
+.welcome > p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 38px;
+}
+
+.suggestion {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 17px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.suggestion:hover {
+    background: var(--surface);
+    transform: translateY(-2px);
+}
+
+.suggestion > span {
+    font-size: 19px;
+    color: var(--muted);
+}
+
+.suggestion strong {
+    font-size: 13px;
+}
+
+.suggestion small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* CHAT */
+
+.chat-messages {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 35px 20px 15px;
+}
+
+.chat-messages.visible {
+    display: block;
+}
+
+.message {
+    width: min(760px, 100%);
+    margin: 0 auto 28px;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+}
+
+.message-avatar {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.message-content {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.message-role {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.message-content p {
+    white-space: pre-wrap;
+}
+
+.message-content .demo-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+/* COMPOSER */
+
+.composer-area {
+    width: min(780px, 94%);
+    margin: 0 auto;
+    padding: 15px 0 23px;
+}
+
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 11px;
+    padding: 12px 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    transition: border 0.2s;
+}
+
+.composer:focus-within {
+    border-color: var(--muted);
+}
+
+.composer textarea {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    max-height: 160px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    padding: 7px 0;
+    line-height: 1.5;
+}
+
+.composer textarea::placeholder {
+    color: var(--muted);
+}
+
+.attach-button,
+.send-button {
+    border: none;
+    border-radius: 10px;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+}
+
+.attach-button {
+    background: transparent;
+    color: var(--muted);
+    font-size: 22px;
+}
+
+.attach-button:hover {
+    background: var(--surface-hover);
+}
+
+.send-button {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.send-button:hover {
+    opacity: 0.8;
+}
+
+.send-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.composer-footer {
+    text-align: center;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* MODAL */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 20px;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.settings-modal {
+    width: min(440px, 100%);
+    background: var(--sidebar);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 23px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.modal-header h2 {
+    font-size: 19px;
+}
+
+.settings-content h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.settings-content p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 17px;
+}
+
+.theme-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.theme-option {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 5px;
+    font-size: 11px;
+}
+
+.theme-option span {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 7px;
+}
+
+.theme-option.active {
+    border-color: var(--muted);
+    background: var(--surface-hover);
+}
+
+.settings-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 25px 0;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        position: fixed;
+        z-index: 15;
+        left: -280px;
+        top: 0;
+        bottom: 0;
+        transition: left 0.25s;
+        box-shadow: 10px 0 30px rgba(0,0,0,0.15);
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .close-sidebar,
+    .menu-button {
+        display: block;
+    }
+
+    .topbar {
+        padding: 0 13px;
+    }
+
+    .welcome {
+        padding: 25px 0;
+    }
+
+    .suggestions {
+        gap: 9px;
+    }
+
+    .suggestion {
+        padding: 12px;
+    }
+
+    .suggestion small {
+        line-height: 1.5;
+    }
+
+    .composer-area {
+        padding-bottom: 12px;
+    }
+
+    .composer-footer {
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 380px) {
+    .suggestions {
+        grid-template-columns: 1fr;
+    }
+}
