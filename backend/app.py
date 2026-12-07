@@ -29,18 +29,27 @@ app = FastAPI(
 init_db()
 
 
+# =================================
+# CONFIGURACIÓN CORS
+# =================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5500",
         "http://127.0.0.1:5500",
-        "https://tarenai-frontend-15zon4v5t-taren-ai.vercel.app"
+        "https://tarenai-frontend-15zon4v5t-taren-ai.vercel.app",
+        "https://tarenai-frontend.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+# =================================
+# MODELOS
+# =================================
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
@@ -55,6 +64,10 @@ class ChatRequest(BaseModel):
 class MemoryRequest(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
 
+
+# =================================
+# INICIO Y ESTADO DEL SERVIDOR
+# =================================
 
 @app.get("/")
 def home():
@@ -73,7 +86,9 @@ def health():
     }
 
 
+# =================================
 # MEMORIA GLOBAL
+# =================================
 
 @app.get("/api/memory")
 def read_memories():
@@ -114,12 +129,20 @@ def remove_memory(memory_id: int):
     }
 
 
+# =================================
+# PREPARAR HISTORIAL
+# =================================
+
 def prepare_history(request):
     return [
         item.model_dump()
         for item in request.history[-30:]
     ]
 
+
+# =================================
+# CHAT NORMAL
+# =================================
 
 @app.post("/api/chat")
 def chat(request: ChatRequest):
@@ -153,6 +176,10 @@ def chat(request: ChatRequest):
             detail="Taren no pudo completar la respuesta."
         )
 
+
+# =================================
+# CHAT CON STREAMING
+# =================================
 
 @app.post("/api/chat/stream")
 def chat_stream(request: ChatRequest):
