@@ -5,7 +5,7 @@
    ELIMINAR CONVERSACIONES
 ================================= */
 
-const API_URL = "http://localhost:8000/api/chat/stream";
+const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
 const STORAGE_KEY = "taren-conversations";
 
 const messageInput = document.getElementById("messageInput");
