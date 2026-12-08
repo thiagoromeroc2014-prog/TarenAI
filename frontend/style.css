@@ -1603,3 +1603,73 @@ a, .message-markdown a { color: #d0d0d0 !important; }
 @media (max-width: 380px) {
     .suggestions { grid-template-columns: 1fr; }
 }
+
+
+/* MENÚ DE HERRAMIENTAS DEL COMPOSITOR */
+.composer-tools {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+.composer-tools-menu {
+    position: absolute;
+    z-index: 1000;
+    left: 0;
+    bottom: calc(100% + 12px);
+    width: min(290px, calc(100vw - 32px));
+    padding: 7px;
+    border: 1px solid #383838;
+    border-radius: 15px;
+    background: #111;
+    box-shadow: 0 16px 45px rgba(0,0,0,.65);
+}
+.composer-tools-menu[hidden] { display: none !important; }
+.composer-tool-option {
+    display: flex;
+    width: 100%;
+    min-height: 58px;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #eee;
+    text-align: left;
+    cursor: pointer;
+}
+.composer-tool-option:hover,
+.composer-tool-option:focus-visible { background: #252525; }
+.tool-option-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border: 1px solid #3b3b3b;
+    border-radius: 9px;
+    background: #1b1b1b;
+    color: #c4c4c4;
+    font-size: 19px;
+}
+.composer-tool-option strong {
+    display: block;
+    color: #eee;
+    font-size: 13px;
+    font-weight: 550;
+}
+.composer-tool-option small {
+    display: block;
+    margin-top: 3px;
+    color: #929292;
+    font-size: 11px;
+}
+@media (max-width: 700px) {
+    .composer-tools-menu {
+        left: 0;
+        bottom: calc(100% + 9px);
+        width: min(285px, calc(100vw - 28px));
+    }
+    .composer-tool-option { min-height: 56px; }
+}
