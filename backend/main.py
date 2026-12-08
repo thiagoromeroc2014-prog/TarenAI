@@ -170,7 +170,7 @@ def collect_grounding_sources(response, sources: dict[str, str]) -> None:
             if not isinstance(uri, str) or not uri.startswith(("https://", "http://")):
                 continue
             if uri not in sources:
-                sources[uri] = str(title).replace("\\n", " ").strip()[:180] or uri
+                sources[uri] = str(title).replace("\n", " ").strip()[:180] or uri
 
 
 def format_grounding_sources(sources: dict[str, str]) -> str:
@@ -179,10 +179,10 @@ def format_grounding_sources(sources: dict[str, str]) -> str:
         return ""
     lines = ["", "", "**Fuentes consultadas:**"]
     for uri, title in list(sources.items())[:10]:
-        safe_title = title.replace("[", "\\[").replace("]", "\\]").replace("\\r", " ").replace("\\n", " ")
+        safe_title = title.replace("[", "\\[").replace("]", "\\]").replace("\r", " ").replace("\n", " ")
         safe_uri = uri.replace("(", "%28").replace(")", "%29")
         lines.append(f"- [{safe_title}]({safe_uri})")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def make_sse(data: dict) -> str:
@@ -257,10 +257,10 @@ def build_system_instruction(request: ChatRequest) -> str:
 
     if request.web_search:
         sections.append(
-            "BÚSQUEDA WEB ACTIVADA:\\n"
-            "- Usa Google Search para consultar información pública actualizada.\\n"
-            "- Basa las afirmaciones actuales en los resultados encontrados.\\n"
-            "- No inventes fuentes ni enlaces. Si no encuentras evidencia suficiente, dilo.\\n"
+            "BÚSQUEDA WEB ACTIVADA:\n"
+            "- Usa Google Search para consultar información pública actualizada.\n"
+            "- Basa las afirmaciones actuales en los resultados encontrados.\n"
+            "- No inventes fuentes ni enlaces. Si no encuentras evidencia suficiente, dilo.\n"
             "- Distingue información confirmada de estimaciones y opiniones."
         )
 
