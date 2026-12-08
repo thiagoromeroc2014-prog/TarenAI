@@ -22,7 +22,7 @@ class TavilySearchTests(unittest.TestCase):
         response.raise_for_status.return_value = None
         post.return_value = response
 
-        results = search_web("latest technology news", "test-key")
+        results = search_web("latest technology trends", "test-key")
 
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["url"], "https://example.com/a")
