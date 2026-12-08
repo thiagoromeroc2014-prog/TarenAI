@@ -268,16 +268,40 @@
 
                     <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.pdf,.docx,.xlsx" hidden>
 
-                    <button
-                        class="attach-button"
-                        id="attachButton"
-                        aria-label="Adjuntar archivo"
-                        title="Adjuntar archivo"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M12 5v14M5 12h14"></path>
-                        </svg>
-                    </button>
+                    <div class="composer-tools">
+                        <button
+                            class="attach-button"
+                            id="attachButton"
+                            type="button"
+                            aria-label="Abrir herramientas"
+                            aria-haspopup="menu"
+                            aria-expanded="false"
+                            aria-controls="composerToolsMenu"
+                            title="Más herramientas"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14"></path>
+                            </svg>
+                        </button>
+                        <div class="composer-tools-menu" id="composerToolsMenu" role="menu" aria-label="Herramientas del chat" hidden>
+                            <button type="button" class="composer-tool-option" data-composer-tool="file" role="menuitem">
+                                <span class="tool-option-icon" aria-hidden="true">↥</span>
+                                <span><strong>Subir archivo</strong><small>PDF, Word, Excel, TXT y más</small></span>
+                            </button>
+                            <button type="button" class="composer-tool-option" data-composer-tool="generate-image" role="menuitem">
+                                <span class="tool-option-icon" aria-hidden="true">▧</span>
+                                <span><strong>Crear imagen</strong><small>Generar una imagen con IA</small></span>
+                            </button>
+                            <button type="button" class="composer-tool-option" data-composer-tool="analyze-image" role="menuitem">
+                                <span class="tool-option-icon" aria-hidden="true">⌕</span>
+                                <span><strong>Analizar imagen</strong><small>Hacer preguntas sobre una imagen</small></span>
+                            </button>
+                            <button type="button" class="composer-tool-option" data-composer-tool="web-search" role="menuitem">
+                                <span class="tool-option-icon" aria-hidden="true">◎</span>
+                                <span><strong>Buscar en internet</strong><small id="webSearchMenuStatus">Activar búsqueda web</small></span>
+                            </button>
+                        </div>
+                    </div>
 
                     <button
                         class="web-search-button"

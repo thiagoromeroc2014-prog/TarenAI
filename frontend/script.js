@@ -185,9 +185,14 @@ const analyzeImageButton = document.getElementById("analyzeImageButton");
 const imageAnalysisResult = document.getElementById("imageAnalysisResult");
 let generatedImageUrl = null;
 
-function openImagesTool() {
+function openImagesTool(mode = "generate") {
     imagesModal.classList.add("open");
-    imagePrompt.focus();
+    if (mode === "analyze") {
+        imageAnalysisInput.click();
+        imageAnalysisInput.focus();
+    } else {
+        imagePrompt.focus();
+    }
 }
 function closeImagesTool() {
     imagesModal.classList.remove("open");
@@ -2062,8 +2067,8 @@ async function sendMessage() {
 
     selectedFile = null;
     fileInput.value = "";
-    setButtonIcon(attachButton, "more");
-    attachButton.title = "Adjuntar archivo";
+    attachButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>';
+    attachButton.title = "Más herramientas";
     attachButton.disabled = false;
 
     isSending = true;
@@ -2211,30 +2216,75 @@ document.querySelectorAll(".suggestion").forEach(button => {
 // ARCHIVOS
 // =================================
 
-attachButton.addEventListener("click", () => {
-    fileInput.click();
-});
+const composerToolsMenu = document.getElementById("composerToolsMenu");
+const webSearchMenuStatus = document.getElementById("webSearchMenuStatus");
 
-webSearchButton.addEventListener("click", () => {
+function closeComposerToolsMenu() {
+    composerToolsMenu.hidden = true;
+    attachButton.setAttribute("aria-expanded", "false");
+}
+
+function toggleWebSearch() {
     webSearchEnabled = !webSearchEnabled;
     webSearchButton.classList.toggle("active", webSearchEnabled);
     webSearchButton.setAttribute("aria-pressed", String(webSearchEnabled));
     webSearchButton.title = webSearchEnabled
         ? "Desactivar búsqueda en internet"
         : "Activar búsqueda en internet";
-    showToast(
-        webSearchEnabled
-            ? "Búsqueda en internet activada"
-            : "Búsqueda en internet desactivada"
-    );
+    if (webSearchMenuStatus) {
+        webSearchMenuStatus.textContent = webSearchEnabled
+            ? "Desactivar búsqueda web"
+            : "Activar búsqueda web";
+    }
+    showToast(webSearchEnabled
+        ? "Búsqueda en internet activada"
+        : "Búsqueda en internet desactivada");
+}
+
+attachButton.addEventListener("click", () => {
+    const willOpen = composerToolsMenu.hidden;
+    composerToolsMenu.hidden = !willOpen;
+    attachButton.setAttribute("aria-expanded", String(willOpen));
 });
+
+composerToolsMenu.addEventListener("click", event => {
+    const option = event.target.closest("[data-composer-tool]");
+    if (!option) return;
+
+    const tool = option.dataset.composerTool;
+    closeComposerToolsMenu();
+
+    if (tool === "file") {
+        fileInput.click();
+    } else if (tool === "generate-image") {
+        openImagesTool("generate");
+    } else if (tool === "analyze-image") {
+        openImagesTool("analyze");
+    } else if (tool === "web-search") {
+        toggleWebSearch();
+    }
+});
+
+document.addEventListener("click", event => {
+    if (!event.target.closest(".composer-tools")) {
+        closeComposerToolsMenu();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeComposerToolsMenu();
+});
+
+webSearchButton.addEventListener("click", toggleWebSearch);
 
 fileInput.addEventListener("change", () => {
     const file = fileInput.files[0];
     if (!file) return;
 
     selectedFile = file;
-    attachButton.textContent = "✓";
+    setButtonIcon(attachButton, "check");
+    attachButton.title = "Archivo seleccionado: " + file.name;
+    showToast("Archivo listo: " + file.name);
 });
 
 
