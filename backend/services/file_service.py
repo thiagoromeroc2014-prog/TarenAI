@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 from pypdf import PdfReader
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
-MAX_EXTRACTED_CHARS = 50000
+MAX_EXTRACTED_CHARS = 24000
 SUPPORTED_EXTENSIONS = {".txt", ".md", ".csv", ".json", ".pdf", ".docx", ".xlsx"}
 
 
