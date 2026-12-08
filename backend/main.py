@@ -378,34 +378,49 @@ async def chat_stream(request: ChatRequest):
 
     def generate():
         try:
-            response_stream = client.models.generate_content_stream(
-                model=selected_model,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    temperature=1.0 if request.web_search else 0.7,
-                    max_output_tokens=8192,
-                    tools=(
-                        [types.Tool(google_search=types.GoogleSearch())]
-                        if request.web_search
-                        else None
-                    ),
+            generation_config = types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                temperature=1.0 if request.web_search else 0.7,
+                max_output_tokens=8192,
+                tools=(
+                    [types.Tool(google_search=types.GoogleSearch())]
+                    if request.web_search
+                    else None
                 ),
             )
 
             received_text = False
             grounding_sources: dict[str, str] = {}
 
-            for chunk in response_stream:
-                piece = getattr(chunk, "text", None)
+            if request.web_search:
+                # La respuesta no se transmite por tokens en este modo para
+                # conservar completos los metadatos de citas de Google Search.
+                response = client.models.generate_content(
+                    model=selected_model,
+                    contents=contents,
+                    config=generation_config,
+                )
+                piece = getattr(response, "text", None)
                 if piece:
                     received_text = True
                     yield make_sse({"text": piece})
-                if request.web_search:
-                    collect_grounding_sources(chunk, grounding_sources)
+                collect_grounding_sources(response, grounding_sources)
 
-            if request.web_search and grounding_sources:
-                yield make_sse({"text": format_grounding_sources(grounding_sources)})
+                if grounding_sources:
+                    yield make_sse({
+                        "text": format_grounding_sources(grounding_sources)
+                    })
+            else:
+                response_stream = client.models.generate_content_stream(
+                    model=selected_model,
+                    contents=contents,
+                    config=generation_config,
+                )
+                for chunk in response_stream:
+                    piece = getattr(chunk, "text", None)
+                    if piece:
+                        received_text = True
+                        yield make_sse({"text": piece})
 
             if not received_text:
                 yield make_sse({
