@@ -5,10 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171717">
+
     <title>Taren AI</title>
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000'/%3E%3Cpath d='M10 12h44v10H37v31H27V22H10z' fill='white'/%3E%3C/svg%3E">
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="app">
@@ -17,14 +21,15 @@
         <aside class="sidebar" id="sidebar">
 
             <div class="sidebar-header">
+
                 <div class="brand">
-                    <div class="brand-icon">T</div>
-                    <span>TAREN <small>AI</small></span>
+                    <span class="brand-text">TAREN <small>AI</small></span>
                 </div>
 
                 <button class="icon-button close-sidebar" id="closeSidebar" aria-label="Cerrar menú">
                     ×
                 </button>
+
             </div>
 
             <button class="new-chat" id="newChat">
@@ -32,34 +37,47 @@
             </button>
 
             <div class="sidebar-section">
+
                 <span class="section-title">RECENTES</span>
+
                 <div class="history" id="history">
-                    <p class="empty-history">Tus conversaciones aparecerán aquí.</p>
+                    <p class="empty-history">
+                        Tus conversaciones aparecerán aquí.
+                    </p>
                 </div>
+
             </div>
 
             <div class="sidebar-bottom">
+
                 <button class="settings-button" id="settingsButton">
                     <span>⚙</span>
                     Configuración
                 </button>
 
                 <div class="profile">
+
                     <div class="avatar">T</div>
+
                     <div class="profile-info">
                         <strong>Taren AI</strong>
                         <span>Asistente personal</span>
                     </div>
+
                     <span class="profile-menu">···</span>
+
                 </div>
+
             </div>
 
         </aside>
+
 
         <!-- CONTENIDO PRINCIPAL -->
         <main class="main">
 
             <header class="topbar">
+
                 <button class="icon-button menu-button" id="menuButton" aria-label="Abrir menú">
                     ☰
                 </button>
@@ -73,7 +91,9 @@
                 <button class="icon-button" id="themeButton" aria-label="Cambiar apariencia">
                     ◐
                 </button>
+
             </header>
+
 
             <!-- BIENVENIDA -->
             <section class="welcome" id="welcome">
@@ -117,9 +137,11 @@
 
             </section>
 
+
             <!-- MENSAJES -->
             <section class="chat-messages" id="chatMessages" aria-live="polite">
             </section>
+
 
             <!-- ÁREA DE ESCRITURA -->
             <footer class="composer-area">
@@ -145,7 +167,9 @@
                 </div>
 
                 <div class="composer-footer">
-                    <span> Taren AI puede cometer errores. Verifica la información importante.</span>
+                    <span>
+                        Taren AI puede cometer errores. Verifica la información importante.
+                    </span>
                 </div>
 
             </footer>
@@ -154,19 +178,26 @@
 
     </div>
 
+
     <!-- MODAL DE CONFIGURACIÓN -->
     <div class="modal-overlay" id="settingsModal">
 
         <div class="settings-modal">
 
             <div class="modal-header">
+
                 <h2>Configuración</h2>
-                <button class="icon-button" id="closeSettings">×</button>
+
+                <button class="icon-button" id="closeSettings">
+                    ×
+                </button>
+
             </div>
 
             <div class="settings-content">
 
                 <h3>Apariencia</h3>
+
                 <p>Personaliza cómo se ve Taren AI.</p>
 
                 <div class="theme-options">
@@ -191,7 +222,9 @@
                 <div class="settings-divider"></div>
 
                 <h3>Acerca de Taren AI</h3>
+
                 <p>Versión 1.0.0</p>
+
                 <p>Una inteligencia artificial en desarrollo.</p>
 
             </div>
@@ -200,9 +233,13 @@
 
     </div>
 
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-<script src="script.js"></script>
+
+    <!-- LIBRERÍAS MARKDOWN -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+    <!-- JAVASCRIPT DE TAREN AI -->
+    <script src="script.js"></script>
 
 </body>
 </html>
