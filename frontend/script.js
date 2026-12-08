@@ -1,10 +1,9 @@
-
 /* =================================
-   TAREN AI 1.6
+   TAREN AI 1.7
    STREAMING + MEMORIA + CHATS
-   TITULOS AUTOMATICOS
-   ELIMINAR CONVERSACIONES
+   TITULOS AUTOMATICOS + ELIMINAR
    MARKDOWN + CODIGO + COPIAR
+   ACCIONES DE RESPUESTA
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -78,19 +77,16 @@ function addCodeCopyButtons(container) {
         if (pre.querySelector(".copy-code-button")) return;
 
         const code = pre.querySelector("code");
-
         if (!code) return;
 
         const button = document.createElement("button");
-
         button.type = "button";
         button.className = "copy-code-button";
         button.textContent = "Copiar";
 
         button.addEventListener("click", async () => {
             try {
-                await navigator.clipboard.writeText(code.textContent);
-
+                await copyText(code.textContent);
                 button.textContent = "¡Copiado!";
 
                 setTimeout(() => {
@@ -108,15 +104,36 @@ function addCodeCopyButtons(container) {
 }
 
 
+async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+    }
+
+    const temporary = document.createElement("textarea");
+    temporary.value = text;
+    temporary.style.position = "fixed";
+    temporary.style.opacity = "0";
+    document.body.appendChild(temporary);
+    temporary.select();
+
+    const copied = document.execCommand("copy");
+    temporary.remove();
+
+    if (!copied) {
+        throw new Error("No se pudo copiar el texto.");
+    }
+}
+
+
 // =================================
-// ESTILOS MARKDOWN
+// ESTILOS MARKDOWN Y ACCIONES
 // =================================
 
 function installMarkdownStyles() {
     if (document.getElementById("taren-markdown-styles")) return;
 
     const style = document.createElement("style");
-
     style.id = "taren-markdown-styles";
 
     style.textContent = `
@@ -126,13 +143,8 @@ function installMarkdownStyles() {
             overflow-wrap: anywhere;
         }
 
-        .message-markdown p {
-            margin: 0 0 12px;
-        }
-
-        .message-markdown p:last-child {
-            margin-bottom: 0;
-        }
+        .message-markdown p { margin: 0 0 12px; }
+        .message-markdown p:last-child { margin-bottom: 0; }
 
         .message-markdown h1,
         .message-markdown h2,
@@ -153,9 +165,7 @@ function installMarkdownStyles() {
             margin: 10px 0 14px;
         }
 
-        .message-markdown li {
-            margin: 5px 0;
-        }
+        .message-markdown li { margin: 5px 0; }
 
         .message-markdown blockquote {
             border-left: 3px solid #888;
@@ -242,6 +252,95 @@ function installMarkdownStyles() {
             border-top: 1px solid rgba(128,128,128,.35);
             margin: 18px 0;
         }
+
+        .assistant-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .assistant-action-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            opacity: .68;
+            cursor: pointer;
+            font-size: 17px;
+            transition: background .15s, opacity .15s;
+        }
+
+        .assistant-action-button:hover,
+        .assistant-action-button.active {
+            background: rgba(128,128,128,.18);
+            opacity: 1;
+        }
+
+        .assistant-action-button.active {
+            color: #60a5fa;
+        }
+
+        .assistant-more-wrap {
+            position: relative;
+        }
+
+        .assistant-more-menu {
+            position: absolute;
+            z-index: 50;
+            left: 0;
+            bottom: 40px;
+            width: 235px;
+            padding: 8px;
+            border: 1px solid rgba(128,128,128,.25);
+            border-radius: 14px;
+            background: var(--menu-background, #252525);
+            color: var(--menu-color, #fff);
+            box-shadow: 0 10px 35px rgba(0,0,0,.28);
+        }
+
+        .assistant-menu-date {
+            padding: 8px 10px 10px;
+            color: inherit;
+            opacity: .65;
+            font-size: 12px;
+        }
+
+        .assistant-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .assistant-menu-item:hover {
+            background: rgba(128,128,128,.18);
+        }
+
+        .assistant-menu-item:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .assistant-message-wrapper {
+            min-width: 0;
+            width: 100%;
+        }
     `;
 
     document.head.appendChild(style);
@@ -254,15 +353,10 @@ function installMarkdownStyles() {
 
 function loadConversations() {
     try {
-        const saved = JSON.parse(
-            localStorage.getItem(STORAGE_KEY)
-        );
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
 
         if (!saved || !Array.isArray(saved.conversations)) {
-            return {
-                conversations: [],
-                currentId: null
-            };
+            return { conversations: [], currentId: null };
         }
 
         return {
@@ -272,17 +366,12 @@ function loadConversations() {
 
     } catch (error) {
         console.error("Error cargando chats:", error);
-
-        return {
-            conversations: [],
-            currentId: null
-        };
+        return { conversations: [], currentId: null };
     }
 }
 
 
 const savedData = loadConversations();
-
 let conversations = savedData.conversations;
 
 let currentConversation =
@@ -319,9 +408,7 @@ function saveConversations() {
 // =================================
 
 function generateConversationTitle(text) {
-    if (!text || !text.trim()) {
-        return "Nueva conversación";
-    }
+    if (!text || !text.trim()) return "Nueva conversación";
 
     let title = text
         .replace(/\[Archivo adjunto:.*?\]/gi, "")
@@ -339,20 +426,15 @@ function generateConversationTitle(text) {
     );
 
     title = title.trim();
-
     if (!title) title = text.trim();
 
     title = title.charAt(0).toUpperCase() + title.slice(1);
 
     if (title.length > 48) {
         title = title.slice(0, 45).trim();
-
         const lastSpace = title.lastIndexOf(" ");
 
-        if (lastSpace > 20) {
-            title = title.slice(0, lastSpace);
-        }
-
+        if (lastSpace > 20) title = title.slice(0, lastSpace);
         title += "...";
     }
 
@@ -369,13 +451,10 @@ function updateConversationTitle(conversation) {
 
     if (!firstUserMessage) return;
 
-    const newTitle = generateConversationTitle(
-        firstUserMessage.text
-    );
+    const newTitle = generateConversationTitle(firstUserMessage.text);
 
     if (newTitle !== conversation.title) {
         conversation.title = newTitle;
-
         saveConversations();
         renderHistory();
     }
@@ -396,7 +475,6 @@ function applyTheme(theme) {
     }
 
     document.body.dataset.theme = actualTheme;
-
     localStorage.setItem("taren-theme", theme);
 
     document.querySelectorAll(".theme-option").forEach(button => {
@@ -409,24 +487,18 @@ function applyTheme(theme) {
 
 
 let savedTheme = localStorage.getItem("taren-theme") || "dark";
-
 applyTheme(savedTheme);
 
-
 themeButton.addEventListener("click", () => {
-    const current =
-        localStorage.getItem("taren-theme") || "dark";
-
+    const current = localStorage.getItem("taren-theme") || "dark";
     applyTheme(current === "dark" ? "light" : "dark");
 });
-
 
 document.querySelectorAll(".theme-option").forEach(button => {
     button.addEventListener("click", () => {
         applyTheme(button.dataset.theme);
     });
 });
-
 
 window.matchMedia("(prefers-color-scheme: dark)")
     .addEventListener("change", () => {
@@ -444,11 +516,9 @@ settingsButton.addEventListener("click", () => {
     settingsModal.classList.add("open");
 });
 
-
 closeSettings.addEventListener("click", () => {
     settingsModal.classList.remove("open");
 });
-
 
 settingsModal.addEventListener("click", event => {
     if (event.target === settingsModal) {
@@ -464,7 +534,6 @@ settingsModal.addEventListener("click", event => {
 menuButton.addEventListener("click", () => {
     sidebar.classList.add("open");
 });
-
 
 closeSidebar.addEventListener("click", () => {
     sidebar.classList.remove("open");
@@ -484,11 +553,9 @@ function createConversation() {
     };
 
     conversations.unshift(conversation);
-
     currentConversation = conversation;
 
     saveConversations();
-
     renderHistory();
     renderMessages();
 
@@ -501,19 +568,14 @@ function renderHistory() {
 
     if (conversations.length === 0) {
         const empty = document.createElement("p");
-
         empty.className = "empty-history";
-        empty.textContent =
-            "Tus conversaciones aparecerán aquí.";
-
+        empty.textContent = "Tus conversaciones aparecerán aquí.";
         history.appendChild(empty);
-
         return;
     }
 
     conversations.forEach(conversation => {
         const row = document.createElement("div");
-
         row.className = "history-row";
         row.style.display = "flex";
         row.style.alignItems = "stretch";
@@ -521,7 +583,6 @@ function renderHistory() {
         row.style.width = "100%";
 
         const button = document.createElement("button");
-
         button.className = "history-item";
         button.style.flex = "1";
         button.style.minWidth = "0";
@@ -537,18 +598,13 @@ function renderHistory() {
 
         button.addEventListener("click", () => {
             currentConversation = conversation;
-
             saveConversations();
-
             renderMessages();
             renderHistory();
-
             sidebar.classList.remove("open");
         });
 
-
         const deleteButton = document.createElement("button");
-
         deleteButton.type = "button";
         deleteButton.className = "delete-chat-button";
         deleteButton.textContent = "×";
@@ -561,8 +617,7 @@ function renderHistory() {
 
         deleteButton.style.flex = "0 0 34px";
         deleteButton.style.width = "34px";
-        deleteButton.style.border =
-            "1px solid rgba(239, 68, 68, 0.35)";
+        deleteButton.style.border = "1px solid rgba(239, 68, 68, 0.35)";
         deleteButton.style.borderRadius = "8px";
         deleteButton.style.background = "transparent";
         deleteButton.style.color = "#ef4444";
@@ -575,7 +630,6 @@ function renderHistory() {
         });
 
         row.append(button, deleteButton);
-
         history.appendChild(row);
     });
 }
@@ -613,11 +667,9 @@ function deleteConversation(conversationId) {
 
         if (conversations.length > 0) {
             currentConversation = conversations[0];
-
             saveConversations();
             renderHistory();
             renderMessages();
-
         } else {
             createConversation();
         }
@@ -626,9 +678,357 @@ function deleteConversation(conversationId) {
     }
 
     saveConversations();
-
     renderHistory();
     renderMessages();
+}
+
+
+// =================================
+// FECHA Y HORA
+// =================================
+
+function formatMessageDate(dateValue) {
+    const date = dateValue ? new Date(dateValue) : new Date();
+
+    if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+
+    const today = new Date();
+    const isToday = date.toDateString() === today.toDateString();
+
+    const dateText = isToday
+        ? "Hoy"
+        : date.toLocaleDateString("es-CL", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+
+    const timeText = date.toLocaleTimeString("es-CL", {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+
+    return dateText + ", " + timeText;
+}
+
+
+// =================================
+// ACCIONES DE RESPUESTA
+// =================================
+
+function createActionButton(symbol, title, callback, extraClass = "") {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "assistant-action-button " + extraClass;
+    button.textContent = symbol;
+    button.title = title;
+    button.setAttribute("aria-label", title);
+
+    button.addEventListener("click", callback);
+
+    return button;
+}
+
+
+function createAssistantActions(messageObject, conversation) {
+    const actions = document.createElement("div");
+    actions.className = "assistant-actions";
+
+    const copyButton = createActionButton("▢", "Copiar respuesta", async () => {
+        try {
+            await copyText(messageObject.text || "");
+            copyButton.textContent = "✓";
+            copyButton.title = "Copiado";
+
+            setTimeout(() => {
+                copyButton.textContent = "▢";
+                copyButton.title = "Copiar respuesta";
+            }, 1600);
+
+        } catch (error) {
+            console.error(error);
+            copyButton.title = "No se pudo copiar";
+        }
+    });
+
+    const likeButton = createActionButton("👍", "Me gusta", () => {
+        messageObject.feedback =
+            messageObject.feedback === "like" ? null : "like";
+
+        likeButton.classList.toggle(
+            "active",
+            messageObject.feedback === "like"
+        );
+
+        dislikeButton.classList.remove("active");
+        saveConversations();
+    });
+
+    const dislikeButton = createActionButton("👎", "No me gusta", () => {
+        messageObject.feedback =
+            messageObject.feedback === "dislike" ? null : "dislike";
+
+        dislikeButton.classList.toggle(
+            "active",
+            messageObject.feedback === "dislike"
+        );
+
+        likeButton.classList.remove("active");
+        saveConversations();
+    });
+
+    if (messageObject.feedback === "like") likeButton.classList.add("active");
+    if (messageObject.feedback === "dislike") dislikeButton.classList.add("active");
+
+    const shareButton = createActionButton("↥", "Compartir respuesta", async () => {
+        const shareData = {
+            title: "Respuesta de Taren AI",
+            text: messageObject.text || ""
+        };
+
+        try {
+            if (navigator.share) {
+                await navigator.share(shareData);
+            } else {
+                await copyText(messageObject.text || "");
+                shareButton.textContent = "✓";
+                shareButton.title = "Texto copiado para compartir";
+
+                setTimeout(() => {
+                    shareButton.textContent = "↥";
+                    shareButton.title = "Compartir respuesta";
+                }, 1800);
+            }
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                console.error("Error al compartir:", error);
+            }
+        }
+    });
+
+    const readButton = createActionButton("🔊", "Leer respuesta en voz alta", () => {
+        if (!("speechSynthesis" in window)) {
+            alert("Tu navegador no admite lectura en voz alta.");
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(
+            messageObject.text || ""
+        );
+
+        utterance.lang = "es-ES";
+        window.speechSynthesis.speak(utterance);
+    });
+
+    const moreWrap = document.createElement("div");
+    moreWrap.className = "assistant-more-wrap";
+
+    const moreButton = createActionButton("···", "Más opciones", () => {
+        const existingMenu = moreWrap.querySelector(".assistant-more-menu");
+
+        if (existingMenu) {
+            existingMenu.remove();
+            return;
+        }
+
+        document.querySelectorAll(".assistant-more-menu").forEach(menu => {
+            menu.remove();
+        });
+
+        const menu = document.createElement("div");
+        menu.className = "assistant-more-menu";
+
+        const date = document.createElement("div");
+        date.className = "assistant-menu-date";
+        date.textContent = formatMessageDate(messageObject.createdAt);
+
+        const retryButton = document.createElement("button");
+        retryButton.type = "button";
+        retryButton.className = "assistant-menu-item";
+        retryButton.textContent = "↻  Reintentar";
+        retryButton.disabled = isSending;
+
+        retryButton.addEventListener("click", () => {
+            menu.remove();
+            retryAssistantMessage(conversation, messageObject);
+        });
+
+        const continueButton = document.createElement("button");
+        continueButton.type = "button";
+        continueButton.className = "assistant-menu-item";
+        continueButton.textContent = "⑂  Continuar en un chat nuevo";
+
+        continueButton.addEventListener("click", () => {
+            menu.remove();
+            continueInNewChat(conversation, messageObject);
+        });
+
+        menu.append(date, retryButton, continueButton);
+        moreWrap.appendChild(menu);
+    });
+
+    moreWrap.appendChild(moreButton);
+
+    actions.append(
+        copyButton,
+        likeButton,
+        dislikeButton,
+        shareButton,
+        readButton,
+        moreWrap
+    );
+
+    return actions;
+}
+
+
+// =================================
+// REINTENTAR RESPUESTA
+// =================================
+
+async function retryAssistantMessage(conversation, assistantMessage) {
+    if (isSending) return;
+
+    const assistantIndex = conversation.messages.indexOf(assistantMessage);
+    if (assistantIndex < 0) return;
+
+    let userIndex = assistantIndex - 1;
+
+    while (
+        userIndex >= 0 &&
+        conversation.messages[userIndex].role !== "user"
+    ) {
+        userIndex--;
+    }
+
+    if (userIndex < 0) {
+        alert("No se encontró el mensaje original para reintentar.");
+        return;
+    }
+
+    const originalUserMessage = conversation.messages[userIndex].text;
+
+    conversation.messages.splice(userIndex + 1);
+
+    const replacementMessage = {
+        role: "assistant",
+        text: "Taren está pensando…",
+        createdAt: new Date().toISOString()
+    };
+
+    conversation.messages.push(replacementMessage);
+
+    saveConversations();
+
+    if (currentConversation?.id === conversation.id) {
+        renderMessages();
+    }
+
+    isSending = true;
+    sendButton.disabled = true;
+
+    try {
+        const historyToSend = conversation.messages
+            .slice(0, -1)
+            .map(message => ({
+                role: message.role,
+                text: message.text
+            }));
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: originalUserMessage,
+                history: historyToSend.slice(0, -1)
+            })
+        });
+
+        let receivedText = false;
+
+        await readStreamingResponse(response, piece => {
+            if (!receivedText) {
+                replacementMessage.text = "";
+                receivedText = true;
+            }
+
+            replacementMessage.text += piece;
+            saveConversations();
+
+            if (currentConversation?.id === conversation.id) {
+                renderMessages();
+            }
+        });
+
+        if (!receivedText) {
+            throw new Error("Taren no devolvió una respuesta.");
+        }
+
+    } catch (error) {
+        console.error("Error al reintentar:", error);
+        replacementMessage.text =
+            "No se pudo reintentar la respuesta.\n\nDetalle: " + error.message;
+
+    } finally {
+        isSending = false;
+        sendButton.disabled = false;
+        saveConversations();
+
+        if (currentConversation?.id === conversation.id) {
+            renderMessages();
+        }
+
+        renderHistory();
+    }
+}
+
+
+// =================================
+// CONTINUAR EN UN CHAT NUEVO
+// =================================
+
+function continueInNewChat(sourceConversation, assistantMessage) {
+    const assistantIndex = sourceConversation.messages.indexOf(assistantMessage);
+    if (assistantIndex < 0) return;
+
+    const copiedMessages = sourceConversation.messages
+        .slice(0, assistantIndex + 1)
+        .map(message => ({
+            ...message
+        }));
+
+    const newConversation = {
+        id: Date.now() + Math.random(),
+        title: "Continuación: " + sourceConversation.title,
+        messages: copiedMessages,
+        createdAt: new Date().toISOString()
+    };
+
+    conversations.unshift(newConversation);
+    currentConversation = newConversation;
+
+    updateConversationTitleFromConversation(newConversation);
+    saveConversations();
+    renderHistory();
+    renderMessages();
+
+    sidebar.classList.remove("open");
+    messageInput.focus();
+}
+
+
+function updateConversationTitleFromConversation(conversation) {
+    const firstUserMessage = conversation.messages.find(
+        message => message.role === "user"
+    );
+
+    if (firstUserMessage) {
+        conversation.title = "Continuación: " +
+            generateConversationTitle(firstUserMessage.text);
+    }
 }
 
 
@@ -644,51 +1044,71 @@ function renderMessages() {
         currentConversation.messages.length > 0;
 
     welcome.style.display = hasMessages ? "none" : "block";
-
     chatMessages.classList.toggle("visible", hasMessages);
 
     if (!hasMessages) return;
 
     currentConversation.messages.forEach(message => {
-        addMessageToScreen(message.role, message.text);
+        if (message.role === "assistant" && !message.createdAt) {
+            message.createdAt = new Date().toISOString();
+        }
+
+        addMessageToScreen(
+            message.role,
+            message.text,
+            message,
+            true,
+            currentConversation
+        );
     });
 
+    saveConversations();
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 
-function addMessageToScreen(role, text) {
+function addMessageToScreen(
+    role,
+    text,
+    messageObject = null,
+    showActions = true,
+    conversation = currentConversation
+) {
     const message = document.createElement("div");
-
     message.className = "message";
 
     const avatar = document.createElement("div");
-
     avatar.className = "message-avatar";
     avatar.textContent = "T";
 
     const content = document.createElement("div");
-
     content.className = "message-content";
 
     const name = document.createElement("div");
-
     name.className = "message-role";
     name.textContent = role === "user" ? "Tú" : "Taren AI";
 
-    const paragraph = document.createElement("div");
+    const wrapper = document.createElement("div");
+    wrapper.className = "assistant-message-wrapper";
 
+    const paragraph = document.createElement("div");
     paragraph.className = "message-markdown";
 
     if (role === "user") {
         paragraph.textContent = text;
     } else {
         renderMarkdown(paragraph, text);
+
+        if (showActions && messageObject) {
+            wrapper.appendChild(
+                createAssistantActions(messageObject, conversation)
+            );
+        }
     }
 
-    content.append(name, paragraph);
+    wrapper.insertBefore(paragraph, wrapper.firstChild);
+    content.append(name, wrapper);
     message.append(avatar, content);
-
     chatMessages.appendChild(message);
 
     chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -723,7 +1143,6 @@ async function readStreamingResponse(response, onText) {
     let buffer = "";
     let finished = false;
 
-
     function processBlock(block) {
         const dataLine = block
             .split(/\r?\n/)
@@ -732,55 +1151,37 @@ async function readStreamingResponse(response, onText) {
         if (!dataLine) return;
 
         const rawData = dataLine.slice(5).trim();
-
         if (!rawData) return;
 
         const data = JSON.parse(rawData);
 
-        if (data.error) {
-            throw new Error(data.error);
-        }
-
-        if (data.text) {
-            onText(data.text);
-        }
-
-        if (data.done) {
-            finished = true;
-        }
+        if (data.error) throw new Error(data.error);
+        if (data.text) onText(data.text);
+        if (data.done) finished = true;
     }
-
 
     while (true) {
         const { value, done } = await reader.read();
 
         if (value) {
-            buffer += decoder.decode(value, {
-                stream: !done
-            });
+            buffer += decoder.decode(value, { stream: !done });
         }
 
         let separator;
 
         while ((separator = buffer.indexOf("\n\n")) !== -1) {
             const block = buffer.slice(0, separator);
-
             buffer = buffer.slice(separator + 2);
-
             processBlock(block);
         }
 
         if (done) break;
     }
 
-    if (buffer.trim()) {
-        processBlock(buffer);
-    }
+    if (buffer.trim()) processBlock(buffer);
 
     if (!finished) {
-        throw new Error(
-            "La respuesta terminó inesperadamente."
-        );
+        throw new Error("La respuesta terminó inesperadamente.");
     }
 }
 
@@ -793,15 +1194,11 @@ async function sendMessage() {
     if (isSending) return;
 
     const text = messageInput.value.trim();
-
     if (!text && !selectedFile) return;
 
-    if (!currentConversation) {
-        createConversation();
-    }
+    if (!currentConversation) createConversation();
 
     const conversation = currentConversation;
-
     let fullMessage = text;
 
     if (selectedFile) {
@@ -810,45 +1207,43 @@ async function sendMessage() {
             "[Archivo adjunto: " + selectedFile.name + "]";
     }
 
-
     conversation.messages.push({
         role: "user",
-        text: fullMessage
+        text: fullMessage,
+        createdAt: new Date().toISOString()
     });
 
     saveConversations();
-
     renderMessages();
     renderHistory();
-
 
     messageInput.value = "";
     messageInput.style.height = "auto";
 
     selectedFile = null;
-
     fileInput.value = "";
     attachButton.textContent = "＋";
-
 
     isSending = true;
     sendButton.disabled = true;
 
-
     const assistantMessage = {
         role: "assistant",
-        text: "Taren está pensando…"
+        text: "Taren está pensando…",
+        createdAt: new Date().toISOString()
     };
 
     conversation.messages.push(assistantMessage);
 
     const assistantParagraph = addMessageToScreen(
         "assistant",
-        assistantMessage.text
+        assistantMessage.text,
+        assistantMessage,
+        false,
+        conversation
     );
 
     let receivedFirstText = false;
-
 
     try {
         const historyToSend = conversation.messages
@@ -858,20 +1253,14 @@ async function sendMessage() {
                 text: message.text
             }));
 
-
         const response = await fetch(API_URL, {
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 message: fullMessage,
                 history: historyToSend
             })
         });
-
 
         await readStreamingResponse(response, piece => {
             if (!receivedFirstText) {
@@ -887,15 +1276,11 @@ async function sendMessage() {
                 assistantMessage.text
             );
 
-            chatMessages.scrollTop =
-                chatMessages.scrollHeight;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
         });
 
-
         if (!receivedFirstText) {
-            throw new Error(
-                "Taren no recibió texto de Gemini."
-            );
+            throw new Error("Taren no recibió texto de Gemini.");
         }
 
     } catch (error) {
@@ -905,17 +1290,13 @@ async function sendMessage() {
             assistantMessage.text +=
                 "\n\n[La respuesta se interrumpió: " +
                 error.message + "]";
-
         } else {
             assistantMessage.text =
                 "Taren no pudo completar la respuesta.\n\n" +
                 "Detalle: " + error.message;
         }
 
-        renderMarkdown(
-            assistantParagraph,
-            assistantMessage.text
-        );
+        renderMarkdown(assistantParagraph, assistantMessage.text);
 
     } finally {
         isSending = false;
@@ -935,7 +1316,6 @@ async function sendMessage() {
         }
 
         renderHistory();
-
         messageInput.focus();
     }
 }
@@ -947,7 +1327,6 @@ async function sendMessage() {
 
 sendButton.addEventListener("click", sendMessage);
 
-
 messageInput.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
@@ -955,10 +1334,8 @@ messageInput.addEventListener("keydown", event => {
     }
 });
 
-
 messageInput.addEventListener("input", () => {
     messageInput.style.height = "auto";
-
     messageInput.style.height =
         Math.min(messageInput.scrollHeight, 160) + "px";
 });
@@ -994,10 +1371,8 @@ attachButton.addEventListener("click", () => {
     fileInput.click();
 });
 
-
 fileInput.addEventListener("change", () => {
     const file = fileInput.files[0];
-
     if (!file) return;
 
     selectedFile = file;
@@ -1010,10 +1385,9 @@ fileInput.addEventListener("change", () => {
 // =================================
 
 installMarkdownStyles();
-
 renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 1.6: streaming, memoria, chats, títulos automáticos, eliminación y Markdown activados."
+    "Taren AI 1.7: streaming, memoria, chats, títulos automáticos, eliminación, Markdown y acciones de respuesta activados."
 );
