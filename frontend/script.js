@@ -10,7 +10,7 @@
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
-const API_BASE_URL = API_URL.replace(/\\/api\\/chat\\/stream$/, "");
+const API_BASE_URL = API_URL.replace("/api/chat/stream", "");
 const STORAGE_KEY = "taren-conversations";
 
 const messageInput = document.getElementById("messageInput");
