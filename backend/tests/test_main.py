@@ -129,7 +129,7 @@ class EndpointMetadataTests(unittest.TestCase):
         self.assertFalse(result["image_generation"])
         self.assertTrue(result["web_search"])
         self.assertFalse(result["web_research"])
-        self.assertEqual(result["web_search_provider"], "Google Search grounding de Gemini")
+        self.assertEqual(result["web_search_provider"], "Tavily")
         self.assertTrue(result["file_analysis"])
         self.assertFalse(result["python_execution"])
 
