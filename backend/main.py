@@ -372,7 +372,7 @@ async def analyze_file(file: UploadFile = File(...)):
 
 
 IMAGE_MAX_BYTES = 10 * 1024 * 1024
-IMAGE_MIME_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+IMAGE_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
 class ImageGenerationRequest(BaseModel):
