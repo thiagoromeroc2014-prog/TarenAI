@@ -175,20 +175,113 @@ function showToast(message) {
 // HERRAMIENTAS
 // =================================
 
+const imagesModal = document.getElementById("imagesModal");
+const closeImages = document.getElementById("closeImages");
+const imagePrompt = document.getElementById("imagePrompt");
+const generateImageButton = document.getElementById("generateImageButton");
+const generatedImageArea = document.getElementById("generatedImageArea");
+const imageAnalysisInput = document.getElementById("imageAnalysisInput");
+const analyzeImageButton = document.getElementById("analyzeImageButton");
+const imageAnalysisResult = document.getElementById("imageAnalysisResult");
+let generatedImageUrl = null;
+
+function openImagesTool() {
+    imagesModal.classList.add("open");
+    imagePrompt.focus();
+}
+function closeImagesTool() {
+    imagesModal.classList.remove("open");
+}
+closeImages.addEventListener("click", closeImagesTool);
+imagesModal.addEventListener("click", event => {
+    if (event.target === imagesModal) closeImagesTool();
+});
+
+generateImageButton.addEventListener("click", async () => {
+    const prompt = imagePrompt.value.trim();
+    if (prompt.length < 3) {
+        showToast("Describe la imagen que quieres generar.");
+        return;
+    }
+    generateImageButton.disabled = true;
+    generateImageButton.textContent = "Generando...";
+    generatedImageArea.textContent = "Taren está creando tu imagen. Esto puede tardar un poco...";
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/images/generate`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({prompt})
+        });
+        if (!response.ok) {
+            let detail = "No se pudo generar la imagen.";
+            try { detail = (await response.json()).detail || detail; } catch (_) {}
+            throw new Error(detail);
+        }
+        const blob = await response.blob();
+        if (!blob.type.startsWith("image/")) throw new Error("El servidor no devolvió una imagen válida.");
+        if (generatedImageUrl) URL.revokeObjectURL(generatedImageUrl);
+        generatedImageUrl = URL.createObjectURL(blob);
+        const image = document.createElement("img");
+        image.src = generatedImageUrl;
+        image.alt = "Imagen generada por Taren AI";
+        image.style.cssText = "display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border)";
+        const download = document.createElement("a");
+        download.href = generatedImageUrl;
+        download.download = "taren-ai-imagen.png";
+        download.textContent = "Descargar imagen";
+        download.style.cssText = "display:inline-block;margin-top:10px;color:#60a5fa";
+        generatedImageArea.replaceChildren(image, download);
+    } catch (error) {
+        generatedImageArea.textContent = error.message;
+    } finally {
+        generateImageButton.disabled = false;
+        generateImageButton.textContent = "Generar imagen";
+    }
+});
+
+analyzeImageButton.addEventListener("click", async () => {
+    const file = imageAnalysisInput.files?.[0];
+    if (!file) {
+        showToast("Selecciona una imagen primero.");
+        return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+        showToast("La imagen supera el límite de 10 MB.");
+        return;
+    }
+    analyzeImageButton.disabled = true;
+    analyzeImageButton.textContent = "Analizando...";
+    imageAnalysisResult.textContent = "Gemini está examinando la imagen...";
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await fetch(`${API_BASE_URL}/api/images/analyze`, {
+            method: "POST", body: formData
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "No se pudo analizar la imagen.");
+        imageAnalysisResult.textContent = result.analysis;
+    } catch (error) {
+        imageAnalysisResult.textContent = error.message;
+    } finally {
+        analyzeImageButton.disabled = false;
+        analyzeImageButton.textContent = "Analizar imagen";
+    }
+});
+
 document.querySelectorAll("[data-tool]").forEach(button => {
     button.addEventListener("click", () => {
         const tool = button.dataset.tool;
-
+        if (tool === "images") {
+            openImagesTool();
+            return;
+        }
         const messages = {
-            images: "La herramienta Imágenes estará disponible próximamente.",
             library: "La Biblioteca estará disponible próximamente.",
             plugins: "Los Complementos estarán disponibles próximamente.",
             more: "Próximamente habrá más herramientas en Taren AI."
         };
-
-        showToast(
-            messages[tool] || "Esta herramienta estará disponible próximamente."
-        );
+        showToast(messages[tool] || "Esta herramienta estará disponible próximamente.");
     });
 });
 
