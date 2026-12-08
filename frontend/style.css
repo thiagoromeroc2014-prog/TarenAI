@@ -1336,3 +1336,7 @@ a, .message-markdown a { color: #c4c4c4 !important; }
     .sidebar { background: #080808; border-right-color: #303030; }
     .topbar { background: #050505; }
 }
+
+/* La apariencia monocromática es la identidad fija de Taren AI 4.0. */
+#themeButton { display: none !important; }
+.theme-options .theme-option { cursor: default; }
