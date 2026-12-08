@@ -10,6 +10,7 @@
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
+const API_BASE_URL = API_URL.replace(/\\/api\\/chat\\/stream$/, "");
 const STORAGE_KEY = "taren-conversations";
 
 const messageInput = document.getElementById("messageInput");
@@ -1935,6 +1936,7 @@ async function sendMessage() {
     fileInput.value = "";
     setButtonIcon(attachButton, "more");
     attachButton.title = "Adjuntar archivo";
+    attachButton.disabled = false;
 
     isSending = true;
     sendButton.disabled = true;
