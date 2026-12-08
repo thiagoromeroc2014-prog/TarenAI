@@ -386,7 +386,7 @@ async def analyze_image(file: UploadFile = File(...)):
         raise HTTPException(status_code=503, detail="El análisis de imágenes no está configurado.")
     mime_type = (file.content_type or "").lower()
     if mime_type not in IMAGE_MIME_TYPES:
-        raise HTTPException(status_code=400, detail="Formato no compatible. Usa JPG, PNG, WEBP o GIF.")
+        raise HTTPException(status_code=400, detail="Formato no compatible. Usa JPG, PNG o WEBP.")
     try:
         content = await file.read(IMAGE_MAX_BYTES + 1)
         if not content:
