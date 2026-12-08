@@ -1,13 +1,11 @@
 
-/* =====================================================
+/* =========================================
    TAREN AI - FIREBASE AUTHENTICATION
-   GOOGLE + TELEFONO + CAMBIAR CUENTA + CERRAR SESION
-===================================================== */
+   GOOGLE + TELEFONO + SMS
+   FIREBASE SDK 12.6.0
+========================================= */
 
-import {
-    initializeApp,
-    getApps
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
     getAuth,
@@ -19,12 +17,13 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-/* =====================================================
-   FIREBASE CONFIGURATION
-===================================================== */
+
+// =========================================
+// CONFIGURACIÓN DE FIREBASE
+// =========================================
 
 const firebaseConfig = {
-    apiKey: "TU_FIREBASE_API_KEY",
+    apiKey: "AIzaSyDzRs42MrMImXyze2qjjPhvB08BBOZ09z4",
     authDomain: "tarenai-oficial.firebaseapp.com",
     projectId: "tarenai-oficial",
     storageBucket: "tarenai-oficial.firebasestorage.app",
@@ -33,6 +32,11 @@ const firebaseConfig = {
     measurementId: "G-JQCB1MXSJV"
 };
 
+
+// =========================================
+// INICIALIZAR FIREBASE
+// =========================================
+
 const app = getApps().length
     ? getApps()[0]
     : initializeApp(firebaseConfig);
@@ -40,323 +44,351 @@ const app = getApps().length
 const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
-
 googleProvider.setCustomParameters({
     prompt: "select_account"
 });
 
-/* =====================================================
-   API PUBLICA PARA TAREN AI
-===================================================== */
 
-window.tarenAuth = {
-    auth,
-
-    getUser() {
-        return auth.currentUser;
-    },
-
-    async getToken() {
-        if (!auth.currentUser) return null;
-
-        return await auth.currentUser.getIdToken();
-    },
-
-    async signOut() {
-        return await signOut(auth);
-    }
-};
-
-/* =====================================================
-   ESTILOS
-===================================================== */
+// =========================================
+// ESTILOS
+// =========================================
 
 const styles = document.createElement("style");
 
 styles.textContent = `
-#taren-auth-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    background:
-        radial-gradient(circle at top, #18213b 0%, #090b12 55%);
-    font-family: Inter, "Segoe UI", Arial, sans-serif;
-}
-
-#taren-auth-box {
-    width: 100%;
-    max-width: 420px;
-    padding: 34px;
-    box-sizing: border-box;
-    color: #fff;
-    background: rgba(20, 25, 38, .97);
-    border: 1px solid #30394c;
-    border-radius: 22px;
-    box-shadow: 0 25px 90px #0009;
-}
-
-#taren-auth-logo {
-    text-align: center;
-    font-size: 37px;
-    font-weight: 800;
-    letter-spacing: -2px;
-    margin-bottom: 8px;
-    background: linear-gradient(100deg, #8daaff, #c6a5ff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-#taren-auth-box h2 {
-    text-align: center;
-    font-size: 20px;
-    margin: 0 0 8px;
-}
-
-#taren-auth-subtitle {
-    color: #929caf;
-    text-align: center;
-    font-size: 13px;
-    margin-bottom: 26px;
-}
-
-.taren-auth-button {
-    width: 100%;
-    min-height: 46px;
-    margin-top: 12px;
-    padding: 12px 16px;
-    border-radius: 11px;
-    border: 1px solid #343e52;
-    background: #20283a;
-    color: white;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.taren-auth-button:hover {
-    background: #303c56;
-    transform: translateY(-1px);
-}
-
-.taren-auth-button:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.taren-auth-google {
-    background: #f4f5f8;
-    color: #202124;
-    border: none;
-}
-
-.taren-auth-google:hover {
-    background: #dedfe4;
-}
-
-#taren-auth-divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 21px 0;
-    color: #69758a;
-    font-size: 12px;
-}
-
-#taren-auth-divider::before,
-#taren-auth-divider::after {
-    content: "";
-    height: 1px;
-    flex: 1;
-    background: #30394a;
-}
-
-#taren-auth-box input {
-    width: 100%;
-    min-height: 45px;
-    box-sizing: border-box;
-    margin-top: 12px;
-    padding: 12px 14px;
-    border: 1px solid #354056;
-    border-radius: 10px;
-    outline: none;
-    background: #0d121d;
-    color: white;
-    font-size: 14px;
-}
-
-#taren-auth-box input:focus {
-    border-color: #829eff;
-}
-
-#taren-auth-phone-section {
-    display: none;
-}
-
-#taren-auth-phone-section.visible {
-    display: block;
-}
-
-#taren-auth-captcha {
-    display: flex;
-    justify-content: center;
-    margin-top: 14px;
-    overflow: hidden;
-}
-
-#taren-auth-status {
-    min-height: 20px;
-    margin-top: 18px;
-    text-align: center;
-    font-size: 12px;
-    color: #aab6ca;
-    overflow-wrap: anywhere;
-}
-
-#taren-auth-user {
-    position: fixed;
-    top: 12px;
-    right: 14px;
-    z-index: 99998;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    max-width: calc(100% - 28px);
-    padding: 8px 11px;
-    border: 1px solid #343e52;
-    border-radius: 12px;
-    background: #171d2a;
-    color: white;
-    font-family: Inter, Arial, sans-serif;
-    font-size: 12px;
-    box-shadow: 0 5px 25px #0005;
-}
-
-#taren-auth-user img {
-    width: 29px;
-    height: 29px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-#taren-auth-user span {
-    max-width: 135px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-#taren-auth-user button {
-    padding: 8px 10px;
-    border: none;
-    border-radius: 8px;
-    background: #34415c;
-    color: white;
-    font-size: 11px;
-    cursor: pointer;
-}
-
-#taren-auth-user button:hover {
-    background: #465879;
-}
-
-#taren-auth-footer {
-    margin-top: 20px;
-    color: #647086;
-    font-size: 11px;
-    text-align: center;
-    line-height: 1.5;
-}
-
-@media(max-width:480px) {
-    #taren-auth-box {
-        padding: 24px;
+    .taren-auth-trigger {
+        border: 1px solid var(--border-color, #444);
+        background: var(--surface-color, #242424);
+        color: var(--text-color, #fff);
+        border-radius: 10px;
+        padding: 9px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        margin-left: 10px;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    #taren-auth-user {
-        top: 8px;
-        right: 8px;
+    .taren-auth-trigger:hover {
+        opacity: .8;
     }
-}
+
+    .taren-auth-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(0, 0, 0, .72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        font-family: Inter, Arial, sans-serif;
+    }
+
+    .taren-auth-overlay[hidden] {
+        display: none !important;
+    }
+
+    .taren-auth-card {
+        width: 100%;
+        max-width: 390px;
+        background: #202020;
+        color: #fff;
+        border: 1px solid #383838;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 20px 70px rgba(0,0,0,.4);
+        position: relative;
+    }
+
+    .taren-auth-close {
+        position: absolute;
+        right: 15px;
+        top: 12px;
+        border: 0;
+        background: transparent;
+        color: #aaa;
+        font-size: 25px;
+        cursor: pointer;
+    }
+
+    .taren-auth-logo {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: #fff;
+        color: #111;
+        font-size: 27px;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .taren-auth-card h2 {
+        font-size: 23px;
+        margin: 0 0 8px;
+    }
+
+    .taren-auth-description {
+        color: #aaa;
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 23px;
+    }
+
+    .taren-auth-button {
+        width: 100%;
+        min-height: 45px;
+        border-radius: 10px;
+        border: 1px solid #444;
+        background: #303030;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 11px;
+    }
+
+    .taren-auth-button:hover {
+        background: #3b3b3b;
+    }
+
+    .taren-auth-button.primary {
+        background: #fff;
+        color: #111;
+        border-color: #fff;
+    }
+
+    .taren-auth-button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .taren-auth-input {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        background: #151515;
+        color: white;
+        border: 1px solid #444;
+        border-radius: 9px;
+        padding: 13px;
+        font-size: 14px;
+        outline: none;
+        margin-bottom: 12px;
+    }
+
+    .taren-auth-input:focus {
+        border-color: #888;
+    }
+
+    .taren-auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #777;
+        font-size: 12px;
+        margin: 12px 0;
+    }
+
+    .taren-auth-divider::before,
+    .taren-auth-divider::after {
+        content: "";
+        height: 1px;
+        flex: 1;
+        background: #444;
+    }
+
+    .taren-auth-status {
+        font-size: 13px;
+        line-height: 1.5;
+        color: #bbb;
+        min-height: 20px;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .taren-auth-status.error {
+        color: #ff7777;
+    }
+
+    .taren-auth-status.success {
+        color: #83d99a;
+    }
+
+    .taren-auth-footer {
+        color: #777;
+        font-size: 11px;
+        text-align: center;
+        margin-top: 17px;
+        line-height: 1.5;
+    }
+
+    .taren-auth-account-menu {
+        position: fixed;
+        z-index: 99998;
+        right: 18px;
+        top: 65px;
+        width: 220px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #242424;
+        border: 1px solid #444;
+        color: white;
+        box-shadow: 0 12px 35px rgba(0,0,0,.3);
+    }
+
+    .taren-auth-account-menu[hidden] {
+        display: none !important;
+    }
+
+    .taren-auth-account-email {
+        font-size: 12px;
+        color: #aaa;
+        padding: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .taren-auth-menu-button {
+        width: 100%;
+        background: transparent;
+        color: white;
+        border: 0;
+        text-align: left;
+        padding: 11px 8px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .taren-auth-menu-button:hover {
+        background: #383838;
+    }
+
+    @media (max-width: 500px) {
+        .taren-auth-card {
+            padding: 24px;
+        }
+    }
 `;
 
 document.head.appendChild(styles);
 
-/* =====================================================
-   CREAR INTERFAZ
-===================================================== */
+
+// =========================================
+// CREAR BOTÓN DE CUENTA
+// =========================================
+
+const topbar = document.querySelector(".topbar");
+
+const accountButton = document.createElement("button");
+accountButton.className = "taren-auth-trigger";
+accountButton.type = "button";
+accountButton.textContent = "Iniciar sesión";
+
+if (topbar) {
+    topbar.appendChild(accountButton);
+}
+
+
+// =========================================
+// CREAR MENÚ DE CUENTA
+// =========================================
+
+const accountMenu = document.createElement("div");
+
+accountMenu.className = "taren-auth-account-menu";
+accountMenu.hidden = true;
+
+accountMenu.innerHTML = `
+    <div class="taren-auth-account-email" id="tarenAccountEmail"></div>
+
+    <button class="taren-auth-menu-button" id="tarenChangeAccount">
+        Cambiar cuenta
+    </button>
+
+    <button class="taren-auth-menu-button" id="tarenSignOut">
+        Cerrar sesión
+    </button>
+`;
+
+document.body.appendChild(accountMenu);
+
+
+// =========================================
+// CREAR VENTANA DE AUTENTICACIÓN
+// =========================================
 
 const overlay = document.createElement("div");
 
-overlay.id = "taren-auth-overlay";
+overlay.className = "taren-auth-overlay";
+overlay.hidden = true;
 
 overlay.innerHTML = `
-    <div id="taren-auth-box">
+    <div class="taren-auth-card">
 
-        <div id="taren-auth-logo">✦ Taren AI</div>
+        <button class="taren-auth-close" id="tarenAuthClose">
+            ×
+        </button>
+
+        <div class="taren-auth-logo">T</div>
 
         <h2>Bienvenido a Taren AI</h2>
 
-        <div id="taren-auth-subtitle">
-            Inicia sesión para continuar
-        </div>
+        <p class="taren-auth-description">
+            Inicia sesión para acceder a tu cuenta de Taren AI.
+        </p>
 
-        <button
-            class="taren-auth-button taren-auth-google"
-            id="taren-google">
+        <button class="taren-auth-button primary" id="tarenGoogleLogin">
             Continuar con Google
         </button>
 
-        <div id="taren-auth-divider">O CONTINÚA CON TELÉFONO</div>
+        <div class="taren-auth-divider">O continúa con tu teléfono</div>
 
-        <button
-            class="taren-auth-button"
-            id="taren-show-phone">
-            Continuar con número de teléfono
-        </button>
-
-        <div id="taren-auth-phone-section">
+        <div id="tarenPhoneSection">
 
             <input
-                id="taren-phone"
+                class="taren-auth-input"
+                id="tarenPhone"
                 type="tel"
-                placeholder="+56 9 1234 5678"
-                autocomplete="tel">
+                placeholder="+56912345678"
+                autocomplete="tel"
+            >
 
-            <div id="taren-auth-captcha"></div>
-
-            <button
-                class="taren-auth-button"
-                id="taren-send-code">
+            <button class="taren-auth-button" id="tarenSendCode">
                 Enviar código SMS
             </button>
 
-            <input
-                id="taren-sms-code"
-                type="text"
-                placeholder="Código de verificación"
-                autocomplete="one-time-code"
-                style="display:none">
+        </div>
 
-            <button
-                class="taren-auth-button"
-                id="taren-verify-code"
-                style="display:none">
+        <div id="tarenCodeSection" hidden>
+
+            <input
+                class="taren-auth-input"
+                id="tarenCode"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                placeholder="Código de verificación"
+            >
+
+            <button class="taren-auth-button primary" id="tarenVerifyCode">
                 Verificar código
             </button>
 
         </div>
 
-        <div id="taren-auth-status"></div>
+        <div id="tarenRecaptcha"></div>
 
-        <div id="taren-auth-footer">
-            Tu cuenta de Taren AI te permite acceder a tu sesión.
+        <div class="taren-auth-status" id="tarenAuthStatus"></div>
+
+        <div class="taren-auth-footer">
+            Al continuar, utilizarás los servicios de autenticación de Firebase.
         </div>
 
     </div>
@@ -364,315 +396,441 @@ overlay.innerHTML = `
 
 document.body.appendChild(overlay);
 
-/* =====================================================
-   ELEMENTOS
-===================================================== */
 
-const status = document.getElementById("taren-auth-status");
+// =========================================
+// ELEMENTOS
+// =========================================
 
-const phoneSection = document.getElementById(
-    "taren-auth-phone-section"
-);
+const googleButton = document.getElementById("tarenGoogleLogin");
+const sendCodeButton = document.getElementById("tarenSendCode");
+const verifyCodeButton = document.getElementById("tarenVerifyCode");
 
-const phoneInput = document.getElementById("taren-phone");
+const phoneInput = document.getElementById("tarenPhone");
+const codeInput = document.getElementById("tarenCode");
 
-const codeInput = document.getElementById("taren-sms-code");
+const phoneSection = document.getElementById("tarenPhoneSection");
+const codeSection = document.getElementById("tarenCodeSection");
 
-const sendCodeButton = document.getElementById("taren-send-code");
+const statusElement = document.getElementById("tarenAuthStatus");
 
-const verifyCodeButton = document.getElementById("taren-verify-code");
+const closeButton = document.getElementById("tarenAuthClose");
+
+const accountEmail = document.getElementById("tarenAccountEmail");
 
 let confirmationResult = null;
 let recaptchaVerifier = null;
-let recaptchaRendered = false;
+let currentUser = null;
 
-function showStatus(message) {
-    status.textContent = message;
+
+// =========================================
+// FUNCIONES DE INTERFAZ
+// =========================================
+
+function openLogin() {
+    overlay.hidden = false;
+    accountMenu.hidden = true;
+}
+
+function closeLogin() {
+    overlay.hidden = true;
+}
+
+function setStatus(message, type = "") {
+    statusElement.textContent = message;
+    statusElement.className = "taren-auth-status " + type;
 }
 
 function setLoading(button, loading, originalText) {
     button.disabled = loading;
-    button.textContent = loading ? "Un momento..." : originalText;
+    button.textContent = loading ? "Procesando..." : originalText;
 }
 
-/* =====================================================
-   INICIAR SESIÓN CON GOOGLE
-===================================================== */
 
-document.getElementById("taren-google").addEventListener(
-    "click",
-    async () => {
-        const button = document.getElementById("taren-google");
+// =========================================
+// CERRAR Y ABRIR VENTANAS
+// =========================================
 
-        try {
-            setLoading(button, true, "Continuar con Google");
-            showStatus("Conectando con Google...");
-
-            await signInWithPopup(auth, googleProvider);
-
-            showStatus("Sesión iniciada correctamente.");
-
-        } catch (error) {
-            console.error("[TAREN AUTH]", error);
-
-            if (error.code === "auth/popup-closed-by-user") {
-                showStatus("Cerraste la ventana de Google.");
-            } else {
-                showStatus("Error: " + (error.message || "No se pudo iniciar sesión."));
-            }
-
-        } finally {
-            setLoading(button, false, "Continuar con Google");
-        }
+closeButton.addEventListener("click", () => {
+    if (currentUser) {
+        closeLogin();
+    } else {
+        setStatus("Debes iniciar sesión para continuar.", "error");
     }
-);
+});
 
-/* =====================================================
-   MOSTRAR INICIO DE SESIÓN POR TELÉFONO
-===================================================== */
-
-document.getElementById("taren-show-phone").addEventListener(
-    "click",
-    async () => {
-        phoneSection.classList.toggle("visible");
-
-        if (!phoneSection.classList.contains("visible")) {
-            return;
-        }
-
-        if (recaptchaVerifier) return;
-
-        try {
-            showStatus("Cargando verificación...");
-
-            recaptchaVerifier = new RecaptchaVerifier(
-                auth,
-                "taren-auth-captcha",
-                {
-                    size: "normal",
-                    callback: () => {
-                        showStatus("Verificación completada.");
-                    },
-                    "expired-callback": () => {
-                        showStatus("La verificación expiró. Inténtalo otra vez.");
-                    }
-                }
-            );
-
-            await recaptchaVerifier.render();
-
-            recaptchaRendered = true;
-            showStatus("Introduce tu número de teléfono.");
-
-        } catch (error) {
-            console.error("[TAREN CAPTCHA]", error);
-            showStatus("No se pudo cargar reCAPTCHA. Recarga la página.");
-
-            if (recaptchaVerifier) {
-                try {
-                    await recaptchaVerifier.clear();
-                } catch {}
-
-                recaptchaVerifier = null;
-                recaptchaRendered = false;
-            }
-        }
+overlay.addEventListener("click", (event) => {
+    if (event.target === overlay && currentUser) {
+        closeLogin();
     }
-);
+});
 
-/* =====================================================
-   ENVIAR CÓDIGO SMS
-===================================================== */
-
-sendCodeButton.addEventListener("click", async () => {
-    const phone = phoneInput.value.trim();
-
-    if (!phone.startsWith("+") || phone.length < 8) {
-        showStatus("Introduce el número con código de país. Ejemplo: +56...");
-        return;
+accountButton.addEventListener("click", () => {
+    if (currentUser) {
+        accountMenu.hidden = !accountMenu.hidden;
+    } else {
+        openLogin();
     }
+});
 
-    if (!recaptchaVerifier || !recaptchaRendered) {
-        showStatus("Completa primero la verificación reCAPTCHA.");
-        return;
-    }
+
+// =========================================
+// INICIAR SESIÓN CON GOOGLE
+// =========================================
+
+googleButton.addEventListener("click", async () => {
+    setLoading(
+        googleButton,
+        true,
+        "Continuar con Google"
+    );
+
+    setStatus("Abriendo Google...");
 
     try {
-        setLoading(sendCodeButton, true, "Enviar código SMS");
+        await signInWithPopup(auth, googleProvider);
 
-        showStatus("Enviando código SMS...");
+        setStatus("Sesión iniciada correctamente.", "success");
+        closeLogin();
+
+    } catch (error) {
+        console.error("Error de Google:", error);
+
+        setStatus(
+            obtenerMensajeError(error),
+            "error"
+        );
+
+    } finally {
+        setLoading(
+            googleButton,
+            false,
+            "Continuar con Google"
+        );
+    }
+});
+
+
+// =========================================
+// CONFIGURAR RECAPTCHA
+// =========================================
+
+async function createRecaptcha() {
+    if (recaptchaVerifier) {
+        try {
+            recaptchaVerifier.clear();
+        } catch (error) {
+            console.warn(error);
+        }
+
+        recaptchaVerifier = null;
+    }
+
+    recaptchaVerifier = new RecaptchaVerifier(
+        auth,
+        "tarenRecaptcha",
+        {
+            size: "invisible",
+
+            callback: () => {
+                console.log("reCAPTCHA completado.");
+            },
+
+            "expired-callback": () => {
+                setStatus(
+                    "La verificación expiró. Inténtalo nuevamente.",
+                    "error"
+                );
+            }
+        }
+    );
+
+    await recaptchaVerifier.render();
+
+    return recaptchaVerifier;
+}
+
+
+// =========================================
+// ENVIAR CÓDIGO SMS
+// =========================================
+
+sendCodeButton.addEventListener("click", async () => {
+    const phoneNumber = phoneInput.value.trim();
+
+    if (!phoneNumber) {
+        setStatus(
+            "Escribe tu número de teléfono con código de país.",
+            "error"
+        );
+        return;
+    }
+
+    if (!phoneNumber.startsWith("+")) {
+        setStatus(
+            "Incluye el código del país. Por ejemplo: +56...",
+            "error"
+        );
+        return;
+    }
+
+    setLoading(
+        sendCodeButton,
+        true,
+        "Enviar código SMS"
+    );
+
+    setStatus("Preparando verificación...");
+
+    try {
+        const verifier = await createRecaptcha();
 
         confirmationResult = await signInWithPhoneNumber(
             auth,
-            phone,
-            recaptchaVerifier
+            phoneNumber,
+            verifier
         );
 
-        codeInput.style.display = "block";
-        verifyCodeButton.style.display = "block";
+        phoneSection.hidden = true;
+        codeSection.hidden = false;
 
-        showStatus("Código enviado. Revisa tus mensajes.");
+        setStatus(
+            "Te enviamos un código por SMS. Escríbelo aquí.",
+            "success"
+        );
 
     } catch (error) {
-        console.error("[TAREN SMS]", error);
+        console.error("Error SMS:", error);
 
-        showStatus(
-            error.code === "auth/too-many-requests"
-                ? "Demasiados intentos. Prueba más tarde."
-                : "No se pudo enviar el SMS: " + (error.message || "Error desconocido")
+        setStatus(
+            obtenerMensajeError(error),
+            "error"
         );
 
         if (recaptchaVerifier) {
             try {
-                await recaptchaVerifier.clear();
-            } catch {}
+                recaptchaVerifier.clear();
+            } catch (e) {}
 
             recaptchaVerifier = null;
-            recaptchaRendered = false;
         }
 
     } finally {
-        setLoading(sendCodeButton, false, "Enviar código SMS");
+        setLoading(
+            sendCodeButton,
+            false,
+            "Enviar código SMS"
+        );
     }
 });
 
-/* =====================================================
-   VERIFICAR CÓDIGO
-===================================================== */
+
+// =========================================
+// VERIFICAR CÓDIGO SMS
+// =========================================
 
 verifyCodeButton.addEventListener("click", async () => {
     const code = codeInput.value.trim();
 
     if (!confirmationResult) {
-        showStatus("Primero solicita un código SMS.");
+        setStatus(
+            "Primero solicita un código SMS.",
+            "error"
+        );
         return;
     }
 
     if (!code) {
-        showStatus("Introduce el código recibido.");
+        setStatus(
+            "Escribe el código que recibiste.",
+            "error"
+        );
         return;
     }
 
+    setLoading(
+        verifyCodeButton,
+        true,
+        "Verificar código"
+    );
+
+    setStatus("Verificando código...");
+
     try {
-        setLoading(verifyCodeButton, true, "Verificar código");
-
-        showStatus("Verificando código...");
-
         await confirmationResult.confirm(code);
 
-        showStatus("Número verificado correctamente.");
+        setStatus(
+            "Número verificado correctamente.",
+            "success"
+        );
+
+        closeLogin();
 
     } catch (error) {
-        console.error("[TAREN VERIFY]", error);
-        showStatus("Código incorrecto o expirado.");
+        console.error("Error verificando SMS:", error);
+
+        setStatus(
+            obtenerMensajeError(error),
+            "error"
+        );
 
     } finally {
-        setLoading(verifyCodeButton, false, "Verificar código");
+        setLoading(
+            verifyCodeButton,
+            false,
+            "Verificar código"
+        );
     }
 });
 
-/* =====================================================
-   MENÚ DE USUARIO
-===================================================== */
 
-function createUserMenu(user) {
-    let menu = document.getElementById("taren-auth-user");
+// =========================================
+// CERRAR SESIÓN
+// =========================================
 
-    if (!menu) {
-        menu = document.createElement("div");
-        menu.id = "taren-auth-user";
-        document.body.appendChild(menu);
-    }
+document.getElementById("tarenSignOut")
+    .addEventListener("click", async () => {
 
-    menu.replaceChildren();
-
-    if (user.photoURL) {
-        const image = document.createElement("img");
-
-        image.src = user.photoURL;
-        image.alt = "Foto de perfil";
-
-        menu.appendChild(image);
-    }
-
-    const name = document.createElement("span");
-
-    name.textContent =
-        user.displayName ||
-        user.phoneNumber ||
-        user.email ||
-        "Usuario";
-
-    menu.appendChild(name);
-
-    const changeButton = document.createElement("button");
-
-    changeButton.textContent = "Cambiar cuenta";
-
-    changeButton.addEventListener("click", async () => {
         try {
             await signOut(auth);
-            showStatus("Sesión cerrada.");
+            accountMenu.hidden = true;
+            openLogin();
+
         } catch (error) {
-            console.error(error);
+            console.error("Error al cerrar sesión:", error);
+            alert("No se pudo cerrar la sesión.");
         }
     });
 
-    menu.appendChild(changeButton);
+
+// =========================================
+// CAMBIAR CUENTA
+// =========================================
+
+document.getElementById("tarenChangeAccount")
+    .addEventListener("click", async () => {
+
+        try {
+            await signOut(auth);
+
+            accountMenu.hidden = true;
+            openLogin();
+
+        } catch (error) {
+            console.error("Error cambiando cuenta:", error);
+        }
+    });
+
+
+// =========================================
+// MENSAJES DE ERROR
+// =========================================
+
+function obtenerMensajeError(error) {
+    const code = error.code || "";
+
+    const messages = {
+        "auth/popup-closed-by-user":
+            "Cerraste la ventana de Google antes de terminar.",
+
+        "auth/popup-blocked":
+            "El navegador bloqueó la ventana emergente. Permítela e inténtalo otra vez.",
+
+        "auth/unauthorized-domain":
+            "Este dominio no está autorizado en Firebase Authentication.",
+
+        "auth/invalid-phone-number":
+            "El número de teléfono no es válido.",
+
+        "auth/too-many-requests":
+            "Demasiados intentos. Espera un rato antes de volver a intentarlo.",
+
+        "auth/quota-exceeded":
+            "Se alcanzó el límite de verificaciones SMS.",
+
+        "auth/invalid-verification-code":
+            "El código SMS es incorrecto.",
+
+        "auth/code-expired":
+            "El código expiró. Solicita uno nuevo.",
+
+        "auth/captcha-check-failed":
+            "Falló la verificación de seguridad. Inténtalo nuevamente.",
+
+        "auth/operation-not-allowed":
+            "Este método de inicio de sesión no está habilitado en Firebase.",
+
+        "auth/network-request-failed":
+            "Error de conexión. Revisa tu Internet."
+    };
+
+    return messages[code] ||
+        "No se pudo iniciar sesión: " +
+        (error.message || "Error desconocido.");
 }
 
-/* =====================================================
-   CONTROL DE SESIÓN
-===================================================== */
+
+// =========================================
+// DETECTAR SESIÓN
+// =========================================
 
 onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+
     if (user) {
-        overlay.style.display = "none";
+        accountButton.textContent =
+            user.displayName ||
+            user.email ||
+            user.phoneNumber ||
+            "Mi cuenta";
 
-        createUserMenu(user);
+        accountEmail.textContent =
+            user.email ||
+            user.phoneNumber ||
+            "Cuenta de Taren AI";
 
-        window.dispatchEvent(
-            new CustomEvent("taren-auth-changed", {
-                detail: {
-                    user,
-                    uid: user.uid,
-                    email: user.email,
-                    displayName: user.displayName,
-                    phoneNumber: user.phoneNumber
-                }
-            })
-        );
-
-        console.log("[TAREN] Usuario conectado:", user.uid);
+        closeLogin();
 
     } else {
-        overlay.style.display = "flex";
-
-        const menu = document.getElementById("taren-auth-user");
-
-        if (menu) {
-            menu.remove();
-        }
-
-        confirmationResult = null;
-
-        codeInput.value = "";
-        codeInput.style.display = "none";
-        verifyCodeButton.style.display = "none";
-
-        window.dispatchEvent(
-            new CustomEvent("taren-auth-changed", {
-                detail: {
-                    user: null,
-                    uid: null
-                }
-            })
-        );
-
-        console.log("[TAREN] No hay ninguna sesión activa.");
+        accountButton.textContent = "Iniciar sesión";
+        accountEmail.textContent = "";
     }
+
+    window.dispatchEvent(
+        new CustomEvent("taren-auth-changed", {
+            detail: {
+                user: user
+            }
+        })
+    );
 });
 
-/* =====================================================
-   FIN TAREN AI AUTHENTICATION
-===================================================== */
+
+// =========================================
+// API PÚBLICA DE TAREN AUTH
+// =========================================
+
+window.tarenAuth = {
+    getUser() {
+        return auth.currentUser;
+    },
+
+    async getToken() {
+        const user = auth.currentUser;
+
+        if (!user) {
+            return null;
+        }
+
+        return await user.getIdToken();
+    },
+
+    async signOut() {
+        return await signOut(auth);
+    },
+
+    openLogin,
+
+    closeLogin
+};
+
+console.log("Taren AI Firebase Auth inicializado.");
