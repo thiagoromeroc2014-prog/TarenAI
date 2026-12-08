@@ -1,6 +1,6 @@
 
 /* =================================
-   TAREN AI 2.0
+   TAREN AI 2.1
    MENSAJES A IZQUIERDA Y DERECHA
    STREAMING + MEMORIA + CHATS
    TITULOS AUTOMATICOS + ELIMINAR
@@ -8,6 +8,7 @@
    ICONOS SVG PROFESIONALES
    ACCIONES DE RESPUESTA MEJORADAS
    MENUS REDISEÑADOS
+   LECTURA EN VOZ ALTA CON DETENER
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -74,6 +75,10 @@ const ICONS = {
         <path d="M19 5a10 10 0 0 1 0 14"/>
     `,
 
+    stop: `
+        <rect x="5" y="5" width="14" height="14" rx="2"/>
+    `,
+
     more: `
         <circle cx="5" cy="12" r="1"/>
         <circle cx="12" cy="12" r="1"/>
@@ -132,7 +137,6 @@ function createIcon(name, className = "") {
 
 function setButtonIcon(button, iconName) {
     if (!button) return;
-
     button.replaceChildren(createIcon(iconName));
 }
 
@@ -367,8 +371,6 @@ function installMarkdownStyles() {
             margin: 18px 0;
         }
 
-        /* ACCIONES DE RESPUESTA */
-
         .assistant-actions {
             display: flex;
             align-items: center;
@@ -422,8 +424,6 @@ function installMarkdownStyles() {
             outline: 2px solid #60a5fa;
             outline-offset: 2px;
         }
-
-        /* MENU DE MAS OPCIONES */
 
         .assistant-more-wrap {
             position: relative;
@@ -500,8 +500,6 @@ function installMarkdownStyles() {
             min-width: 0;
             width: 100%;
         }
-
-        /* HISTORIAL */
 
         .history-row {
             display: flex;
@@ -679,6 +677,34 @@ let isSending = false;
 
 
 // =================================
+// CONTROL DE LECTURA EN VOZ ALTA
+// =================================
+
+let activeSpeech = null;
+let activeReadButton = null;
+
+
+function stopSpeech() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    if (activeReadButton) {
+        setButtonIcon(activeReadButton, "volume");
+        activeReadButton.title = "Leer respuesta en voz alta";
+        activeReadButton.setAttribute(
+            "aria-label",
+            "Leer respuesta en voz alta"
+        );
+        activeReadButton.classList.remove("active");
+    }
+
+    activeSpeech = null;
+    activeReadButton = null;
+}
+
+
+// =================================
 // GUARDAR CONVERSACIONES
 // =================================
 
@@ -840,6 +866,8 @@ closeSidebar.addEventListener("click", () => {
 // =================================
 
 function createConversation() {
+    stopSpeech();
+
     const conversation = {
         id: Date.now() + Math.random(),
         title: "Nueva conversación",
@@ -903,6 +931,10 @@ function renderHistory() {
         button.title = conversation.title;
 
         button.addEventListener("click", () => {
+            if (currentConversation?.id !== conversation.id) {
+                stopSpeech();
+            }
+
             currentConversation = conversation;
             saveConversations();
             renderMessages();
@@ -963,7 +995,6 @@ function renderHistory() {
 }
 
 
-// Cerrar menús al hacer clic fuera del historial.
 document.addEventListener("click", event => {
     if (!history.contains(event.target)) {
         closeHistoryMenus();
@@ -993,6 +1024,10 @@ function deleteConversation(conversationId) {
     const deletingCurrent =
         currentConversation &&
         currentConversation.id === conversationId;
+
+    if (deletingCurrent) {
+        stopSpeech();
+    }
 
     conversations = conversations.filter(
         item => item.id !== conversationId
@@ -1167,8 +1202,6 @@ function createAssistantActions(messageObject, conversation) {
     );
 
 
-    // RESTAURAR VALOR GUARDADO
-
     if (messageObject.feedback === "like") {
         likeButton.classList.add("active");
     }
@@ -1213,7 +1246,7 @@ function createAssistantActions(messageObject, conversation) {
     );
 
 
-    // LEER EN VOZ ALTA
+    // LEER Y DETENER EN VOZ ALTA
 
     const readButton = createActionButton(
         "volume",
@@ -1224,13 +1257,46 @@ function createAssistantActions(messageObject, conversation) {
                 return;
             }
 
-            window.speechSynthesis.cancel();
+            // Si este botón ya está leyendo, detener la voz.
+            if (activeReadButton === readButton) {
+                stopSpeech();
+                return;
+            }
 
-            const utterance = new SpeechSynthesisUtterance(
-                messageObject.text || ""
+            // Detener cualquier lectura anterior.
+            stopSpeech();
+
+            const textToRead = messageObject.text || "";
+
+            if (!textToRead.trim()) return;
+
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+
+            utterance.lang = "es-CL";
+
+            activeSpeech = utterance;
+            activeReadButton = readButton;
+
+            setButtonIcon(readButton, "stop");
+            readButton.title = "Detener lectura";
+            readButton.setAttribute(
+                "aria-label",
+                "Detener lectura"
             );
+            readButton.classList.add("active");
 
-            utterance.lang = "es-ES";
+            utterance.onend = () => {
+                if (activeSpeech === utterance) {
+                    stopSpeech();
+                }
+            };
+
+            utterance.onerror = () => {
+                if (activeSpeech === utterance) {
+                    stopSpeech();
+                }
+            };
+
             window.speechSynthesis.speak(utterance);
         }
     );
@@ -1295,8 +1361,6 @@ function createAssistantActions(messageObject, conversation) {
     moreWrap.appendChild(moreButton);
 
 
-    // CERRAR MENU AL HACER CLIC FUERA
-
     actions.addEventListener("click", event => {
         if (!moreWrap.contains(event.target)) {
             const menu = moreWrap.querySelector(".assistant-more-menu");
@@ -1320,6 +1384,7 @@ function createAssistantActions(messageObject, conversation) {
 
 
 // Cerrar menús de respuestas al hacer clic fuera.
+
 document.addEventListener("click", event => {
     if (!event.target.closest(".assistant-more-wrap")) {
         document.querySelectorAll(".assistant-more-menu").forEach(menu => {
@@ -1482,6 +1547,9 @@ function updateConversationTitleFromConversation(conversation) {
 // =================================
 
 function renderMessages() {
+    // Detener la voz antes de reconstruir los mensajes.
+    stopSpeech();
+
     chatMessages.replaceChildren();
 
     const hasMessages =
@@ -1801,6 +1869,7 @@ messageInput.addEventListener("input", () => {
 // =================================
 
 newChatButton.addEventListener("click", () => {
+    stopSpeech();
     createConversation();
     messageInput.focus();
 });
@@ -1844,5 +1913,5 @@ renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 2.0: iconos SVG, acciones mejoradas, streaming, memoria, chats e historial activados."
+    "Taren AI 2.1: lectura en voz alta con detener, iconos SVG, streaming, memoria, chats e historial activados."
 );
