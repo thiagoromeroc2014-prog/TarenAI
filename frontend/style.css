@@ -363,6 +363,8 @@ button {
     display: block;
 }
 
+/* MENSAJES GENERALES */
+
 .message {
     width: min(760px, 100%);
     margin: 0 auto 28px;
@@ -404,6 +406,72 @@ button {
     color: var(--muted);
     font-size: 12px;
     margin-top: 12px;
+}
+
+/* MENSAJES DE TAR​EN: IZQUIERDA */
+
+.message.assistant-message {
+    justify-content: flex-start;
+}
+
+.message.assistant-message .message-content {
+    flex: 1;
+    max-width: 100%;
+}
+
+.message.assistant-message .message-role {
+    text-align: left;
+}
+
+/* MENSAJES DEL USUARIO: DERECHA */
+
+.message.user-message {
+    justify-content: flex-end;
+}
+
+.message.user-message .message-content {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: min(75%, 580px);
+    min-width: 0;
+}
+
+.message.user-message .message-role {
+    text-align: right;
+    color: var(--muted);
+}
+
+.message.user-message .assistant-message-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.message.user-message .message-markdown {
+    display: inline-block;
+    width: auto;
+    max-width: 100%;
+    padding: 11px 16px;
+    border-radius: 18px 18px 5px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.message.user-message .message-markdown p {
+    margin: 0;
+    color: #ffffff;
+    white-space: pre-wrap;
+}
+
+.message.user-message .message-markdown p + p {
+    margin-top: 8px;
+}
+
+.message.user-message .message-markdown a {
+    color: #ffffff;
 }
 
 /* COMPOSER */
@@ -618,6 +686,14 @@ button {
 
     .composer-footer {
         font-size: 9px;
+    }
+
+    .message.user-message .message-content {
+        max-width: 85%;
+    }
+
+    .chat-messages {
+        padding: 25px 12px 12px;
     }
 }
 

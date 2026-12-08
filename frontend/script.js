@@ -1,5 +1,7 @@
+
 /* =================================
-   TAREN AI 1.7
+   TAREN AI 1.8
+   MENSAJES A IZQUIERDA Y DERECHA
    STREAMING + MEMORIA + CHATS
    TITULOS AUTOMATICOS + ELIMINAR
    MARKDOWN + CODIGO + COPIAR
@@ -1077,6 +1079,11 @@ function addMessageToScreen(
     const message = document.createElement("div");
     message.className = "message";
 
+    // Identificar el tipo de mensaje para aplicar su alineación.
+    message.classList.add(
+        role === "user" ? "user-message" : "assistant-message"
+    );
+
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
     avatar.textContent = "T";
@@ -1108,7 +1115,14 @@ function addMessageToScreen(
 
     wrapper.insertBefore(paragraph, wrapper.firstChild);
     content.append(name, wrapper);
-    message.append(avatar, content);
+
+    // El usuario no necesita avatar: su mensaje queda a la derecha.
+    if (role === "user") {
+        message.appendChild(content);
+    } else {
+        message.append(avatar, content);
+    }
+
     chatMessages.appendChild(message);
 
     chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1389,5 +1403,5 @@ renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 1.7: streaming, memoria, chats, títulos automáticos, eliminación, Markdown y acciones de respuesta activados."
+    "Taren AI 1.8: mensajes a izquierda y derecha, streaming, memoria, chats, títulos automáticos, eliminación, Markdown y acciones activados."
 );
