@@ -408,7 +408,7 @@ button {
     margin-top: 12px;
 }
 
-/* MENSAJES DE TAR​EN: IZQUIERDA */
+/* MENSAJES DE TAREN: IZQUIERDA */
 
 .message.assistant-message {
     justify-content: flex-start;
@@ -472,6 +472,16 @@ button {
 
 .message.user-message .message-markdown a {
     color: #ffffff;
+}
+
+/* OCULTAR NOMBRES Y AVATARES DE LOS MENSAJES */
+
+.message-role {
+    display: none !important;
+}
+
+.message-avatar {
+    display: none !important;
 }
 
 /* COMPOSER */
