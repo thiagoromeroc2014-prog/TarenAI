@@ -81,9 +81,32 @@ class EndpointMetadataTests(unittest.TestCase):
         self.assertTrue(result["streaming"])
         self.assertFalse(result["image_generation"])
         self.assertFalse(result["web_search"])
-        self.assertFalse(result["file_analysis"])
+        self.assertTrue(result["file_analysis"])
         self.assertFalse(result["python_execution"])
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FileAnalysisTests(unittest.TestCase):
+    def test_plain_text_is_extracted(self):
+        from services.file_service import analyze_uploaded_file
+        result = analyze_uploaded_file("nota.txt", "Hola desde Taren".encode())
+        self.assertEqual(result["file_type"], "txt")
+        self.assertEqual(result["extracted_text"], "Hola desde Taren")
+
+    def test_json_is_formatted(self):
+        from services.file_service import analyze_uploaded_file
+        result = analyze_uploaded_file("datos.json", b'{"name":"Taren"}')
+        self.assertIn('"name": "Taren"', result["extracted_text"])
+
+    def test_unsupported_extension_is_rejected(self):
+        from services.file_service import FileAnalysisError, analyze_uploaded_file
+        with self.assertRaises(FileAnalysisError):
+            analyze_uploaded_file("program.exe", b"not safe")
+
+    def test_empty_file_is_rejected(self):
+        from services.file_service import FileAnalysisError, analyze_uploaded_file
+        with self.assertRaises(FileAnalysisError):
+            analyze_uploaded_file("empty.txt", b"")

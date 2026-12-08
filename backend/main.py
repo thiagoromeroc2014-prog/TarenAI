@@ -4,12 +4,14 @@ import os
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field, field_validator
+
+from services.file_service import FileAnalysisError, analyze_uploaded_file
 
 load_dotenv()
 
@@ -17,7 +19,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("taren-ai")
 
 APP_NAME = "Taren AI"
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.2.0"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 # Render ya tiene configurado GEMINI_MODEL. Este valor solo es el respaldo.
@@ -263,10 +265,39 @@ async def capabilities():
         "available_models": sorted(ALLOWED_MODELS),
         "image_generation": False,
         "web_search": False,
-        "file_analysis": False,
+        "file_analysis": True,
+        "supported_file_types": [".txt", ".md", ".csv", ".json", ".pdf", ".docx", ".xlsx"],
         "python_execution": False,
         "note": "Las capacidades marcadas como false todavía no están implementadas."
     }
+
+
+
+@app.post("/api/files/analyze")
+async def analyze_file(file: UploadFile = File(...)):
+    """
+    Extrae texto de documentos compatibles sin guardar el archivo en el servidor.
+    El contenido se procesa en memoria y se devuelve al frontend para incluirlo
+    en el contexto de la conversación.
+    """
+    try:
+        content = await file.read(10 * 1024 * 1024 + 1)
+        result = analyze_uploaded_file(file.filename or "archivo", content)
+        return {
+            "success": True,
+            "filename": file.filename or "archivo",
+            **result,
+        }
+    except FileAnalysisError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        logger.exception("Error al analizar un archivo.")
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo analizar el archivo. Comprueba que no esté dañado."
+        )
+    finally:
+        await file.close()
 
 
 @app.post("/api/chat/stream")

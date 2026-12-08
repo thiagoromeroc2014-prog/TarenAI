@@ -10,6 +10,7 @@
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
+const API_BASE_URL = API_URL.replace("/api/chat/stream", "");
 const STORAGE_KEY = "taren-conversations";
 
 const messageInput = document.getElementById("messageInput");
@@ -1911,11 +1912,44 @@ async function sendMessage() {
 
     const conversation = currentConversation;
     let fullMessage = text;
+    const fileToAnalyze = selectedFile;
 
-    if (selectedFile) {
-        fullMessage +=
-            (fullMessage ? "\n" : "") +
-            "[Archivo adjunto: " + selectedFile.name + "]";
+    if (fileToAnalyze) {
+        isSending = true;
+        sendButton.disabled = true;
+        attachButton.disabled = true;
+        showToast("Analizando archivo...");
+
+        try {
+            const formData = new FormData();
+            formData.append("file", fileToAnalyze);
+
+            const fileResponse = await fetch(
+                `${API_BASE_URL}/api/files/analyze`,
+                { method: "POST", body: formData }
+            );
+            const fileResult = await fileResponse.json();
+
+            if (!fileResponse.ok) {
+                throw new Error(fileResult.detail || "No se pudo analizar el archivo.");
+            }
+
+            fullMessage += (fullMessage ? "\n\n" : "") +
+                "[Archivo adjunto: " + fileToAnalyze.name + "]\n" +
+                "[Contenido extraído del archivo]\n" +
+                fileResult.extracted_text;
+
+            if (fileResult.truncated) {
+                fullMessage += "\n[El contenido se recortó por superar el límite de análisis.]";
+            }
+        } catch (error) {
+            console.error("Error analizando archivo:", error);
+            showToast(error.message);
+            isSending = false;
+            sendButton.disabled = false;
+            attachButton.disabled = false;
+            return;
+        }
     }
 
     conversation.messages.push({
@@ -1935,6 +1969,7 @@ async function sendMessage() {
     fileInput.value = "";
     setButtonIcon(attachButton, "more");
     attachButton.title = "Adjuntar archivo";
+    attachButton.disabled = false;
 
     isSending = true;
     sendButton.disabled = true;
