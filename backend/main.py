@@ -165,7 +165,7 @@ def _read_field(value, name: str):
 
 
 def collect_grounding_sources(response, sources: dict[str, str]) -> None:
-    """Recoge enlaces reales devueltos por los metadatos de Google Search."""
+    """Recoge enlaces reales devueltos por los metadatos de Tavily."""
     candidates = _read_field(response, "candidates") or []
     for candidate in candidates:
         metadata = _read_field(candidate, "grounding_metadata")
@@ -265,7 +265,7 @@ def build_system_instruction(request: ChatRequest) -> str:
     if request.web_search:
         sections.append(
             "BÚSQUEDA WEB ACTIVADA:\n"
-            "- Usa Google Search para consultar información pública actualizada.\n"
+            "- Usa Tavily para consultar información pública actualizada.\n"
             "- Basa las afirmaciones actuales en los resultados encontrados.\n"
             "- No inventes fuentes ni enlaces. Si no encuentras evidencia suficiente, dilo.\n"
             "- Distingue información confirmada de estimaciones y opiniones."
@@ -397,7 +397,7 @@ async def chat_stream(request: ChatRequest):
                 except TavilySearchError as error:
                     yield make_sse({"error": str(error)})
                     return
-                active_instruction += "\\n\\n" + format_search_context(search_results)
+                active_instruction += "\n\n" + format_search_context(search_results)
 
             generation_config = types.GenerateContentConfig(
                 system_instruction=active_instruction,
