@@ -1,12 +1,13 @@
 
 /* =================================
-   TAREN AI 1.9
+   TAREN AI 2.0
    MENSAJES A IZQUIERDA Y DERECHA
    STREAMING + MEMORIA + CHATS
    TITULOS AUTOMATICOS + ELIMINAR
    MARKDOWN + CODIGO + COPIAR
-   ACCIONES DE RESPUESTA
-   HISTORIAL MEJORADO
+   ICONOS SVG PROFESIONALES
+   ACCIONES DE RESPUESTA MEJORADAS
+   MENUS REDISEÑADOS
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -31,6 +32,109 @@ const attachButton = document.getElementById("attachButton");
 const menuButton = document.getElementById("menuButton");
 const closeSidebar = document.getElementById("closeSidebar");
 const sidebar = document.getElementById("sidebar");
+
+
+// =================================
+// ICONOS SVG
+// =================================
+
+const ICONS = {
+    copy: `
+        <rect x="8" y="8" width="13" height="13" rx="2"/>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+    `,
+
+    check: `
+        <path d="m5 12 4 4L19 6"/>
+    `,
+
+    like: `
+        <path d="M7 10v12"/>
+        <path d="M15 5.5 14 10h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7V10l4-7a2 2 0 0 1 4 2.5Z"/>
+        <path d="M3 10h4v12H3z"/>
+    `,
+
+    dislike: `
+        <path d="M7 14V2"/>
+        <path d="m15 18 1-4H10a2 2 0 0 1-2-2l2-8a2 2 0 0 1 2-2h11v12l-4 7a2 2 0 0 1-4-3Z"/>
+        <path d="M21 14h-4V2h4z"/>
+    `,
+
+    share: `
+        <circle cx="18" cy="5" r="3"/>
+        <circle cx="6" cy="12" r="3"/>
+        <circle cx="18" cy="19" r="3"/>
+        <path d="m8.7 10.7 6.6-4.4"/>
+        <path d="m8.7 13.3 6.6 4.4"/>
+    `,
+
+    volume: `
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M19 5a10 10 0 0 1 0 14"/>
+    `,
+
+    more: `
+        <circle cx="5" cy="12" r="1"/>
+        <circle cx="12" cy="12" r="1"/>
+        <circle cx="19" cy="12" r="1"/>
+    `,
+
+    trash: `
+        <path d="M3 6h18"/>
+        <path d="M8 6V4h8v2"/>
+        <path d="m19 6-1 14H6L5 6"/>
+        <path d="M10 11v5"/>
+        <path d="M14 11v5"/>
+    `,
+
+    refresh: `
+        <path d="M20 7v5h-5"/>
+        <path d="M4 17v-5h5"/>
+        <path d="M5.6 9a7 7 0 0 1 11.5-2L20 12"/>
+        <path d="M4 12l2.9 5a7 7 0 0 0 11.5-2"/>
+    `,
+
+    branch: `
+        <circle cx="6" cy="6" r="3"/>
+        <circle cx="18" cy="18" r="3"/>
+        <path d="M6 9v3a6 6 0 0 0 6 6h3"/>
+        <path d="M15 15l3 3-3 3"/>
+    `
+};
+
+
+function createIcon(name, className = "") {
+    const svg = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    if (className) {
+        svg.classList.add(className);
+    }
+
+    svg.innerHTML = ICONS[name] || ICONS.more;
+
+    return svg;
+}
+
+
+function setButtonIcon(button, iconName) {
+    if (!button) return;
+
+    button.replaceChildren(createIcon(iconName));
+}
 
 
 // =================================
@@ -130,7 +234,7 @@ async function copyText(text) {
 
 
 // =================================
-// ESTILOS MARKDOWN, ACCIONES E HISTORIAL
+// ESTILOS
 // =================================
 
 function installMarkdownStyles() {
@@ -146,8 +250,13 @@ function installMarkdownStyles() {
             overflow-wrap: anywhere;
         }
 
-        .message-markdown p { margin: 0 0 12px; }
-        .message-markdown p:last-child { margin-bottom: 0; }
+        .message-markdown p {
+            margin: 0 0 12px;
+        }
+
+        .message-markdown p:last-child {
+            margin-bottom: 0;
+        }
 
         .message-markdown h1,
         .message-markdown h2,
@@ -168,7 +277,9 @@ function installMarkdownStyles() {
             margin: 10px 0 14px;
         }
 
-        .message-markdown li { margin: 5px 0; }
+        .message-markdown li {
+            margin: 5px 0;
+        }
 
         .message-markdown blockquote {
             border-left: 3px solid #888;
@@ -256,6 +367,8 @@ function installMarkdownStyles() {
             margin: 18px 0;
         }
 
+        /* ACCIONES DE RESPUESTA */
+
         .assistant-actions {
             display: flex;
             align-items: center;
@@ -268,28 +381,49 @@ function installMarkdownStyles() {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 32px;
-            height: 32px;
-            padding: 0 8px;
-            border: 0;
-            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: 1px solid transparent;
+            border-radius: 9px;
             background: transparent;
-            color: inherit;
-            opacity: .68;
+            color: var(--muted, #999);
             cursor: pointer;
-            font-size: 17px;
-            transition: background .15s, opacity .15s;
+            opacity: .78;
+            transition:
+                background .18s ease,
+                color .18s ease,
+                opacity .18s ease,
+                border-color .18s ease;
         }
 
-        .assistant-action-button:hover,
-        .assistant-action-button.active {
-            background: rgba(128,128,128,.18);
+        .assistant-action-button svg {
+            width: 17px;
+            height: 17px;
+            pointer-events: none;
+        }
+
+        .assistant-action-button:hover {
+            background: rgba(128,128,128,.14);
+            color: var(--text, #fff);
             opacity: 1;
         }
 
         .assistant-action-button.active {
+            background: rgba(59,130,246,.13);
             color: #60a5fa;
+            border-color: rgba(59,130,246,.2);
+            opacity: 1;
         }
+
+        .assistant-action-button:focus-visible,
+        .assistant-menu-item:focus-visible,
+        .history-menu-button:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 2px;
+        }
+
+        /* MENU DE MAS OPCIONES */
 
         .assistant-more-wrap {
             position: relative;
@@ -297,29 +431,43 @@ function installMarkdownStyles() {
 
         .assistant-more-menu {
             position: absolute;
-            z-index: 50;
+            z-index: 100;
             left: 0;
-            bottom: 40px;
-            width: 235px;
-            padding: 8px;
-            border: 1px solid rgba(128,128,128,.25);
-            border-radius: 14px;
+            bottom: 42px;
+            width: 245px;
+            padding: 7px;
+            border: 1px solid rgba(128,128,128,.22);
+            border-radius: 13px;
             background: var(--menu-background, #252525);
             color: var(--menu-color, #fff);
-            box-shadow: 0 10px 35px rgba(0,0,0,.28);
+            box-shadow: 0 12px 35px rgba(0,0,0,.3);
+            animation: taren-menu-in .14s ease;
+        }
+
+        @keyframes taren-menu-in {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .assistant-menu-date {
-            padding: 8px 10px 10px;
+            padding: 9px 10px;
             color: inherit;
-            opacity: .65;
-            font-size: 12px;
+            opacity: .55;
+            font-size: 11px;
+            border-bottom: 1px solid rgba(128,128,128,.15);
+            margin-bottom: 5px;
         }
 
         .assistant-menu-item {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
             width: 100%;
             padding: 10px;
             border: 0;
@@ -328,11 +476,19 @@ function installMarkdownStyles() {
             color: inherit;
             text-align: left;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
+            transition: background .15s ease;
+        }
+
+        .assistant-menu-item svg {
+            width: 16px;
+            height: 16px;
+            opacity: .75;
+            flex-shrink: 0;
         }
 
         .assistant-menu-item:hover {
-            background: rgba(128,128,128,.18);
+            background: rgba(128,128,128,.15);
         }
 
         .assistant-menu-item:disabled {
@@ -345,7 +501,7 @@ function installMarkdownStyles() {
             width: 100%;
         }
 
-        /* HISTORIAL DE CONVERSACIONES */
+        /* HISTORIAL */
 
         .history-row {
             display: flex;
@@ -406,10 +562,14 @@ function installMarkdownStyles() {
             border-radius: 8px;
             background: transparent;
             color: var(--muted);
-            font-size: 19px;
             cursor: pointer;
             opacity: 0;
             transition: opacity .15s, background .15s, color .15s;
+        }
+
+        .history-menu-button svg {
+            width: 18px;
+            height: 18px;
         }
 
         .history-row:hover .history-menu-button,
@@ -427,7 +587,7 @@ function installMarkdownStyles() {
             z-index: 100;
             top: 34px;
             right: 0;
-            width: 165px;
+            width: 190px;
             padding: 5px;
             border: 1px solid rgba(128,128,128,.25);
             border-radius: 10px;
@@ -449,6 +609,11 @@ function installMarkdownStyles() {
             text-align: left;
             font-size: 13px;
             cursor: pointer;
+        }
+
+        .history-context-item svg {
+            width: 15px;
+            height: 15px;
         }
 
         .history-context-item:hover {
@@ -751,7 +916,7 @@ function renderHistory() {
         const menuButton = document.createElement("button");
         menuButton.type = "button";
         menuButton.className = "history-menu-button";
-        menuButton.textContent = "⋯";
+        menuButton.appendChild(createIcon("more"));
         menuButton.title = "Opciones de conversación";
         menuButton.setAttribute(
             "aria-label",
@@ -775,7 +940,11 @@ function renderHistory() {
             deleteButton.type = "button";
             deleteButton.className =
                 "history-context-item delete";
-            deleteButton.textContent = "Eliminar conversación";
+
+            deleteButton.append(
+                createIcon("trash"),
+                document.createTextNode("Eliminar conversación")
+            );
 
             deleteButton.addEventListener("click", event => {
                 event.stopPropagation();
@@ -880,15 +1049,15 @@ function formatMessageDate(dateValue) {
 
 
 // =================================
-// ACCIONES DE RESPUESTA
+// BOTONES DE ACCIONES
 // =================================
 
-function createActionButton(symbol, title, callback, extraClass = "") {
+function createActionButton(iconName, title, callback, extraClass = "") {
     const button = document.createElement("button");
 
     button.type = "button";
     button.className = "assistant-action-button " + extraClass;
-    button.textContent = symbol;
+    button.appendChild(createIcon(iconName));
     button.title = title;
     button.setAttribute("aria-label", title);
 
@@ -898,146 +1067,244 @@ function createActionButton(symbol, title, callback, extraClass = "") {
 }
 
 
+function createMenuItem(iconName, label, callback, disabled = false) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "assistant-menu-item";
+    button.disabled = disabled;
+
+    const text = document.createElement("span");
+    text.textContent = label;
+
+    button.append(createIcon(iconName), text);
+
+    if (callback) {
+        button.addEventListener("click", callback);
+    }
+
+    return button;
+}
+
+
+// =================================
+// ACCIONES DE RESPUESTA
+// =================================
+
 function createAssistantActions(messageObject, conversation) {
     const actions = document.createElement("div");
     actions.className = "assistant-actions";
 
-    const copyButton = createActionButton("▢", "Copiar respuesta", async () => {
-        try {
-            await copyText(messageObject.text || "");
-            copyButton.textContent = "✓";
-            copyButton.title = "Copiado";
+    // COPIAR
 
-            setTimeout(() => {
-                copyButton.textContent = "▢";
-                copyButton.title = "Copiar respuesta";
-            }, 1600);
-
-        } catch (error) {
-            console.error(error);
-            copyButton.title = "No se pudo copiar";
-        }
-    });
-
-    const likeButton = createActionButton("👍", "Me gusta", () => {
-        messageObject.feedback =
-            messageObject.feedback === "like" ? null : "like";
-
-        likeButton.classList.toggle(
-            "active",
-            messageObject.feedback === "like"
-        );
-
-        dislikeButton.classList.remove("active");
-        saveConversations();
-    });
-
-    const dislikeButton = createActionButton("👎", "No me gusta", () => {
-        messageObject.feedback =
-            messageObject.feedback === "dislike" ? null : "dislike";
-
-        dislikeButton.classList.toggle(
-            "active",
-            messageObject.feedback === "dislike"
-        );
-
-        likeButton.classList.remove("active");
-        saveConversations();
-    });
-
-    if (messageObject.feedback === "like") likeButton.classList.add("active");
-    if (messageObject.feedback === "dislike") dislikeButton.classList.add("active");
-
-    const shareButton = createActionButton("↥", "Compartir respuesta", async () => {
-        const shareData = {
-            title: "Respuesta de Taren AI",
-            text: messageObject.text || ""
-        };
-
-        try {
-            if (navigator.share) {
-                await navigator.share(shareData);
-            } else {
+    const copyButton = createActionButton(
+        "copy",
+        "Copiar respuesta",
+        async () => {
+            try {
                 await copyText(messageObject.text || "");
-                shareButton.textContent = "✓";
-                shareButton.title = "Texto copiado para compartir";
+
+                setButtonIcon(copyButton, "check");
+                copyButton.title = "Copiado";
+                copyButton.setAttribute("aria-label", "Copiado");
 
                 setTimeout(() => {
-                    shareButton.textContent = "↥";
-                    shareButton.title = "Compartir respuesta";
-                }, 1800);
-            }
-        } catch (error) {
-            if (error.name !== "AbortError") {
-                console.error("Error al compartir:", error);
+                    setButtonIcon(copyButton, "copy");
+                    copyButton.title = "Copiar respuesta";
+                    copyButton.setAttribute(
+                        "aria-label",
+                        "Copiar respuesta"
+                    );
+                }, 1600);
+
+            } catch (error) {
+                console.error(error);
+                copyButton.title = "No se pudo copiar";
             }
         }
-    });
+    );
 
-    const readButton = createActionButton("🔊", "Leer respuesta en voz alta", () => {
-        if (!("speechSynthesis" in window)) {
-            alert("Tu navegador no admite lectura en voz alta.");
-            return;
+
+    // ME GUSTA
+
+    const likeButton = createActionButton(
+        "like",
+        "Me gusta",
+        () => {
+            messageObject.feedback =
+                messageObject.feedback === "like" ? null : "like";
+
+            likeButton.classList.toggle(
+                "active",
+                messageObject.feedback === "like"
+            );
+
+            dislikeButton.classList.remove("active");
+
+            saveConversations();
         }
+    );
 
-        window.speechSynthesis.cancel();
 
-        const utterance = new SpeechSynthesisUtterance(
-            messageObject.text || ""
-        );
+    // NO ME GUSTA
 
-        utterance.lang = "es-ES";
-        window.speechSynthesis.speak(utterance);
-    });
+    const dislikeButton = createActionButton(
+        "dislike",
+        "No me gusta",
+        () => {
+            messageObject.feedback =
+                messageObject.feedback === "dislike" ? null : "dislike";
+
+            dislikeButton.classList.toggle(
+                "active",
+                messageObject.feedback === "dislike"
+            );
+
+            likeButton.classList.remove("active");
+
+            saveConversations();
+        }
+    );
+
+
+    // RESTAURAR VALOR GUARDADO
+
+    if (messageObject.feedback === "like") {
+        likeButton.classList.add("active");
+    }
+
+    if (messageObject.feedback === "dislike") {
+        dislikeButton.classList.add("active");
+    }
+
+
+    // COMPARTIR
+
+    const shareButton = createActionButton(
+        "share",
+        "Compartir respuesta",
+        async () => {
+            const shareData = {
+                title: "Respuesta de Taren AI",
+                text: messageObject.text || ""
+            };
+
+            try {
+                if (navigator.share) {
+                    await navigator.share(shareData);
+                } else {
+                    await copyText(messageObject.text || "");
+
+                    setButtonIcon(shareButton, "check");
+                    shareButton.title = "Texto copiado para compartir";
+
+                    setTimeout(() => {
+                        setButtonIcon(shareButton, "share");
+                        shareButton.title = "Compartir respuesta";
+                    }, 1800);
+                }
+
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Error al compartir:", error);
+                }
+            }
+        }
+    );
+
+
+    // LEER EN VOZ ALTA
+
+    const readButton = createActionButton(
+        "volume",
+        "Leer respuesta en voz alta",
+        () => {
+            if (!("speechSynthesis" in window)) {
+                alert("Tu navegador no admite lectura en voz alta.");
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(
+                messageObject.text || ""
+            );
+
+            utterance.lang = "es-ES";
+            window.speechSynthesis.speak(utterance);
+        }
+    );
+
+
+    // MENU DE TRES PUNTOS
 
     const moreWrap = document.createElement("div");
     moreWrap.className = "assistant-more-wrap";
 
-    const moreButton = createActionButton("···", "Más opciones", () => {
-        const existingMenu = moreWrap.querySelector(".assistant-more-menu");
+    const moreButton = createActionButton(
+        "more",
+        "Más opciones",
+        event => {
+            event.stopPropagation();
 
-        if (existingMenu) {
-            existingMenu.remove();
-            return;
+            const existingMenu =
+                moreWrap.querySelector(".assistant-more-menu");
+
+            document.querySelectorAll(".assistant-more-menu").forEach(menu => {
+                menu.remove();
+            });
+
+            if (existingMenu) return;
+
+            const menu = document.createElement("div");
+            menu.className = "assistant-more-menu";
+
+            const date = document.createElement("div");
+            date.className = "assistant-menu-date";
+            date.textContent = formatMessageDate(messageObject.createdAt);
+
+            const retryButton = createMenuItem(
+                "refresh",
+                "Regenerar respuesta",
+                () => {
+                    menu.remove();
+                    retryAssistantMessage(conversation, messageObject);
+                },
+                isSending
+            );
+
+            const continueButton = createMenuItem(
+                "branch",
+                "Continuar en un chat nuevo",
+                () => {
+                    menu.remove();
+                    continueInNewChat(conversation, messageObject);
+                }
+            );
+
+            menu.append(
+                date,
+                retryButton,
+                continueButton
+            );
+
+            moreWrap.appendChild(menu);
         }
-
-        document.querySelectorAll(".assistant-more-menu").forEach(menu => {
-            menu.remove();
-        });
-
-        const menu = document.createElement("div");
-        menu.className = "assistant-more-menu";
-
-        const date = document.createElement("div");
-        date.className = "assistant-menu-date";
-        date.textContent = formatMessageDate(messageObject.createdAt);
-
-        const retryButton = document.createElement("button");
-        retryButton.type = "button";
-        retryButton.className = "assistant-menu-item";
-        retryButton.textContent = "↻  Reintentar";
-        retryButton.disabled = isSending;
-
-        retryButton.addEventListener("click", () => {
-            menu.remove();
-            retryAssistantMessage(conversation, messageObject);
-        });
-
-        const continueButton = document.createElement("button");
-        continueButton.type = "button";
-        continueButton.className = "assistant-menu-item";
-        continueButton.textContent = "⑂  Continuar en un chat nuevo";
-
-        continueButton.addEventListener("click", () => {
-            menu.remove();
-            continueInNewChat(conversation, messageObject);
-        });
-
-        menu.append(date, retryButton, continueButton);
-        moreWrap.appendChild(menu);
-    });
+    );
 
     moreWrap.appendChild(moreButton);
+
+
+    // CERRAR MENU AL HACER CLIC FUERA
+
+    actions.addEventListener("click", event => {
+        if (!moreWrap.contains(event.target)) {
+            const menu = moreWrap.querySelector(".assistant-more-menu");
+
+            if (menu) menu.remove();
+        }
+    });
+
 
     actions.append(
         copyButton,
@@ -1050,6 +1317,16 @@ function createAssistantActions(messageObject, conversation) {
 
     return actions;
 }
+
+
+// Cerrar menús de respuestas al hacer clic fuera.
+document.addEventListener("click", event => {
+    if (!event.target.closest(".assistant-more-wrap")) {
+        document.querySelectorAll(".assistant-more-menu").forEach(menu => {
+            menu.remove();
+        });
+    }
+});
 
 
 // =================================
@@ -1136,6 +1413,7 @@ async function retryAssistantMessage(conversation, assistantMessage) {
 
     } catch (error) {
         console.error("Error al reintentar:", error);
+
         replacementMessage.text =
             "No se pudo reintentar la respuesta.\n\nDetalle: " + error.message;
 
@@ -1566,5 +1844,5 @@ renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 1.9: streaming, memoria, chats, títulos automáticos, historial mejorado, Markdown y acciones activados."
+    "Taren AI 2.0: iconos SVG, acciones mejoradas, streaming, memoria, chats e historial activados."
 );
