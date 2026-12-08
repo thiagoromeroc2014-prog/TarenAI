@@ -1,11 +1,15 @@
-
 /* =========================================
-   TAREN AI - FIREBASE AUTHENTICATION
+   TAREN AI 2.4
+   FIREBASE AUTHENTICATION
+   CUENTA INTEGRADA EN SIDEBAR
    GOOGLE + TELEFONO + SMS
    FIREBASE SDK 12.6.0
 ========================================= */
 
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+    initializeApp,
+    getApps
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
     getAuth,
@@ -44,43 +48,37 @@ const app = getApps().length
 const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
+
 googleProvider.setCustomParameters({
     prompt: "select_account"
 });
 
 
 // =========================================
-// ESTILOS
+// ELEMENTOS DE LA INTERFAZ
+// =========================================
+
+const accountButton = document.getElementById("accountButton");
+const accountAvatar = document.getElementById("accountAvatar");
+const accountSubtitle = document.getElementById("accountSubtitle");
+
+let currentUser = null;
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+
+// =========================================
+// ESTILOS DE AUTENTICACIÓN
 // =========================================
 
 const styles = document.createElement("style");
 
 styles.textContent = `
-    .taren-auth-trigger {
-        border: 1px solid var(--border-color, #444);
-        background: var(--surface-color, #242424);
-        color: var(--text-color, #fff);
-        border-radius: 10px;
-        padding: 9px 14px;
-        cursor: pointer;
-        font-size: 13px;
-        font-weight: 600;
-        margin-left: 10px;
-        max-width: 180px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .taren-auth-trigger:hover {
-        opacity: .8;
-    }
-
     .taren-auth-overlay {
         position: fixed;
         inset: 0;
         z-index: 99999;
-        background: rgba(0, 0, 0, .72);
+        background: rgba(0,0,0,.72);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -95,6 +93,8 @@ styles.textContent = `
     .taren-auth-card {
         width: 100%;
         max-width: 390px;
+        max-height: 92vh;
+        overflow-y: auto;
         background: #202020;
         color: #fff;
         border: 1px solid #383838;
@@ -108,11 +108,19 @@ styles.textContent = `
         position: absolute;
         right: 15px;
         top: 12px;
+        width: 34px;
+        height: 34px;
         border: 0;
+        border-radius: 8px;
         background: transparent;
         color: #aaa;
         font-size: 25px;
         cursor: pointer;
+    }
+
+    .taren-auth-close:hover {
+        background: #333;
+        color: #fff;
     }
 
     .taren-auth-logo {
@@ -232,42 +240,82 @@ styles.textContent = `
     .taren-auth-account-menu {
         position: fixed;
         z-index: 99998;
-        right: 18px;
-        top: 65px;
-        width: 220px;
-        padding: 12px;
+        left: 14px;
+        bottom: 86px;
+        width: 240px;
+        padding: 9px;
         border-radius: 12px;
-        background: #242424;
-        border: 1px solid #444;
-        color: white;
+        background: var(--menu-background, #242424);
+        border: 1px solid var(--border, #444);
+        color: var(--menu-color, white);
         box-shadow: 0 12px 35px rgba(0,0,0,.3);
+        animation: taren-account-in .14s ease;
     }
 
     .taren-auth-account-menu[hidden] {
         display: none !important;
     }
 
+    @keyframes taren-account-in {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
     .taren-auth-account-email {
-        font-size: 12px;
-        color: #aaa;
-        padding: 8px;
+        font-size: 11px;
+        color: var(--muted, #aaa);
+        padding: 8px 9px 10px;
         overflow-wrap: anywhere;
+        border-bottom: 1px solid var(--border, #444);
+        margin-bottom: 5px;
     }
 
     .taren-auth-menu-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         width: 100%;
         background: transparent;
-        color: white;
+        color: inherit;
         border: 0;
         text-align: left;
-        padding: 11px 8px;
-        border-radius: 7px;
+        padding: 11px 9px;
+        border-radius: 8px;
         cursor: pointer;
         font-size: 13px;
     }
 
     .taren-auth-menu-button:hover {
-        background: #383838;
+        background: var(--surface-hover, #383838);
+    }
+
+    .taren-auth-menu-button.danger {
+        color: #ef7777;
+    }
+
+    .taren-auth-menu-button svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 700px) {
+        .taren-auth-account-menu {
+            left: 12px;
+            bottom: 82px;
+        }
     }
 
     @media (max-width: 500px) {
@@ -281,23 +329,7 @@ document.head.appendChild(styles);
 
 
 // =========================================
-// CREAR BOTÓN DE CUENTA
-// =========================================
-
-const topbar = document.querySelector(".topbar");
-
-const accountButton = document.createElement("button");
-accountButton.className = "taren-auth-trigger";
-accountButton.type = "button";
-accountButton.textContent = "Iniciar sesión";
-
-if (topbar) {
-    topbar.appendChild(accountButton);
-}
-
-
-// =========================================
-// CREAR MENÚ DE CUENTA
+// MENÚ DE CUENTA
 // =========================================
 
 const accountMenu = document.createElement("div");
@@ -308,20 +340,62 @@ accountMenu.hidden = true;
 accountMenu.innerHTML = `
     <div class="taren-auth-account-email" id="tarenAccountEmail"></div>
 
-    <button class="taren-auth-menu-button" id="tarenChangeAccount">
-        Cambiar cuenta
-    </button>
+    <div id="tarenSignedOutOptions">
 
-    <button class="taren-auth-menu-button" id="tarenSignOut">
-        Cerrar sesión
-    </button>
+        <button
+            class="taren-auth-menu-button"
+            id="tarenLoginOption"
+            type="button"
+        >
+            <svg viewBox="0 0 24 24">
+                <path d="M10 17l5-5-5-5"></path>
+                <path d="M15 12H3"></path>
+                <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+            </svg>
+
+            Iniciar sesión
+        </button>
+
+    </div>
+
+    <div id="tarenSignedInOptions" hidden>
+
+        <button
+            class="taren-auth-menu-button"
+            id="tarenChangeAccount"
+            type="button"
+        >
+            <svg viewBox="0 0 24 24">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="10" cy="7" r="4"></circle>
+                <path d="M19 8v6m-3-3h6"></path>
+            </svg>
+
+            Cambiar de cuenta
+        </button>
+
+        <button
+            class="taren-auth-menu-button danger"
+            id="tarenSignOut"
+            type="button"
+        >
+            <svg viewBox="0 0 24 24">
+                <path d="M10 17l5-5-5-5"></path>
+                <path d="M15 12H3"></path>
+                <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+            </svg>
+
+            Cerrar sesión
+        </button>
+
+    </div>
 `;
 
 document.body.appendChild(accountMenu);
 
 
 // =========================================
-// CREAR VENTANA DE AUTENTICACIÓN
+// VENTANA DE AUTENTICACIÓN
 // =========================================
 
 const overlay = document.createElement("div");
@@ -332,7 +406,12 @@ overlay.hidden = true;
 overlay.innerHTML = `
     <div class="taren-auth-card">
 
-        <button class="taren-auth-close" id="tarenAuthClose">
+        <button
+            class="taren-auth-close"
+            id="tarenAuthClose"
+            type="button"
+            aria-label="Cerrar"
+        >
             ×
         </button>
 
@@ -344,11 +423,17 @@ overlay.innerHTML = `
             Inicia sesión para acceder a tu cuenta de Taren AI.
         </p>
 
-        <button class="taren-auth-button primary" id="tarenGoogleLogin">
+        <button
+            class="taren-auth-button primary"
+            id="tarenGoogleLogin"
+            type="button"
+        >
             Continuar con Google
         </button>
 
-        <div class="taren-auth-divider">O continúa con tu teléfono</div>
+        <div class="taren-auth-divider">
+            O continúa con tu teléfono
+        </div>
 
         <div id="tarenPhoneSection">
 
@@ -360,7 +445,11 @@ overlay.innerHTML = `
                 autocomplete="tel"
             >
 
-            <button class="taren-auth-button" id="tarenSendCode">
+            <button
+                class="taren-auth-button"
+                id="tarenSendCode"
+                type="button"
+            >
                 Enviar código SMS
             </button>
 
@@ -377,7 +466,11 @@ overlay.innerHTML = `
                 placeholder="Código de verificación"
             >
 
-            <button class="taren-auth-button primary" id="tarenVerifyCode">
+            <button
+                class="taren-auth-button primary"
+                id="tarenVerifyCode"
+                type="button"
+            >
                 Verificar código
             </button>
 
@@ -398,7 +491,7 @@ document.body.appendChild(overlay);
 
 
 // =========================================
-// ELEMENTOS
+// ELEMENTOS DEL MODAL
 // =========================================
 
 const googleButton = document.getElementById("tarenGoogleLogin");
@@ -412,14 +505,15 @@ const phoneSection = document.getElementById("tarenPhoneSection");
 const codeSection = document.getElementById("tarenCodeSection");
 
 const statusElement = document.getElementById("tarenAuthStatus");
-
 const closeButton = document.getElementById("tarenAuthClose");
 
 const accountEmail = document.getElementById("tarenAccountEmail");
 
-let confirmationResult = null;
-let recaptchaVerifier = null;
-let currentUser = null;
+const signedOutOptions =
+    document.getElementById("tarenSignedOutOptions");
+
+const signedInOptions =
+    document.getElementById("tarenSignedInOptions");
 
 
 // =========================================
@@ -427,8 +521,8 @@ let currentUser = null;
 // =========================================
 
 function openLogin() {
-    overlay.hidden = false;
     accountMenu.hidden = true;
+    overlay.hidden = false;
 }
 
 function closeLogin() {
@@ -445,30 +539,65 @@ function setLoading(button, loading, originalText) {
     button.textContent = loading ? "Procesando..." : originalText;
 }
 
+function resetPhoneForm() {
+    confirmationResult = null;
+
+    phoneSection.hidden = false;
+    codeSection.hidden = true;
+
+    phoneInput.value = "";
+    codeInput.value = "";
+}
+
 
 // =========================================
-// CERRAR Y ABRIR VENTANAS
+// MENÚ DE CUENTA
+// =========================================
+
+accountButton.addEventListener("click", event => {
+    event.stopPropagation();
+
+    accountMenu.hidden = !accountMenu.hidden;
+});
+
+document.addEventListener("click", event => {
+    if (
+        !accountMenu.contains(event.target) &&
+        !accountButton.contains(event.target)
+    ) {
+        accountMenu.hidden = true;
+    }
+});
+
+
+// =========================================
+// INICIAR SESIÓN DESDE EL MENÚ
+// =========================================
+
+document.getElementById("tarenLoginOption")
+    .addEventListener("click", () => {
+        openLogin();
+    });
+
+
+// =========================================
+// CERRAR MODAL
 // =========================================
 
 closeButton.addEventListener("click", () => {
-    if (currentUser) {
-        closeLogin();
-    } else {
-        setStatus("Debes iniciar sesión para continuar.", "error");
-    }
+    closeLogin();
 });
 
-overlay.addEventListener("click", (event) => {
-    if (event.target === overlay && currentUser) {
+overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
         closeLogin();
     }
 });
 
-accountButton.addEventListener("click", () => {
-    if (currentUser) {
-        accountMenu.hidden = !accountMenu.hidden;
-    } else {
-        openLogin();
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        accountMenu.hidden = true;
+        closeLogin();
     }
 });
 
@@ -489,7 +618,11 @@ googleButton.addEventListener("click", async () => {
     try {
         await signInWithPopup(auth, googleProvider);
 
-        setStatus("Sesión iniciada correctamente.", "success");
+        setStatus(
+            "Sesión iniciada correctamente.",
+            "success"
+        );
+
         closeLogin();
 
     } catch (error) {
@@ -517,7 +650,7 @@ googleButton.addEventListener("click", async () => {
 async function createRecaptcha() {
     if (recaptchaVerifier) {
         try {
-            recaptchaVerifier.clear();
+            await recaptchaVerifier.clear();
         } catch (error) {
             console.warn(error);
         }
@@ -608,8 +741,10 @@ sendCodeButton.addEventListener("click", async () => {
 
         if (recaptchaVerifier) {
             try {
-                recaptchaVerifier.clear();
-            } catch (e) {}
+                await recaptchaVerifier.clear();
+            } catch (e) {
+                console.warn(e);
+            }
 
             recaptchaVerifier = null;
         }
@@ -691,13 +826,20 @@ document.getElementById("tarenSignOut")
     .addEventListener("click", async () => {
 
         try {
-            await signOut(auth);
             accountMenu.hidden = true;
-            openLogin();
+
+            await signOut(auth);
+
+            closeLogin();
+            resetPhoneForm();
 
         } catch (error) {
             console.error("Error al cerrar sesión:", error);
-            alert("No se pudo cerrar la sesión.");
+
+            setStatus(
+                "No se pudo cerrar la sesión.",
+                "error"
+            );
         }
     });
 
@@ -710,13 +852,22 @@ document.getElementById("tarenChangeAccount")
     .addEventListener("click", async () => {
 
         try {
+            accountMenu.hidden = true;
+
             await signOut(auth);
 
-            accountMenu.hidden = true;
+            resetPhoneForm();
+            setStatus("");
+
             openLogin();
 
         } catch (error) {
             console.error("Error cambiando cuenta:", error);
+
+            setStatus(
+                "No se pudo cambiar de cuenta.",
+                "error"
+            );
         }
     });
 
@@ -770,29 +921,44 @@ function obtenerMensajeError(error) {
 
 
 // =========================================
-// DETECTAR SESIÓN
+// ACTUALIZAR INTERFAZ DE CUENTA
 // =========================================
 
-onAuthStateChanged(auth, (user) => {
+function updateAccountInterface(user) {
     currentUser = user;
 
     if (user) {
-        accountButton.textContent =
+        const displayName =
             user.displayName ||
             user.email ||
             user.phoneNumber ||
-            "Mi cuenta";
+            "Usuario";
+
+        accountAvatar.textContent =
+            displayName.trim().charAt(0).toUpperCase();
+
+        accountSubtitle.textContent =
+            user.email ||
+            user.phoneNumber ||
+            "Sesión iniciada";
 
         accountEmail.textContent =
             user.email ||
             user.phoneNumber ||
             "Cuenta de Taren AI";
 
+        signedOutOptions.hidden = true;
+        signedInOptions.hidden = false;
+
         closeLogin();
 
     } else {
-        accountButton.textContent = "Iniciar sesión";
+        accountAvatar.textContent = "T";
+        accountSubtitle.textContent = "Iniciar sesión";
         accountEmail.textContent = "";
+
+        signedOutOptions.hidden = false;
+        signedInOptions.hidden = true;
     }
 
     window.dispatchEvent(
@@ -802,6 +968,15 @@ onAuthStateChanged(auth, (user) => {
             }
         })
     );
+}
+
+
+// =========================================
+// DETECTAR SESIÓN
+// =========================================
+
+onAuthStateChanged(auth, user => {
+    updateAccountInterface(user);
 });
 
 
@@ -829,8 +1004,7 @@ window.tarenAuth = {
     },
 
     openLogin,
-
     closeLogin
 };
 
-console.log("Taren AI Firebase Auth inicializado.");
+console.log("Taren AI Firebase Auth 2.4 inicializado.");

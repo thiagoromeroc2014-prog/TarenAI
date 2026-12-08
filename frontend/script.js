@@ -1,15 +1,12 @@
-
 /* =================================
-   TAREN AI 2.3
-   MENSAJES A IZQUIERDA Y DERECHA
-   STREAMING + MEMORIA + CHATS
-   TITULOS AUTOMATICOS + ELIMINAR
-   MARKDOWN + CODIGO + COPIAR
-   ICONOS SVG PROFESIONALES
-   ACCIONES DE RESPUESTA MEJORADAS
-   MENUS REDISEÑADOS
+   TAREN AI 2.4
+   STREAMING + CHATS + MARKDOWN
+   HISTORIAL + ELIMINAR
+   COPIAR + COMPARTIR + REACCIONES
    LECTURA EN VOZ ALTA CON DETENER
    TEXTO DE PENSAMIENTO CON RESPLANDOR
+   BUSCADOR DE CHATS
+   SIDEBAR REDISEÑADA
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -34,6 +31,13 @@ const attachButton = document.getElementById("attachButton");
 const menuButton = document.getElementById("menuButton");
 const closeSidebar = document.getElementById("closeSidebar");
 const sidebar = document.getElementById("sidebar");
+
+const searchToggle = document.getElementById("searchToggle");
+const sidebarSearch = document.getElementById("sidebarSearch");
+const chatSearchInput = document.getElementById("chatSearchInput");
+const clearSearch = document.getElementById("clearSearch");
+
+const toastElement = document.getElementById("tarenToast");
 
 
 // =================================
@@ -143,6 +147,123 @@ function setButtonIcon(button, iconName) {
 
 
 // =================================
+// NOTIFICACIONES
+// =================================
+
+let toastTimeout = null;
+
+function showToast(message) {
+    if (!toastElement) {
+        alert(message);
+        return;
+    }
+
+    toastElement.textContent = message;
+    toastElement.classList.add("visible");
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(() => {
+        toastElement.classList.remove("visible");
+    }, 2600);
+}
+
+
+// =================================
+// HERRAMIENTAS
+// =================================
+
+document.querySelectorAll("[data-tool]").forEach(button => {
+    button.addEventListener("click", () => {
+        const tool = button.dataset.tool;
+
+        const messages = {
+            images: "La herramienta Imágenes estará disponible próximamente.",
+            library: "La Biblioteca estará disponible próximamente.",
+            plugins: "Los Complementos estarán disponibles próximamente.",
+            more: "Próximamente habrá más herramientas en Taren AI."
+        };
+
+        showToast(
+            messages[tool] || "Esta herramienta estará disponible próximamente."
+        );
+    });
+});
+
+
+// =================================
+// BUSCADOR DE CHATS
+// =================================
+
+function openChatSearch() {
+    sidebarSearch.hidden = false;
+    chatSearchInput.focus();
+    filterHistory();
+}
+
+function closeChatSearch() {
+    sidebarSearch.hidden = true;
+    chatSearchInput.value = "";
+    filterHistory();
+}
+
+searchToggle.addEventListener("click", () => {
+    if (sidebarSearch.hidden) {
+        openChatSearch();
+    } else {
+        closeChatSearch();
+    }
+});
+
+clearSearch.addEventListener("click", () => {
+    chatSearchInput.value = "";
+    filterHistory();
+    chatSearchInput.focus();
+});
+
+chatSearchInput.addEventListener("input", filterHistory);
+
+chatSearchInput.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeChatSearch();
+    }
+});
+
+function filterHistory() {
+    const query = chatSearchInput.value
+        .trim()
+        .toLocaleLowerCase("es");
+
+    history.querySelectorAll(".history-row").forEach(row => {
+        const title = row.dataset.title || "";
+
+        row.style.display = title
+            .toLocaleLowerCase("es")
+            .includes(query)
+            ? "flex"
+            : "none";
+    });
+
+    const visibleRows = Array.from(
+        history.querySelectorAll(".history-row")
+    ).filter(row => row.style.display !== "none");
+
+    let noResults = history.querySelector(".search-no-results");
+
+    if (query && visibleRows.length === 0) {
+        if (!noResults) {
+            noResults = document.createElement("p");
+            noResults.className = "empty-history search-no-results";
+            noResults.textContent = "No se encontraron conversaciones.";
+            history.appendChild(noResults);
+        }
+    } else if (noResults) {
+        noResults.remove();
+    }
+}
+
+
+// =================================
 // MARKDOWN
 // =================================
 
@@ -239,7 +360,7 @@ async function copyText(text) {
 
 
 // =================================
-// ESTILOS
+// ESTILOS ADICIONALES
 // =================================
 
 function installMarkdownStyles() {
@@ -372,11 +493,6 @@ function installMarkdownStyles() {
             margin: 18px 0;
         }
 
-        /* =================================
-           TAREN AI - TEXTO DE PENSAMIENTO
-           RESPLANDOR AZUL-VIOLETA
-        ================================= */
-
         .taren-thinking {
             display: inline-block;
             margin: 4px 0;
@@ -389,19 +505,16 @@ function installMarkdownStyles() {
             font-size: 13px;
             font-weight: 600;
             letter-spacing: .15px;
-
             text-shadow:
                 0 0 4px rgba(96,165,250,.22),
                 0 0 8px rgba(96,165,250,.18),
                 0 0 13px rgba(139,92,246,.14);
-
             animation: taren-text-glow 2.8s ease-in-out infinite;
         }
 
         @keyframes taren-text-glow {
             0%, 100% {
                 color: #dce6ff;
-
                 text-shadow:
                     0 0 3px rgba(96,165,250,.15),
                     0 0 7px rgba(96,165,250,.12),
@@ -410,7 +523,6 @@ function installMarkdownStyles() {
 
             50% {
                 color: #eef0ff;
-
                 text-shadow:
                     0 0 5px rgba(96,165,250,.35),
                     0 0 11px rgba(96,165,250,.25),
@@ -423,10 +535,6 @@ function installMarkdownStyles() {
                 animation: none !important;
             }
         }
-
-        /* =================================
-           ACCIONES DE RESPUESTA
-        ================================= */
 
         .assistant-actions {
             display: flex;
@@ -449,11 +557,8 @@ function installMarkdownStyles() {
             color: var(--muted, #999);
             cursor: pointer;
             opacity: .78;
-            transition:
-                background .18s ease,
-                color .18s ease,
-                opacity .18s ease,
-                border-color .18s ease;
+            transition: background .18s ease, color .18s ease,
+                opacity .18s ease, border-color .18s ease;
         }
 
         .assistant-action-button svg {
@@ -502,15 +607,8 @@ function installMarkdownStyles() {
         }
 
         @keyframes taren-menu-in {
-            from {
-                opacity: 0;
-                transform: translateY(5px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .assistant-menu-date {
@@ -535,7 +633,6 @@ function installMarkdownStyles() {
             text-align: left;
             cursor: pointer;
             font-size: 13px;
-            transition: background .15s ease;
         }
 
         .assistant-menu-item svg {
@@ -558,10 +655,6 @@ function installMarkdownStyles() {
             min-width: 0;
             width: 100%;
         }
-
-        /* =================================
-           HISTORIAL
-        ================================= */
 
         .history-row {
             display: flex;
@@ -782,6 +875,7 @@ function saveConversations() {
 
     } catch (error) {
         console.error("Error guardando chats:", error);
+        showToast("No se pudieron guardar las conversaciones.");
     }
 }
 
@@ -977,6 +1071,7 @@ function renderHistory() {
     conversations.forEach(conversation => {
         const row = document.createElement("div");
         row.className = "history-row";
+        row.dataset.title = conversation.title || "";
 
         const button = document.createElement("button");
         button.type = "button";
@@ -1054,6 +1149,8 @@ function renderHistory() {
         row.append(button, menuWrap);
         history.appendChild(row);
     });
+
+    filterHistory();
 }
 
 
@@ -1836,7 +1933,8 @@ async function sendMessage() {
 
     selectedFile = null;
     fileInput.value = "";
-    attachButton.textContent = "＋";
+    setButtonIcon(attachButton, "more");
+    attachButton.title = "Adjuntar archivo";
 
     isSending = true;
     sendButton.disabled = true;
@@ -2004,5 +2102,5 @@ renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 2.3: texto de pensamiento con resplandor azul-violeta, lectura en voz alta con detener, iconos SVG, streaming, memoria y chats activados."
+    "Taren AI 2.4: streaming, memoria local, historial, buscador, Markdown, acciones, lectura en voz alta y nueva barra lateral."
 );

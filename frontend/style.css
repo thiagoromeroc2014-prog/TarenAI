@@ -1,7 +1,7 @@
-
 /* =================================
-   TAREN AI 1.9 - DISEÑO PRINCIPAL
-   HISTORIAL MEJORADO
+   TAREN AI 2.4
+   DISEÑO PRINCIPAL
+   SIDEBAR REDISEÑADA
 ================================= */
 
 :root {
@@ -15,10 +15,16 @@
     box-sizing: border-box;
 }
 
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
 body {
     background: var(--background);
     color: var(--text);
-    transition: background 0.2s, color 0.2s;
+    transition: background .2s, color .2s;
 }
 
 body[data-theme="dark"] {
@@ -49,132 +55,268 @@ body[data-theme="light"] {
     --menu-color: #242424;
 }
 
-button {
+button,
+input,
+textarea {
     font: inherit;
+}
+
+button {
     cursor: pointer;
     color: inherit;
 }
 
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .app {
     display: flex;
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 }
+
 
 /* =================================
    SIDEBAR
 ================================= */
 
 .sidebar {
+    position: relative;
+    z-index: 30;
     width: 265px;
     min-width: 265px;
+    height: 100%;
     background: var(--sidebar);
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 20px 14px;
+    padding: 17px 13px 13px;
+    transition: background .2s, transform .25s;
 }
 
 .sidebar-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 28px;
-    padding: 0 5px;
+    min-height: 39px;
+    margin-bottom: 22px;
+    padding: 0 4px;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 11px;
     font-size: 16px;
-    font-weight: 750;
-    letter-spacing: 1.2px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
 }
 
-.brand small {
+.brand-text small {
     font-size: 11px;
     color: var(--muted);
+    margin-left: 2px;
 }
 
-.brand-icon,
-.welcome-logo {
-    display: grid;
-    place-items: center;
-    background: var(--accent);
-    color: var(--accent-text);
-    font-weight: 800;
-}
-
-.brand-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
+.sidebar-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
 }
 
 .icon-button {
-    width: 36px;
-    height: 36px;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
     border: none;
-    background: transparent;
     border-radius: 9px;
-    font-size: 20px;
+    background: transparent;
+    color: var(--muted);
+    transition: background .15s, color .15s;
+}
+
+.icon-button svg {
+    width: 19px;
+    height: 19px;
 }
 
 .icon-button:hover {
     background: var(--surface-hover);
+    color: var(--text);
 }
 
-.close-sidebar,
+.close-sidebar {
+    display: grid;
+}
+
 .menu-button {
     display: none;
 }
 
-.new-chat {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border);
+
+/* =================================
+   BUSCADOR DE CHATS
+================================= */
+
+.sidebar-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 39px;
+    padding: 0 10px;
+    margin: -8px 1px 17px;
     background: var(--surface);
-    border-radius: 11px;
-    text-align: left;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.2s;
+    border: 1px solid var(--border);
+    border-radius: 10px;
 }
 
-.new-chat:hover {
-    background: var(--surface-hover);
+.sidebar-search[hidden] {
+    display: none !important;
 }
 
-.new-chat span {
-    font-size: 19px;
-    margin-right: 8px;
+.sidebar-search > svg {
+    width: 17px;
+    height: 17px;
+    color: var(--muted);
+    flex-shrink: 0;
 }
 
-.sidebar-section {
-    margin-top: 35px;
+.sidebar-search input {
     flex: 1;
-    overflow-y: auto;
-    min-height: 0;
+    width: 0;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.sidebar-search input::placeholder {
+    color: var(--muted);
+}
+
+.clear-search {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+}
+
+.clear-search:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.clear-search svg {
+    width: 14px;
+    height: 14px;
+}
+
+
+/* =================================
+   HERRAMIENTAS
+================================= */
+
+.sidebar-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
 }
 
 .section-title {
     display: block;
+    padding: 0 10px 10px;
     color: var(--muted);
     font-size: 10px;
     letter-spacing: 1.1px;
     font-weight: 700;
-    padding: 0 9px 13px;
 }
 
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 39px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font-size: 13px;
+    font-weight: 450;
+    transition: background .15s, color .15s;
+}
+
+.sidebar-item:hover {
+    background: var(--surface-hover);
+}
+
+.sidebar-item svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--muted);
+}
+
+.sidebar-item span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sidebar-tools .section-title {
+    padding-top: 1px;
+}
+
+
 /* =================================
-   HISTORIAL DE CONVERSACIONES
+   HISTORIAL
 ================================= */
 
-#history {
+.sidebar-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    margin-top: 28px;
+    overflow: hidden;
+}
+
+.sidebar-section > .section-title {
+    flex-shrink: 0;
+}
+
+.history {
     display: flex;
     flex-direction: column;
     gap: 3px;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
 }
 
 .history-row {
@@ -185,7 +327,7 @@ button {
     margin-bottom: 3px;
     padding: 2px;
     border-radius: 10px;
-    transition: background 0.15s ease;
+    transition: background .15s ease;
 }
 
 .history-row:hover {
@@ -197,24 +339,24 @@ button {
     flex: 1;
     min-width: 0;
     width: 100%;
-    border: none;
-    background: transparent;
-    text-align: left;
     padding: 10px 11px;
+    border: none;
     border-radius: 8px;
+    background: transparent;
     color: var(--muted);
+    text-align: left;
     font-size: 13px;
     font-weight: 450;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
+    transition: color .15s ease, background .15s ease;
 }
 
 .history-item:hover,
 .history-item.active {
-    background: rgba(128,128,128,0.10);
+    background: rgba(128,128,128,.10);
     color: var(--text);
 }
 
@@ -236,10 +378,14 @@ button {
     border-radius: 8px;
     background: transparent;
     color: var(--muted);
-    font-size: 19px;
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.15s, background 0.15s, color 0.15s;
+    transition: opacity .15s, background .15s, color .15s;
+}
+
+.history-menu-button svg {
+    width: 18px;
+    height: 18px;
 }
 
 .history-row:hover .history-menu-button,
@@ -248,7 +394,7 @@ button {
 }
 
 .history-menu-button:hover {
-    background: rgba(128,128,128,0.16);
+    background: rgba(128,128,128,.16);
     color: var(--text);
 }
 
@@ -257,13 +403,13 @@ button {
     z-index: 100;
     top: 34px;
     right: 0;
-    width: 180px;
+    width: 190px;
     padding: 5px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--menu-background);
     color: var(--menu-color);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
 }
 
 .history-context-item {
@@ -271,7 +417,7 @@ button {
     align-items: center;
     gap: 9px;
     width: 100%;
-    padding: 10px;
+    padding: 9px 10px;
     border: none;
     border-radius: 7px;
     background: transparent;
@@ -281,8 +427,13 @@ button {
     cursor: pointer;
 }
 
+.history-context-item svg {
+    width: 15px;
+    height: 15px;
+}
+
 .history-context-item:hover {
-    background: rgba(128,128,128,0.15);
+    background: rgba(128,128,128,.15);
 }
 
 .history-context-item.delete {
@@ -290,53 +441,54 @@ button {
 }
 
 .empty-history {
+    padding: 12px 10px;
     color: var(--muted);
     font-size: 12px;
-    padding: 12px 10px;
     line-height: 1.6;
 }
+
 
 /* =================================
    PARTE INFERIOR DEL SIDEBAR
 ================================= */
 
 .sidebar-bottom {
+    flex-shrink: 0;
     border-top: 1px solid var(--border);
-    padding-top: 14px;
+    padding-top: 12px;
+    margin-top: 10px;
 }
 
 .settings-button {
-    width: 100%;
-    background: transparent;
-    border: none;
-    text-align: left;
-    padding: 11px;
-    border-radius: 9px;
-    font-size: 13px;
-}
-
-.settings-button:hover {
-    background: var(--surface-hover);
-}
-
-.settings-button span {
-    margin-right: 9px;
+    margin-bottom: 5px;
 }
 
 .profile {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 13px 5px 0;
+    width: 100%;
+    padding: 10px 7px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
+    transition: background .15s;
+}
+
+.profile:hover {
+    background: var(--surface-hover);
 }
 
 .avatar {
-    width: 34px;
-    height: 34px;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: var(--surface-hover);
     display: grid;
     place-items: center;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -345,33 +497,48 @@ button {
     flex-direction: column;
     gap: 3px;
     flex: 1;
+    min-width: 0;
     font-size: 12px;
+}
+
+.profile-info strong {
+    font-size: 12px;
+    font-weight: 650;
 }
 
 .profile-info span {
     color: var(--muted);
     font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.profile-menu {
+.profile-chevron {
+    width: 16px;
+    height: 16px;
     color: var(--muted);
-    font-size: 20px;
+    flex-shrink: 0;
 }
+
 
 /* =================================
-   MAIN
+   CONTENIDO PRINCIPAL
 ================================= */
 
 .main {
     flex: 1;
     min-width: 0;
+    height: 100%;
     display: flex;
     flex-direction: column;
     position: relative;
+    background: var(--background);
 }
 
 .topbar {
     height: 65px;
+    min-height: 65px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -398,8 +565,9 @@ button {
     color: var(--muted);
 }
 
+
 /* =================================
-   WELCOME
+   BIENVENIDA
 ================================= */
 
 .welcome {
@@ -413,7 +581,12 @@ button {
     width: 54px;
     height: 54px;
     border-radius: 17px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-text);
     font-size: 26px;
+    font-weight: 800;
     margin: 0 auto 25px;
 }
 
@@ -446,7 +619,7 @@ button {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    transition: 0.2s;
+    transition: background .2s, transform .2s;
 }
 
 .suggestion:hover {
@@ -468,6 +641,7 @@ button {
     color: var(--muted);
 }
 
+
 /* =================================
    CHAT
 ================================= */
@@ -475,13 +649,17 @@ button {
 .chat-messages {
     display: none;
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 35px 20px 15px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
 }
 
 .chat-messages.visible {
     display: block;
 }
+
 
 /* =================================
    MENSAJES GENERALES
@@ -530,8 +708,9 @@ button {
     margin-top: 12px;
 }
 
+
 /* =================================
-   MENSAJES DE TAREN: IZQUIERDA
+   MENSAJES DE TAREN
 ================================= */
 
 .message.assistant-message {
@@ -547,8 +726,9 @@ button {
     text-align: left;
 }
 
+
 /* =================================
-   MENSAJES DEL USUARIO: DERECHA
+   MENSAJES DEL USUARIO
 ================================= */
 
 .message.user-message {
@@ -600,22 +780,19 @@ button {
     color: #ffffff;
 }
 
-/* OCULTAR NOMBRES Y AVATARES DE LOS MENSAJES */
-
-.message-role {
-    display: none !important;
-}
-
+.message-role,
 .message-avatar {
     display: none !important;
 }
 
+
 /* =================================
-   COMPOSER
+   ÁREA DE ESCRITURA
 ================================= */
 
 .composer-area {
     width: min(780px, 94%);
+    flex-shrink: 0;
     margin: 0 auto;
     padding: 15px 0 23px;
 }
@@ -628,7 +805,7 @@ button {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 17px;
-    transition: border 0.2s;
+    transition: border .2s;
 }
 
 .composer:focus-within {
@@ -656,6 +833,8 @@ button {
 
 .attach-button,
 .send-button {
+    display: grid;
+    place-items: center;
     border: none;
     border-radius: 10px;
     width: 35px;
@@ -666,7 +845,11 @@ button {
 .attach-button {
     background: transparent;
     color: var(--muted);
-    font-size: 22px;
+}
+
+.attach-button svg {
+    width: 21px;
+    height: 21px;
 }
 
 .attach-button:hover {
@@ -676,16 +859,20 @@ button {
 .send-button {
     background: var(--accent);
     color: var(--accent-text);
-    font-size: 22px;
-    font-weight: bold;
+}
+
+.send-button svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
 }
 
 .send-button:hover {
-    opacity: 0.8;
+    opacity: .8;
 }
 
 .send-button:disabled {
-    opacity: 0.4;
+    opacity: .4;
     cursor: not-allowed;
 }
 
@@ -696,18 +883,19 @@ button {
     font-size: 10px;
 }
 
+
 /* =================================
-   MODAL
+   MODAL DE CONFIGURACIÓN
 ================================= */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(0,0,0,.55);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 20;
+    z-index: 200;
     padding: 20px;
 }
 
@@ -777,29 +965,60 @@ button {
     margin: 25px 0;
 }
 
+
 /* =================================
-   MOBILE
+   NOTIFICACIONES
+================================= */
+
+.taren-toast {
+    position: fixed;
+    z-index: 100000;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 12px);
+    padding: 11px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--menu-background);
+    color: var(--menu-color);
+    box-shadow: 0 8px 25px rgba(0,0,0,.2);
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+}
+
+.taren-toast.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+/* =================================
+   RESPONSIVE
 ================================= */
 
 @media (max-width: 700px) {
 
     .sidebar {
         position: fixed;
-        z-index: 15;
-        left: -280px;
+        z-index: 500;
+        left: 0;
         top: 0;
         bottom: 0;
-        transition: left 0.25s;
-        box-shadow: 10px 0 30px rgba(0,0,0,0.15);
+        width: 275px;
+        min-width: 275px;
+        transform: translateX(-105%);
+        box-shadow: 10px 0 30px rgba(0,0,0,.15);
     }
 
     .sidebar.open {
-        left: 0;
+        transform: translateX(0);
     }
 
     .close-sidebar,
     .menu-button {
-        display: block;
+        display: grid;
     }
 
     .topbar {
@@ -839,12 +1058,27 @@ button {
     }
 
     .history-menu-button {
-        opacity: 0.7;
+        opacity: .7;
     }
 }
 
 @media (max-width: 380px) {
     .suggestions {
         grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        width: 260px;
+        min-width: 260px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 }
