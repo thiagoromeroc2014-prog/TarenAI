@@ -19,7 +19,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("taren-ai")
 
 APP_NAME = "Taren AI"
-APP_VERSION = "3.2.0"
+APP_VERSION = "3.3.0"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 # Render ya tiene configurado GEMINI_MODEL. Este valor solo es el respaldo.
@@ -145,6 +145,44 @@ class ChatRequest(BaseModel):
     ] = "balanced"
     response_style: Literal["balanced", "concise", "detailed"] = "balanced"
     custom_instructions: str = Field(default="", max_length=4000)
+    web_search: bool = False
+
+
+
+
+def _read_field(value, name: str):
+    """Lee campos tanto de objetos del SDK como de diccionarios."""
+    if isinstance(value, dict):
+        return value.get(name)
+    return getattr(value, name, None)
+
+
+def collect_grounding_sources(response, sources: dict[str, str]) -> None:
+    """Recoge enlaces reales devueltos por los metadatos de Google Search."""
+    candidates = _read_field(response, "candidates") or []
+    for candidate in candidates:
+        metadata = _read_field(candidate, "grounding_metadata")
+        chunks = _read_field(metadata, "grounding_chunks") or []
+        for chunk in chunks:
+            web_source = _read_field(chunk, "web")
+            uri = _read_field(web_source, "uri")
+            title = _read_field(web_source, "title") or uri
+            if not isinstance(uri, str) or not uri.startswith(("https://", "http://")):
+                continue
+            if uri not in sources:
+                sources[uri] = str(title).replace("\\n", " ").strip()[:180] or uri
+
+
+def format_grounding_sources(sources: dict[str, str]) -> str:
+    """Prepara una lista Markdown con las fuentes verificables devueltas por Gemini."""
+    if not sources:
+        return ""
+    lines = ["", "", "**Fuentes consultadas:**"]
+    for uri, title in list(sources.items())[:10]:
+        safe_title = title.replace("[", "\\[").replace("]", "\\]").replace("\\r", " ").replace("\\n", " ")
+        safe_uri = uri.replace("(", "%28").replace(")", "%29")
+        lines.append(f"- [{safe_title}]({safe_uri})")
+    return "\\n".join(lines)
 
 
 def make_sse(data: dict) -> str:
@@ -217,6 +255,15 @@ def build_system_instruction(request: ChatRequest) -> str:
             "internos privados."
         )
 
+    if request.web_search:
+        sections.append(
+            "BÚSQUEDA WEB ACTIVADA:\\n"
+            "- Usa Google Search para consultar información pública actualizada.\\n"
+            "- Basa las afirmaciones actuales en los resultados encontrados.\\n"
+            "- No inventes fuentes ni enlaces. Si no encuentras evidencia suficiente, dilo.\\n"
+            "- Distingue información confirmada de estimaciones y opiniones."
+        )
+
     custom = request.custom_instructions.strip()
     if custom:
         sections.append(
@@ -264,11 +311,13 @@ async def capabilities():
         "model_selection": len(ALLOWED_MODELS) > 1,
         "available_models": sorted(ALLOWED_MODELS),
         "image_generation": False,
-        "web_search": False,
+        "web_search": True,
+        "web_search_provider": "Google Search grounding de Gemini",
+        "web_research": False,
         "file_analysis": True,
         "supported_file_types": [".txt", ".md", ".csv", ".json", ".pdf", ".docx", ".xlsx"],
         "python_execution": False,
-        "note": "Las capacidades marcadas como false todavía no están implementadas."
+        "note": "La búsqueda web está disponible al activarla en el chat. La investigación profunda multi-paso todavía no está implementada."
     }
 
 
@@ -334,18 +383,29 @@ async def chat_stream(request: ChatRequest):
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
-                    temperature=0.7,
+                    temperature=1.0 if request.web_search else 0.7,
                     max_output_tokens=8192,
+                    tools=(
+                        [types.Tool(google_search=types.GoogleSearch())]
+                        if request.web_search
+                        else None
+                    ),
                 ),
             )
 
             received_text = False
+            grounding_sources: dict[str, str] = {}
 
             for chunk in response_stream:
                 piece = getattr(chunk, "text", None)
                 if piece:
                     received_text = True
                     yield make_sse({"text": piece})
+                if request.web_search:
+                    collect_grounding_sources(chunk, grounding_sources)
+
+            if request.web_search and grounding_sources:
+                yield make_sse({"text": format_grounding_sources(grounding_sources)})
 
             if not received_text:
                 yield make_sse({
