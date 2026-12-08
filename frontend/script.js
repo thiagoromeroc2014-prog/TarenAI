@@ -1,9 +1,10 @@
 
 /* =================================
-   TAREN AI 1.5
+   TAREN AI 1.6
    STREAMING + MEMORIA + CHATS
    TITULOS AUTOMATICOS
    ELIMINAR CONVERSACIONES
+   MARKDOWN + CODIGO + COPIAR
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -28,6 +29,223 @@ const attachButton = document.getElementById("attachButton");
 const menuButton = document.getElementById("menuButton");
 const closeSidebar = document.getElementById("closeSidebar");
 const sidebar = document.getElementById("sidebar");
+
+
+// =================================
+// MARKDOWN
+// =================================
+
+function renderMarkdown(element, text) {
+    if (!element) return;
+
+    if (
+        typeof marked === "undefined" ||
+        typeof DOMPurify === "undefined"
+    ) {
+        element.textContent = text || "";
+        return;
+    }
+
+    try {
+        const html = marked.parse(String(text || ""), {
+            breaks: true,
+            gfm: true
+        });
+
+        element.innerHTML = DOMPurify.sanitize(html, {
+            USE_PROFILES: {
+                html: true
+            }
+        });
+
+        addCodeCopyButtons(element);
+
+    } catch (error) {
+        console.error("Error Markdown:", error);
+        element.textContent = text || "";
+    }
+}
+
+
+// =================================
+// COPIAR CODIGO
+// =================================
+
+function addCodeCopyButtons(container) {
+    if (!container) return;
+
+    container.querySelectorAll("pre").forEach(pre => {
+        if (pre.querySelector(".copy-code-button")) return;
+
+        const code = pre.querySelector("code");
+
+        if (!code) return;
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "copy-code-button";
+        button.textContent = "Copiar";
+
+        button.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+
+                button.textContent = "¡Copiado!";
+
+                setTimeout(() => {
+                    button.textContent = "Copiar";
+                }, 1800);
+
+            } catch (error) {
+                console.error(error);
+                button.textContent = "Error";
+            }
+        });
+
+        pre.appendChild(button);
+    });
+}
+
+
+// =================================
+// ESTILOS MARKDOWN
+// =================================
+
+function installMarkdownStyles() {
+    if (document.getElementById("taren-markdown-styles")) return;
+
+    const style = document.createElement("style");
+
+    style.id = "taren-markdown-styles";
+
+    style.textContent = `
+        .message-markdown {
+            width: 100%;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .message-markdown p {
+            margin: 0 0 12px;
+        }
+
+        .message-markdown p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-markdown h1,
+        .message-markdown h2,
+        .message-markdown h3,
+        .message-markdown h4 {
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 20px 0 10px;
+        }
+
+        .message-markdown h1 { font-size: 1.6em; }
+        .message-markdown h2 { font-size: 1.4em; }
+        .message-markdown h3 { font-size: 1.2em; }
+
+        .message-markdown ul,
+        .message-markdown ol {
+            padding-left: 26px;
+            margin: 10px 0 14px;
+        }
+
+        .message-markdown li {
+            margin: 5px 0;
+        }
+
+        .message-markdown blockquote {
+            border-left: 3px solid #888;
+            padding: 5px 14px;
+            margin: 12px 0;
+            opacity: .85;
+            background: rgba(128,128,128,.08);
+            border-radius: 0 7px 7px 0;
+        }
+
+        .message-markdown pre {
+            position: relative;
+            overflow-x: auto;
+            padding: 42px 14px 14px;
+            margin: 14px 0;
+            border-radius: 10px;
+            background: #171717;
+            color: #eee;
+            border: 1px solid rgba(255,255,255,.12);
+            white-space: pre;
+        }
+
+        .message-markdown pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .message-markdown code {
+            font-family: Consolas, Monaco, monospace;
+            background: rgba(128,128,128,.18);
+            padding: 2px 5px;
+            border-radius: 5px;
+            font-size: .9em;
+        }
+
+        .message-markdown .copy-code-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 6px;
+            padding: 5px 10px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .message-markdown .copy-code-button:hover {
+            background: #505050;
+        }
+
+        .message-markdown table {
+            border-collapse: collapse;
+            display: block;
+            overflow-x: auto;
+            width: 100%;
+            margin: 14px 0;
+        }
+
+        .message-markdown th,
+        .message-markdown td {
+            border: 1px solid rgba(128,128,128,.4);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .message-markdown th {
+            font-weight: 700;
+            background: rgba(128,128,128,.12);
+        }
+
+        .message-markdown a {
+            color: #60a5fa;
+            text-decoration: underline;
+        }
+
+        .message-markdown hr {
+            border: none;
+            border-top: 1px solid rgba(128,128,128,.35);
+            margin: 18px 0;
+        }
+    `;
+
+    document.head.appendChild(style);
+}
 
 
 // =================================
@@ -110,13 +328,11 @@ function generateConversationTitle(text) {
         .replace(/\s+/g, " ")
         .trim();
 
-    // Eliminar saludos iniciales innecesarios.
     title = title.replace(
         /^(hola|holaa+|buenas|buenos días|buenas tardes|buenas noches)[,!. ]*/i,
         ""
     );
 
-    // Eliminar algunas frases de inicio.
     title = title.replace(
         /^(quiero saber|me puedes explicar|puedes explicarme|necesito saber|quisiera saber)\s+/i,
         ""
@@ -124,14 +340,10 @@ function generateConversationTitle(text) {
 
     title = title.trim();
 
-    if (!title) {
-        title = text.trim();
-    }
+    if (!title) title = text.trim();
 
-    // Capitalizar primera letra.
     title = title.charAt(0).toUpperCase() + title.slice(1);
 
-    // Evitar títulos demasiado largos.
     if (title.length > 48) {
         title = title.slice(0, 45).trim();
 
@@ -149,9 +361,7 @@ function generateConversationTitle(text) {
 
 
 function updateConversationTitle(conversation) {
-    if (!conversation || !conversation.messages.length) {
-        return;
-    }
+    if (!conversation || !conversation.messages.length) return;
 
     const firstUserMessage = conversation.messages.find(
         message => message.role === "user"
@@ -310,7 +520,6 @@ function renderHistory() {
         row.style.gap = "6px";
         row.style.width = "100%";
 
-        // Botón para abrir el chat.
         const button = document.createElement("button");
 
         button.className = "history-item";
@@ -338,7 +547,6 @@ function renderHistory() {
         });
 
 
-        // Botón para eliminar el chat.
         const deleteButton = document.createElement("button");
 
         deleteButton.type = "button";
@@ -468,9 +676,15 @@ function addMessageToScreen(role, text) {
     name.className = "message-role";
     name.textContent = role === "user" ? "Tú" : "Taren AI";
 
-    const paragraph = document.createElement("p");
+    const paragraph = document.createElement("div");
 
-    paragraph.textContent = text;
+    paragraph.className = "message-markdown";
+
+    if (role === "user") {
+        paragraph.textContent = text;
+    } else {
+        renderMarkdown(paragraph, text);
+    }
 
     content.append(name, paragraph);
     message.append(avatar, content);
@@ -597,7 +811,6 @@ async function sendMessage() {
     }
 
 
-    // Guardar el mensaje del usuario.
     conversation.messages.push({
         role: "user",
         text: fullMessage
@@ -663,12 +876,16 @@ async function sendMessage() {
         await readStreamingResponse(response, piece => {
             if (!receivedFirstText) {
                 assistantMessage.text = "";
-                assistantParagraph.textContent = "";
+                assistantParagraph.replaceChildren();
                 receivedFirstText = true;
             }
 
             assistantMessage.text += piece;
-            assistantParagraph.textContent += piece;
+
+            renderMarkdown(
+                assistantParagraph,
+                assistantMessage.text
+            );
 
             chatMessages.scrollTop =
                 chatMessages.scrollHeight;
@@ -695,13 +912,15 @@ async function sendMessage() {
                 "Detalle: " + error.message;
         }
 
-        assistantParagraph.textContent = assistantMessage.text;
+        renderMarkdown(
+            assistantParagraph,
+            assistantMessage.text
+        );
 
     } finally {
         isSending = false;
         sendButton.disabled = false;
 
-        // Generar título después de recibir la respuesta.
         if (receivedFirstText) {
             updateConversationTitle(conversation);
         }
@@ -790,9 +1009,11 @@ fileInput.addEventListener("change", () => {
 // INICIO
 // =================================
 
+installMarkdownStyles();
+
 renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 1.5: streaming, memoria, chats, títulos automáticos y eliminación activados."
+    "Taren AI 1.6: streaming, memoria, chats, títulos automáticos, eliminación y Markdown activados."
 );
