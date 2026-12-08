@@ -10,6 +10,7 @@
    MENUS REDISEÑADOS
    LECTURA EN VOZ ALTA CON DETENER
    ANIMACION DE LUZ AL PENSAR
+   RESPLANDOR AZUL-VIOLETA EN EL TEXTO
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -466,7 +467,7 @@ function installMarkdownStyles() {
             animation: taren-orb-ring 1.8s ease-out infinite;
         }
 
-        /* Texto con brillo */
+        /* TEXTO CON RESPLANDOR AZUL-VIOLETA */
 
         .taren-thinking-label {
             position: relative;
@@ -476,6 +477,11 @@ function installMarkdownStyles() {
             font-size: 13px;
             font-weight: 600;
             letter-spacing: .15px;
+
+            text-shadow:
+                0 0 5px rgba(96,165,250,.28),
+                0 0 10px rgba(139,92,246,.20),
+                0 0 16px rgba(96,165,250,.10);
         }
 
         .taren-thinking-label::after {
@@ -2275,5 +2281,5 @@ renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 2.2: animación de pensamiento, lectura en voz alta con detener, iconos SVG, streaming, memoria y chats activados."
+    "Taren AI 2.2: resplandor azul-violeta, animación de pensamiento, lectura en voz alta con detener, iconos SVG, streaming, memoria y chats activados."
 );
