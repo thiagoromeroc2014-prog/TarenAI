@@ -9,6 +9,8 @@ from main import (
     ChatMessage,
     build_contents,
     build_system_instruction,
+    collect_grounding_sources,
+    format_grounding_sources,
     capabilities,
     health,
 )
@@ -60,6 +62,12 @@ class ChatRequestTests(unittest.TestCase):
         instruction = build_system_instruction(request)
         self.assertIn("MODO DE ANÁLISIS AVANZADO", instruction)
 
+    def test_web_search_is_opt_in(self):
+        default_request = ChatRequest(message="Hola")
+        search_request = ChatRequest(message="Busca noticias actuales", web_search=True)
+        self.assertFalse(default_request.web_search)
+        self.assertTrue(search_request.web_search)
+
     def test_custom_instructions_are_included(self):
         request = ChatRequest(
             message="Hola",
@@ -67,6 +75,45 @@ class ChatRequestTests(unittest.TestCase):
         )
         instruction = build_system_instruction(request)
         self.assertIn("Explica con ejemplos sencillos.", instruction)
+
+
+class WebSearchGroundingTests(unittest.TestCase):
+    def test_grounding_sources_are_collected_from_metadata(self):
+        response = {
+            "candidates": [{
+                "grounding_metadata": {
+                    "grounding_chunks": [{
+                        "web": {
+                            "uri": "https://example.com/article",
+                            "title": "Example article",
+                        }
+                    }]
+                }
+            }]
+        }
+        sources = {}
+        collect_grounding_sources(response, sources)
+        self.assertEqual(sources["https://example.com/article"], "Example article")
+
+    def test_grounding_sources_are_rendered_as_markdown_links(self):
+        markdown = format_grounding_sources({
+            "https://example.com/article": "Example article"
+        })
+        self.assertIn("[Example article](https://example.com/article)", markdown)
+
+    def test_non_http_grounding_urls_are_ignored(self):
+        response = {
+            "candidates": [{
+                "grounding_metadata": {
+                    "grounding_chunks": [{
+                        "web": {"uri": "javascript:alert(1)", "title": "Unsafe"}
+                    }]
+                }
+            }]
+        }
+        sources = {}
+        collect_grounding_sources(response, sources)
+        self.assertEqual(sources, {})
 
 
 class EndpointMetadataTests(unittest.TestCase):
@@ -80,7 +127,9 @@ class EndpointMetadataTests(unittest.TestCase):
         self.assertTrue(result["chat"])
         self.assertTrue(result["streaming"])
         self.assertFalse(result["image_generation"])
-        self.assertFalse(result["web_search"])
+        self.assertTrue(result["web_search"])
+        self.assertFalse(result["web_research"])
+        self.assertEqual(result["web_search_provider"], "Google Search grounding de Gemini")
         self.assertTrue(result["file_analysis"])
         self.assertFalse(result["python_execution"])
 

@@ -28,6 +28,7 @@ const closeSettings = document.getElementById("closeSettings");
 
 const fileInput = document.getElementById("fileInput");
 const attachButton = document.getElementById("attachButton");
+const webSearchButton = document.getElementById("webSearchButton");
 
 const menuButton = document.getElementById("menuButton");
 const closeSidebar = document.getElementById("closeSidebar");
@@ -829,6 +830,7 @@ let currentConversation =
     ) || null;
 
 let selectedFile = null;
+let webSearchEnabled = false;
 let isSending = false;
 
 
@@ -2005,7 +2007,8 @@ async function sendMessage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 message: fullMessage,
-                history: historyToSend
+                history: historyToSend,
+                web_search: webSearchEnabled
             })
         });
 
@@ -2117,6 +2120,20 @@ document.querySelectorAll(".suggestion").forEach(button => {
 
 attachButton.addEventListener("click", () => {
     fileInput.click();
+});
+
+webSearchButton.addEventListener("click", () => {
+    webSearchEnabled = !webSearchEnabled;
+    webSearchButton.classList.toggle("active", webSearchEnabled);
+    webSearchButton.setAttribute("aria-pressed", String(webSearchEnabled));
+    webSearchButton.title = webSearchEnabled
+        ? "Desactivar búsqueda en internet"
+        : "Activar búsqueda en internet";
+    showToast(
+        webSearchEnabled
+            ? "Búsqueda en internet activada"
+            : "Búsqueda en internet desactivada"
+    );
 });
 
 fileInput.addEventListener("change", () => {
