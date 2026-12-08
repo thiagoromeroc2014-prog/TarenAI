@@ -1,7 +1,8 @@
 
 /* =================================
-   TAREN AI 1.4
+   TAREN AI 1.5
    STREAMING + MEMORIA + CHATS
+   TITULOS AUTOMATICOS
    ELIMINAR CONVERSACIONES
 ================================= */
 
@@ -75,6 +76,10 @@ let selectedFile = null;
 let isSending = false;
 
 
+// =================================
+// GUARDAR CONVERSACIONES
+// =================================
+
 function saveConversations() {
     try {
         localStorage.setItem(
@@ -87,6 +92,82 @@ function saveConversations() {
 
     } catch (error) {
         console.error("Error guardando chats:", error);
+    }
+}
+
+
+// =================================
+// GENERAR TITULOS AUTOMATICOS
+// =================================
+
+function generateConversationTitle(text) {
+    if (!text || !text.trim()) {
+        return "Nueva conversación";
+    }
+
+    let title = text
+        .replace(/\[Archivo adjunto:.*?\]/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    // Eliminar saludos iniciales innecesarios.
+    title = title.replace(
+        /^(hola|holaa+|buenas|buenos días|buenas tardes|buenas noches)[,!. ]*/i,
+        ""
+    );
+
+    // Eliminar algunas frases de inicio.
+    title = title.replace(
+        /^(quiero saber|me puedes explicar|puedes explicarme|necesito saber|quisiera saber)\s+/i,
+        ""
+    );
+
+    title = title.trim();
+
+    if (!title) {
+        title = text.trim();
+    }
+
+    // Capitalizar primera letra.
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+
+    // Evitar títulos demasiado largos.
+    if (title.length > 48) {
+        title = title.slice(0, 45).trim();
+
+        const lastSpace = title.lastIndexOf(" ");
+
+        if (lastSpace > 20) {
+            title = title.slice(0, lastSpace);
+        }
+
+        title += "...";
+    }
+
+    return title;
+}
+
+
+function updateConversationTitle(conversation) {
+    if (!conversation || !conversation.messages.length) {
+        return;
+    }
+
+    const firstUserMessage = conversation.messages.find(
+        message => message.role === "user"
+    );
+
+    if (!firstUserMessage) return;
+
+    const newTitle = generateConversationTitle(
+        firstUserMessage.text
+    );
+
+    if (newTitle !== conversation.title) {
+        conversation.title = newTitle;
+
+        saveConversations();
+        renderHistory();
     }
 }
 
@@ -188,7 +269,8 @@ function createConversation() {
     const conversation = {
         id: Date.now() + Math.random(),
         title: "Nueva conversación",
-        messages: []
+        messages: [],
+        createdAt: new Date().toISOString()
     };
 
     conversations.unshift(conversation);
@@ -321,7 +403,17 @@ function deleteConversation(conversationId) {
     if (deletingCurrent) {
         currentConversation = null;
 
-        createConversation();
+        if (conversations.length > 0) {
+            currentConversation = conversations[0];
+
+            saveConversations();
+            renderHistory();
+            renderMessages();
+
+        } else {
+            createConversation();
+        }
+
         return;
     }
 
@@ -505,12 +597,7 @@ async function sendMessage() {
     }
 
 
-    if (!conversation.messages.length) {
-        conversation.title =
-            text.slice(0, 35) || selectedFile.name;
-    }
-
-
+    // Guardar el mensaje del usuario.
     conversation.messages.push({
         role: "user",
         text: fullMessage
@@ -608,9 +695,16 @@ async function sendMessage() {
                 "Detalle: " + error.message;
         }
 
+        assistantParagraph.textContent = assistantMessage.text;
+
     } finally {
         isSending = false;
         sendButton.disabled = false;
+
+        // Generar título después de recibir la respuesta.
+        if (receivedFirstText) {
+            updateConversationTitle(conversation);
+        }
 
         saveConversations();
 
@@ -699,4 +793,6 @@ fileInput.addEventListener("change", () => {
 renderHistory();
 renderMessages();
 
-console.log("Taren AI 1.4: memoria, streaming y eliminación de chats activados.");
+console.log(
+    "Taren AI 1.5: streaming, memoria, chats, títulos automáticos y eliminación activados."
+);
