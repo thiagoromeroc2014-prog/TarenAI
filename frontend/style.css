@@ -1110,3 +1110,233 @@ svg {
         transition-duration: .01ms !important;
     }
 }
+
+
+/* =========================================
+   TAREN AI 4.0 — BLACK & GRAPHITE UI
+   Identidad monocromática: negro + grises
+========================================= */
+:root {
+    color-scheme: dark;
+    --taren-black: #050505;
+    --taren-panel: #0b0b0b;
+    --taren-surface: #111111;
+    --taren-hover: #1b1b1b;
+    --taren-line: #292929;
+    --taren-muted: #929292;
+    --taren-icon: #b8b8b8;
+}
+html, body, body[data-theme="dark"] {
+    background: #050505 !important;
+    color: #eeeeee !important;
+    --background: #050505;
+    --sidebar: #080808;
+    --surface: #111111;
+    --surface-hover: #1c1c1c;
+    --text: #eeeeee;
+    --muted: #929292;
+    --border: #292929;
+    --accent: #bdbdbd;
+    --accent-text: #080808;
+    --menu-background: #101010;
+    --menu-color: #eeeeee;
+}
+body[data-theme="light"] {
+    color-scheme: dark !important;
+    background: #050505 !important;
+    color: #eeeeee !important;
+    --background: #050505;
+    --sidebar: #080808;
+    --surface: #111111;
+    --surface-hover: #1c1c1c;
+    --text: #eeeeee;
+    --muted: #929292;
+    --border: #292929;
+    --accent: #bdbdbd;
+    --accent-text: #080808;
+    --menu-background: #101010;
+    --menu-color: #eeeeee;
+}
+.app, .main { background: #050505; }
+.sidebar {
+    background: #080808;
+    border-right: 1px solid #252525;
+    padding: 20px 14px 14px;
+}
+.sidebar-header { margin-bottom: 25px; }
+.brand { font-size: 17px; letter-spacing: 1.35px; }
+.brand-text small { color: #888888; }
+.section-title {
+    color: #777777;
+    font-size: 10px;
+    letter-spacing: 1.25px;
+    font-weight: 700;
+}
+.sidebar-item {
+    min-height: 41px;
+    border-radius: 10px;
+    color: #b5b5b5;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.sidebar-item svg, .icon-button svg { color: #a5a5a5; }
+.sidebar-item:hover, .sidebar-item.active {
+    color: #f2f2f2;
+    background: #191919;
+}
+.sidebar-item:hover { transform: translateX(2px); }
+.history-row, .profile {
+    border-radius: 10px;
+}
+.history-row:hover, .profile:hover { background: #171717; }
+.empty-history { color: #777777; }
+.profile { border-top: 1px solid #242424; padding-top: 13px; }
+.avatar, .message-avatar {
+    background: #252525;
+    color: #eeeeee;
+    border: 1px solid #383838;
+}
+.main { min-width: 0; }
+.topbar {
+    min-height: 62px;
+    background: rgba(5,5,5,.94);
+    border-bottom: 1px solid #202020;
+    backdrop-filter: blur(14px);
+}
+.model-selector { color: #ededed; }
+.model-selector .version {
+    color: #a4a4a4;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 6px;
+    padding: 3px 7px;
+}
+.icon-button { color: #a5a5a5; border-radius: 10px; }
+.icon-button:hover { color: #f5f5f5; background: #1b1b1b; }
+.welcome { max-width: 780px; }
+.welcome-logo {
+    background: #151515;
+    color: #eeeeee;
+    border: 1px solid #383838;
+    box-shadow: 0 12px 45px rgba(0,0,0,.4);
+}
+.welcome h1 { color: #f0f0f0; letter-spacing: -1.5px; }
+.welcome > p { color: #929292; }
+.suggestions { gap: 13px; }
+.suggestion {
+    min-height: 112px;
+    padding: 19px;
+    background: #090909;
+    border: 1px solid #292929;
+    border-radius: 14px;
+}
+.suggestion:hover {
+    background: #151515;
+    border-color: #505050;
+    transform: translateY(-2px);
+}
+.suggestion > span { color: #b8b8b8; }
+.suggestion strong { color: #e7e7e7; }
+.suggestion small { color: #888888; }
+.chat-messages { scrollbar-color: #353535 #050505; }
+.message.user-message .message-markdown {
+    background: #202020 !important;
+    color: #eeeeee !important;
+    border: 1px solid #343434;
+    border-radius: 17px 17px 5px 17px;
+}
+.message.user-message .message-markdown p,
+.message.user-message .message-markdown a { color: #eeeeee !important; }
+.composer-area { width: min(820px, 94%); }
+.composer {
+    background: #101010;
+    border: 1px solid #303030;
+    border-radius: 18px;
+    padding: 13px 14px;
+    box-shadow: 0 12px 45px rgba(0,0,0,.22);
+}
+.composer:focus-within { border-color: #666666; }
+.composer textarea { color: #eeeeee; }
+.composer textarea::placeholder { color: #777777; }
+.attach-button, .web-search-button { color: #a7a7a7; }
+.attach-button:hover, .web-search-button:hover { background: #222222; color: #f1f1f1; }
+.web-search-button.active {
+    background: #292929 !important;
+    color: #f0f0f0 !important;
+    outline: 1px solid #555555 !important;
+}
+.send-button {
+    background: #d0d0d0 !important;
+    color: #090909 !important;
+    border-radius: 11px;
+}
+.send-button:hover { background: #ffffff !important; opacity: 1; }
+.composer-footer { color: #707070; }
+.modal-overlay { background: rgba(0,0,0,.78); backdrop-filter: blur(8px); }
+.settings-modal {
+    background: #0b0b0b;
+    border: 1px solid #333333;
+    border-radius: 18px;
+    box-shadow: 0 24px 90px rgba(0,0,0,.7);
+}
+.settings-content h3, .modal-header h2 { color: #eeeeee; }
+.settings-content p { color: #929292; }
+.theme-option {
+    background: #111111;
+    border-color: #303030;
+    color: #bdbdbd;
+}
+.theme-option:hover, .theme-option.active {
+    background: #242424;
+    border-color: #777777;
+    color: #ffffff;
+}
+.settings-divider { background: #292929; }
+.taren-toast {
+    background: #111111;
+    border-color: #383838;
+    color: #eeeeee;
+}
+button:focus-visible, input:focus-visible, textarea:focus-visible,
+.web-search-button:focus-visible {
+    outline: 2px solid #858585 !important;
+    outline-offset: 3px;
+}
+a, .message-markdown a { color: #c4c4c4 !important; }
+.message-markdown blockquote { border-left-color: #777777; background: #121212; }
+.message-markdown pre {
+    background: #090909 !important;
+    border-color: #303030 !important;
+}
+.message-markdown .copy-code-button {
+    background: #252525 !important;
+    border-color: #454545 !important;
+    color: #eeeeee !important;
+}
+.message-markdown .copy-code-button:hover { background: #383838 !important; }
+.assistant-action-button { color: #929292 !important; }
+.assistant-action-button:hover, .assistant-action-button.active {
+    background: #242424 !important;
+    color: #eeeeee !important;
+    border-color: #444444 !important;
+}
+.assistant-more-menu {
+    background: #101010 !important;
+    border-color: #353535 !important;
+    color: #eeeeee !important;
+}
+.assistant-menu-item:hover { background: #242424 !important; }
+.taren-thinking {
+    color: #bdbdbd !important;
+    text-shadow: none !important;
+    animation: none !important;
+}
+.history-menu-button:hover { background: #242424 !important; color: #eeeeee !important; }
+#generatedImageArea a { color: #d0d0d0 !important; }
+@media (max-width: 700px) {
+    .sidebar { background: #080808; border-right-color: #303030; }
+    .topbar { background: #050505; }
+}
+
+/* La apariencia monocromática es la identidad fija de Taren AI 4.0. */
+#themeButton { display: none !important; }
+.theme-options .theme-option { cursor: default; }
