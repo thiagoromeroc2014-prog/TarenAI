@@ -227,7 +227,7 @@ generateImageButton.addEventListener("click", async () => {
         image.style.cssText = "display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border)";
         const download = document.createElement("a");
         download.href = generatedImageUrl;
-        download.download = "taren-ai-imagen.png";
+        download.download = blob.type === "image/jpeg" ? "taren-ai-imagen.jpg" : blob.type === "image/webp" ? "taren-ai-imagen.webp" : "taren-ai-imagen.png";
         download.textContent = "Descargar imagen";
         download.style.cssText = "display:inline-block;margin-top:10px;color:#60a5fa";
         generatedImageArea.replaceChildren(image, download);
