@@ -1,11 +1,12 @@
 
 /* =================================
-   TAREN AI 1.8
+   TAREN AI 1.9
    MENSAJES A IZQUIERDA Y DERECHA
    STREAMING + MEMORIA + CHATS
    TITULOS AUTOMATICOS + ELIMINAR
    MARKDOWN + CODIGO + COPIAR
    ACCIONES DE RESPUESTA
+   HISTORIAL MEJORADO
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -129,7 +130,7 @@ async function copyText(text) {
 
 
 // =================================
-// ESTILOS MARKDOWN Y ACCIONES
+// ESTILOS MARKDOWN, ACCIONES E HISTORIAL
 // =================================
 
 function installMarkdownStyles() {
@@ -342,6 +343,133 @@ function installMarkdownStyles() {
         .assistant-message-wrapper {
             min-width: 0;
             width: 100%;
+        }
+
+        /* HISTORIAL DE CONVERSACIONES */
+
+        .history-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            width: 100%;
+            margin-bottom: 3px;
+            padding: 2px;
+            border-radius: 10px;
+            transition: background .15s ease;
+        }
+
+        .history-row:hover {
+            background: var(--surface-hover);
+        }
+
+        .history-item {
+            display: block;
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            padding: 10px 11px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            font-size: 13px;
+            font-weight: 450;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            transition: color .15s ease, background .15s ease;
+        }
+
+        .history-item:hover,
+        .history-item.active {
+            background: rgba(128,128,128,.10);
+            color: var(--text);
+        }
+
+        .history-item.active {
+            font-weight: 600;
+        }
+
+        .history-menu-wrap {
+            position: relative;
+            flex: 0 0 32px;
+        }
+
+        .history-menu-button {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 19px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity .15s, background .15s, color .15s;
+        }
+
+        .history-row:hover .history-menu-button,
+        .history-row:focus-within .history-menu-button {
+            opacity: 1;
+        }
+
+        .history-menu-button:hover {
+            background: rgba(128,128,128,.16);
+            color: var(--text);
+        }
+
+        .history-context-menu {
+            position: absolute;
+            z-index: 100;
+            top: 34px;
+            right: 0;
+            width: 165px;
+            padding: 5px;
+            border: 1px solid rgba(128,128,128,.25);
+            border-radius: 10px;
+            background: var(--menu-background, #252525);
+            color: var(--menu-color, #fff);
+            box-shadow: 0 8px 25px rgba(0,0,0,.25);
+        }
+
+        .history-context-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 9px 10px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .history-context-item:hover {
+            background: rgba(128,128,128,.15);
+        }
+
+        .history-context-item.delete {
+            color: #ef6464;
+        }
+
+        .empty-history {
+            padding: 12px 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (hover: none) {
+            .history-menu-button {
+                opacity: .7;
+            }
         }
     `;
 
@@ -565,6 +693,21 @@ function createConversation() {
 }
 
 
+// =================================
+// CERRAR MENÚS DEL HISTORIAL
+// =================================
+
+function closeHistoryMenus(except = null) {
+    history.querySelectorAll(".history-context-menu").forEach(menu => {
+        if (menu !== except) menu.remove();
+    });
+}
+
+
+// =================================
+// HISTORIAL MEJORADO
+// =================================
+
 function renderHistory() {
     history.replaceChildren();
 
@@ -579,15 +722,10 @@ function renderHistory() {
     conversations.forEach(conversation => {
         const row = document.createElement("div");
         row.className = "history-row";
-        row.style.display = "flex";
-        row.style.alignItems = "stretch";
-        row.style.gap = "6px";
-        row.style.width = "100%";
 
         const button = document.createElement("button");
+        button.type = "button";
         button.className = "history-item";
-        button.style.flex = "1";
-        button.style.minWidth = "0";
 
         if (
             currentConversation &&
@@ -597,6 +735,7 @@ function renderHistory() {
         }
 
         button.textContent = conversation.title;
+        button.title = conversation.title;
 
         button.addEventListener("click", () => {
             currentConversation = conversation;
@@ -606,35 +745,61 @@ function renderHistory() {
             sidebar.classList.remove("open");
         });
 
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "delete-chat-button";
-        deleteButton.textContent = "×";
-        deleteButton.title = "Eliminar conversación";
+        const menuWrap = document.createElement("div");
+        menuWrap.className = "history-menu-wrap";
 
-        deleteButton.setAttribute(
+        const menuButton = document.createElement("button");
+        menuButton.type = "button";
+        menuButton.className = "history-menu-button";
+        menuButton.textContent = "⋯";
+        menuButton.title = "Opciones de conversación";
+        menuButton.setAttribute(
             "aria-label",
-            "Eliminar conversación: " + conversation.title
+            "Opciones de conversación: " + conversation.title
         );
 
-        deleteButton.style.flex = "0 0 34px";
-        deleteButton.style.width = "34px";
-        deleteButton.style.border = "1px solid rgba(239, 68, 68, 0.35)";
-        deleteButton.style.borderRadius = "8px";
-        deleteButton.style.background = "transparent";
-        deleteButton.style.color = "#ef4444";
-        deleteButton.style.cursor = "pointer";
-        deleteButton.style.fontSize = "21px";
-        deleteButton.style.lineHeight = "1";
+        menuButton.addEventListener("click", event => {
+            event.stopPropagation();
 
-        deleteButton.addEventListener("click", () => {
-            deleteConversation(conversation.id);
+            const existingMenu =
+                menuWrap.querySelector(".history-context-menu");
+
+            closeHistoryMenus();
+
+            if (existingMenu) return;
+
+            const menu = document.createElement("div");
+            menu.className = "history-context-menu";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className =
+                "history-context-item delete";
+            deleteButton.textContent = "Eliminar conversación";
+
+            deleteButton.addEventListener("click", event => {
+                event.stopPropagation();
+                menu.remove();
+                deleteConversation(conversation.id);
+            });
+
+            menu.appendChild(deleteButton);
+            menuWrap.appendChild(menu);
         });
 
-        row.append(button, deleteButton);
+        menuWrap.appendChild(menuButton);
+        row.append(button, menuWrap);
         history.appendChild(row);
     });
 }
+
+
+// Cerrar menús al hacer clic fuera del historial.
+document.addEventListener("click", event => {
+    if (!history.contains(event.target)) {
+        closeHistoryMenus();
+    }
+});
 
 
 // =================================
@@ -1079,7 +1244,6 @@ function addMessageToScreen(
     const message = document.createElement("div");
     message.className = "message";
 
-    // Identificar el tipo de mensaje para aplicar su alineación.
     message.classList.add(
         role === "user" ? "user-message" : "assistant-message"
     );
@@ -1116,7 +1280,6 @@ function addMessageToScreen(
     wrapper.insertBefore(paragraph, wrapper.firstChild);
     content.append(name, wrapper);
 
-    // El usuario no necesita avatar: su mensaje queda a la derecha.
     if (role === "user") {
         message.appendChild(content);
     } else {
@@ -1403,5 +1566,5 @@ renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 1.8: mensajes a izquierda y derecha, streaming, memoria, chats, títulos automáticos, eliminación, Markdown y acciones activados."
+    "Taren AI 1.9: streaming, memoria, chats, títulos automáticos, historial mejorado, Markdown y acciones activados."
 );
