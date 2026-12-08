@@ -12,6 +12,12 @@ from google.genai import types
 from pydantic import BaseModel, Field, field_validator
 
 from services.file_service import FileAnalysisError, analyze_uploaded_file
+from services.web_search_service import (
+    TavilySearchError,
+    format_search_context,
+    format_search_sources,
+    search_web,
+)
 
 load_dotenv()
 
@@ -19,9 +25,10 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("taren-ai")
 
 APP_NAME = "Taren AI"
-APP_VERSION = "3.3.0"
+APP_VERSION = "3.3.1"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()
 # Render ya tiene configurado GEMINI_MODEL. Este valor solo es el respaldo.
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
@@ -158,7 +165,7 @@ def _read_field(value, name: str):
 
 
 def collect_grounding_sources(response, sources: dict[str, str]) -> None:
-    """Recoge enlaces reales devueltos por los metadatos de Google Search."""
+    """Recoge enlaces reales devueltos por los metadatos de Tavily."""
     candidates = _read_field(response, "candidates") or []
     for candidate in candidates:
         metadata = _read_field(candidate, "grounding_metadata")
@@ -258,7 +265,7 @@ def build_system_instruction(request: ChatRequest) -> str:
     if request.web_search:
         sections.append(
             "BÚSQUEDA WEB ACTIVADA:\n"
-            "- Usa Google Search para consultar información pública actualizada.\n"
+            "- Usa Tavily para consultar información pública actualizada.\n"
             "- Basa las afirmaciones actuales en los resultados encontrados.\n"
             "- No inventes fuentes ni enlaces. Si no encuentras evidencia suficiente, dilo.\n"
             "- Distingue información confirmada de estimaciones y opiniones."
@@ -294,7 +301,9 @@ async def health():
         "version": APP_VERSION,
         "model": GEMINI_MODEL,
         "available_models": sorted(ALLOWED_MODELS),
-        "api_key_configured": bool(GEMINI_API_KEY)
+        "api_key_configured": bool(GEMINI_API_KEY),
+        "web_search_provider": "Tavily",
+        "web_search_configured": bool(TAVILY_API_KEY)
     }
 
 
@@ -312,12 +321,13 @@ async def capabilities():
         "available_models": sorted(ALLOWED_MODELS),
         "image_generation": False,
         "web_search": True,
-        "web_search_provider": "Google Search grounding de Gemini",
+        "web_search_provider": "Tavily",
+        "web_search_configured": bool(TAVILY_API_KEY),
         "web_research": False,
         "file_analysis": True,
         "supported_file_types": [".txt", ".md", ".csv", ".json", ".pdf", ".docx", ".xlsx"],
         "python_execution": False,
-        "note": "La búsqueda web está disponible al activarla en el chat. La investigación profunda multi-paso todavía no está implementada."
+        "note": "La búsqueda web utiliza Tavily y requiere TAVILY_API_KEY en Render. La investigación profunda multi-paso todavía no está implementada."
     }
 
 
@@ -378,55 +388,43 @@ async def chat_stream(request: ChatRequest):
 
     def generate():
         try:
+            active_instruction = system_instruction
+            search_results = []
+
+            if request.web_search:
+                try:
+                    search_results = search_web(request.message, TAVILY_API_KEY)
+                except TavilySearchError as error:
+                    yield make_sse({"error": str(error)})
+                    return
+                active_instruction += "\n\n" + format_search_context(search_results)
+
             generation_config = types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=1.0 if request.web_search else 0.7,
+                system_instruction=active_instruction,
+                temperature=0.7,
                 max_output_tokens=8192,
-                tools=(
-                    [types.Tool(google_search=types.GoogleSearch())]
-                    if request.web_search
-                    else None
-                ),
             )
 
             received_text = False
-            grounding_sources: dict[str, str] = {}
-
-            if request.web_search:
-                # La respuesta no se transmite por tokens en este modo para
-                # conservar completos los metadatos de citas de Google Search.
-                response = client.models.generate_content(
-                    model=selected_model,
-                    contents=contents,
-                    config=generation_config,
-                )
-                piece = getattr(response, "text", None)
+            response_stream = client.models.generate_content_stream(
+                model=selected_model,
+                contents=contents,
+                config=generation_config,
+            )
+            for chunk in response_stream:
+                piece = getattr(chunk, "text", None)
                 if piece:
                     received_text = True
                     yield make_sse({"text": piece})
-                collect_grounding_sources(response, grounding_sources)
-
-                if grounding_sources:
-                    yield make_sse({
-                        "text": format_grounding_sources(grounding_sources)
-                    })
-            else:
-                response_stream = client.models.generate_content_stream(
-                    model=selected_model,
-                    contents=contents,
-                    config=generation_config,
-                )
-                for chunk in response_stream:
-                    piece = getattr(chunk, "text", None)
-                    if piece:
-                        received_text = True
-                        yield make_sse({"text": piece})
 
             if not received_text:
                 yield make_sse({
                     "error": "Gemini no devolvió texto. Inténtalo nuevamente."
                 })
                 return
+
+            if search_results:
+                yield make_sse({"text": format_search_sources(search_results)})
 
             yield make_sse({"done": True})
 
@@ -435,7 +433,7 @@ async def chat_stream(request: ChatRequest):
             yield make_sse({
                 "error": (
                     "Ocurrió un error al generar la respuesta. "
-                    "Revisa la configuración del modelo e inténtalo nuevamente."
+                    "Revisa los registros del servidor para conocer el detalle."
                 )
             })
 
