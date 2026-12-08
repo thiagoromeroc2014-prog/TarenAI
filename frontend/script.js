@@ -1,6 +1,6 @@
 
 /* =================================
-   TAREN AI 2.2
+   TAREN AI 2.3
    MENSAJES A IZQUIERDA Y DERECHA
    STREAMING + MEMORIA + CHATS
    TITULOS AUTOMATICOS + ELIMINAR
@@ -9,8 +9,7 @@
    ACCIONES DE RESPUESTA MEJORADAS
    MENUS REDISEÑADOS
    LECTURA EN VOZ ALTA CON DETENER
-   ANIMACION DE LUZ AL PENSAR
-   RESPLANDOR AZUL-VIOLETA EN EL TEXTO
+   TEXTO DE PENSAMIENTO CON RESPLANDOR
 ================================= */
 
 const API_URL = "https://tarenai-backend.onrender.com/api/chat/stream";
@@ -374,300 +373,53 @@ function installMarkdownStyles() {
         }
 
         /* =================================
-           TAREN AI - ANIMACION DE PENSAMIENTO
+           TAREN AI - TEXTO DE PENSAMIENTO
+           RESPLANDOR AZUL-VIOLETA
         ================================= */
 
         .taren-thinking {
-            position: relative;
-            isolation: isolate;
-            display: inline-flex;
-            flex-direction: column;
-            gap: 12px;
-            min-width: 245px;
-            max-width: 100%;
-            padding: 15px 17px;
-            margin: 4px 0;
-            overflow: hidden;
-            border: 1px solid rgba(111,140,255,.22);
-            border-radius: 13px;
-
-            background:
-                linear-gradient(
-                    120deg,
-                    rgba(39,50,91,.18),
-                    rgba(73,43,112,.16),
-                    rgba(25,35,65,.20)
-                );
-
-            box-shadow:
-                0 0 18px rgba(75,110,255,.09),
-                inset 0 0 18px rgba(120,100,255,.04);
-
-            animation: taren-glow 2.8s ease-in-out infinite;
-        }
-
-        /* Luz que atraviesa toda la tarjeta */
-
-        .taren-thinking::after {
-            content: "";
-            position: absolute;
-            z-index: 0;
-            top: -30%;
-            bottom: -30%;
-            left: -55%;
-            width: 42%;
-            pointer-events: none;
-
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(96,165,250,.10),
-                rgba(167,139,250,.28),
-                rgba(191,219,254,.18),
-                transparent
-            );
-
-            filter: blur(10px);
-            transform: skewX(-18deg);
-            animation: taren-card-light 2.5s ease-in-out infinite;
-        }
-
-        .taren-thinking-top {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* Punto luminoso */
-
-        .taren-thinking-orb {
-            position: relative;
-            width: 10px;
-            height: 10px;
-            flex: 0 0 10px;
-            border-radius: 50%;
-            background: #60a5fa;
-
-            box-shadow:
-                0 0 7px #60a5fa,
-                0 0 16px rgba(96,165,250,.8),
-                0 0 25px rgba(139,92,246,.35);
-
-            animation: taren-orb 1.5s ease-in-out infinite;
-        }
-
-        .taren-thinking-orb::after {
-            content: "";
-            position: absolute;
-            inset: -5px;
-            border: 1px solid rgba(96,165,250,.6);
-            border-radius: 50%;
-            animation: taren-orb-ring 1.8s ease-out infinite;
-        }
-
-        /* TEXTO CON RESPLANDOR AZUL-VIOLETA */
-
-        .taren-thinking-label {
-            position: relative;
             display: inline-block;
-            overflow: hidden;
+            margin: 4px 0;
+            padding: 0;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
             color: #dce6ff;
             font-size: 13px;
             font-weight: 600;
             letter-spacing: .15px;
 
             text-shadow:
-                0 0 5px rgba(96,165,250,.28),
-                0 0 10px rgba(139,92,246,.20),
-                0 0 16px rgba(96,165,250,.10);
+                0 0 4px rgba(96,165,250,.22),
+                0 0 8px rgba(96,165,250,.18),
+                0 0 13px rgba(139,92,246,.14);
+
+            animation: taren-text-glow 2.8s ease-in-out infinite;
         }
 
-        .taren-thinking-label::after {
-            content: "";
-            position: absolute;
-            z-index: 2;
-            top: -50%;
-            bottom: -50%;
-            left: -65%;
-            width: 45%;
-            pointer-events: none;
-
-            transform: skewX(-20deg);
-
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255,255,255,.85),
-                rgba(125,160,255,.65),
-                transparent
-            );
-
-            filter: blur(4px);
-            animation: taren-text-light 2.2s ease-in-out infinite;
-        }
-
-        /* Tres puntos */
-
-        .taren-thinking-dots {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            margin-left: 1px;
-        }
-
-        .taren-thinking-dots span {
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: #91a9ff;
-
-            box-shadow:
-                0 0 7px rgba(120,150,255,.8),
-                0 0 12px rgba(139,92,246,.35);
-
-            animation: taren-dot 1.2s ease-in-out infinite;
-        }
-
-        .taren-thinking-dots span:nth-child(2) {
-            animation-delay: .18s;
-        }
-
-        .taren-thinking-dots span:nth-child(3) {
-            animation-delay: .36s;
-        }
-
-        /* Barra de luz */
-
-        .taren-thinking-track {
-            position: relative;
-            z-index: 1;
-            height: 3px;
-            overflow: hidden;
-            border-radius: 20px;
-            background: rgba(130,150,220,.15);
-        }
-
-        .taren-thinking-track::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: -35%;
-            width: 35%;
-            border-radius: inherit;
-
-            background: linear-gradient(
-                90deg,
-                transparent,
-                #60a5fa,
-                #a78bfa,
-                #c4b5fd,
-                transparent
-            );
-
-            box-shadow:
-                0 0 8px #818cf8,
-                0 0 15px rgba(96,165,250,.6);
-
-            animation: taren-track 1.8s ease-in-out infinite;
-        }
-
-        @keyframes taren-card-light {
-            0% {
-                left: -55%;
-                opacity: 0;
-            }
-
-            15% {
-                opacity: 1;
-            }
-
-            75% {
-                opacity: .8;
-            }
-
-            100% {
-                left: 125%;
-                opacity: 0;
-            }
-        }
-
-        @keyframes taren-text-light {
-            0% {
-                left: -65%;
-            }
-
-            65%, 100% {
-                left: 130%;
-            }
-        }
-
-        @keyframes taren-track {
-            0% {
-                left: -35%;
-            }
-
-            100% {
-                left: 110%;
-            }
-        }
-
-        @keyframes taren-dot {
-            0%, 60%, 100% {
-                opacity: .3;
-                transform: translateY(0);
-            }
-
-            30% {
-                opacity: 1;
-                transform: translateY(-3px);
-            }
-        }
-
-        @keyframes taren-orb {
+        @keyframes taren-text-glow {
             0%, 100% {
-                opacity: .7;
-                transform: scale(.9);
+                color: #dce6ff;
+
+                text-shadow:
+                    0 0 3px rgba(96,165,250,.15),
+                    0 0 7px rgba(96,165,250,.12),
+                    0 0 11px rgba(139,92,246,.09);
             }
 
             50% {
-                opacity: 1;
-                transform: scale(1.15);
-            }
-        }
+                color: #eef0ff;
 
-        @keyframes taren-orb-ring {
-            0% {
-                transform: scale(.65);
-                opacity: .8;
-            }
-
-            100% {
-                transform: scale(1.8);
-                opacity: 0;
-            }
-        }
-
-        @keyframes taren-glow {
-            0%, 100% {
-                box-shadow:
-                    0 0 14px rgba(75,110,255,.05),
-                    inset 0 0 14px rgba(120,100,255,.025);
-            }
-
-            50% {
-                box-shadow:
-                    0 0 24px rgba(75,110,255,.15),
-                    inset 0 0 20px rgba(120,100,255,.07);
+                text-shadow:
+                    0 0 5px rgba(96,165,250,.35),
+                    0 0 11px rgba(96,165,250,.25),
+                    0 0 17px rgba(139,92,246,.22);
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .taren-thinking,
-            .taren-thinking::after,
-            .taren-thinking * {
+            .taren-thinking {
                 animation: none !important;
             }
         }
@@ -1567,13 +1319,11 @@ function createAssistantActions(messageObject, conversation) {
                 return;
             }
 
-            // Si este botón ya está leyendo, detener la voz.
             if (activeReadButton === readButton) {
                 stopSpeech();
                 return;
             }
 
-            // Detener cualquier lectura anterior.
             stopSpeech();
 
             const textToRead = messageObject.text || "";
@@ -1853,37 +1603,14 @@ function updateConversationTitleFromConversation(conversation) {
 
 
 // =================================
-// ANIMACION DE PENSAMIENTO
+// INDICADOR DE PENSAMIENTO
 // =================================
 
 function createThinkingIndicator() {
-    const indicator = document.createElement("div");
+    const indicator = document.createElement("span");
+
     indicator.className = "taren-thinking";
-
-    const top = document.createElement("div");
-    top.className = "taren-thinking-top";
-
-    const orb = document.createElement("span");
-    orb.className = "taren-thinking-orb";
-
-    const label = document.createElement("span");
-    label.className = "taren-thinking-label";
-    label.textContent = "Taren está pensando";
-
-    const dots = document.createElement("span");
-    dots.className = "taren-thinking-dots";
-
-    for (let i = 0; i < 3; i++) {
-        const dot = document.createElement("span");
-        dots.appendChild(dot);
-    }
-
-    top.append(orb, label, dots);
-
-    const track = document.createElement("div");
-    track.className = "taren-thinking-track";
-
-    indicator.append(top, track);
+    indicator.textContent = "Taren está pensando...";
 
     return indicator;
 }
@@ -1902,7 +1629,6 @@ function isThinkingMessage(text) {
 // =================================
 
 function renderMessages() {
-    // Detener la voz antes de reconstruir los mensajes.
     stopSpeech();
 
     chatMessages.replaceChildren();
@@ -1970,7 +1696,6 @@ function addMessageToScreen(
         paragraph.textContent = text;
 
     } else {
-        // Si Taren está pensando, mostrar la animación.
         if (isThinkingMessage(text)) {
             paragraph.appendChild(createThinkingIndicator());
 
@@ -1978,7 +1703,6 @@ function addMessageToScreen(
             renderMarkdown(paragraph, text);
         }
 
-        // No mostrar acciones mientras está pensando.
         if (
             showActions &&
             messageObject &&
@@ -2154,7 +1878,6 @@ async function sendMessage() {
 
         await readStreamingResponse(response, piece => {
             if (!receivedFirstText) {
-                // Quitar la animación cuando llega la respuesta.
                 assistantMessage.text = "";
                 assistantParagraph.replaceChildren();
                 receivedFirstText = true;
@@ -2281,5 +2004,5 @@ renderHistory();
 renderMessages();
 
 console.log(
-    "Taren AI 2.2: resplandor azul-violeta, animación de pensamiento, lectura en voz alta con detener, iconos SVG, streaming, memoria y chats activados."
+    "Taren AI 2.3: texto de pensamiento con resplandor azul-violeta, lectura en voz alta con detener, iconos SVG, streaming, memoria y chats activados."
 );
