@@ -60,6 +60,12 @@ class ChatRequestTests(unittest.TestCase):
         instruction = build_system_instruction(request)
         self.assertIn("MODO DE ANÁLISIS AVANZADO", instruction)
 
+    def test_web_search_is_opt_in(self):
+        default_request = ChatRequest(message="Hola")
+        search_request = ChatRequest(message="Busca noticias actuales", web_search=True)
+        self.assertFalse(default_request.web_search)
+        self.assertTrue(search_request.web_search)
+
     def test_custom_instructions_are_included(self):
         request = ChatRequest(
             message="Hola",
@@ -80,7 +86,8 @@ class EndpointMetadataTests(unittest.TestCase):
         self.assertTrue(result["chat"])
         self.assertTrue(result["streaming"])
         self.assertFalse(result["image_generation"])
-        self.assertFalse(result["web_search"])
+        self.assertTrue(result["web_search"])
+        self.assertEqual(result["web_search_provider"], "Google Search grounding de Gemini")
         self.assertTrue(result["file_analysis"])
         self.assertFalse(result["python_execution"])
 
