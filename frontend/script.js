@@ -646,7 +646,34 @@ function setSidebarCollapsed(collapsed){
 }
 document.getElementById("collapseButton").addEventListener("click",()=>setSidebarCollapsed(true));
 sidebarOpenButton.addEventListener("click",()=>setSidebarCollapsed(false));
-document.getElementById("mobileMenu").addEventListener("click",()=>sidebar.classList.toggle("mobile-hidden"));
+const mobileNavBackdrop=document.createElement("button");
+mobileNavBackdrop.type="button";
+mobileNavBackdrop.className="mobile-nav-backdrop";
+mobileNavBackdrop.setAttribute("aria-label","Cerrar menú");
+mobileNavBackdrop.hidden=true;
+app.insertBefore(mobileNavBackdrop,sidebar);
+function setMobileNav(open){
+  const isMobile=window.matchMedia("(max-width:700px)").matches;
+  if(!isMobile){sidebar.classList.remove("mobile-hidden");mobileNavBackdrop.hidden=true;return;}
+  sidebar.classList.toggle("mobile-hidden",!open);
+  mobileNavBackdrop.hidden=!open;
+  document.getElementById("mobileMenu").setAttribute("aria-expanded",String(open));
+  document.body.classList.toggle("mobile-nav-active",open);
+}
+document.getElementById("mobileMenu").addEventListener("click",()=>setMobileNav(sidebar.classList.contains("mobile-hidden")));
+mobileNavBackdrop.addEventListener("click",()=>setMobileNav(false));
+sidebar.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
+  if(window.matchMedia("(max-width:700px)").matches)setMobileNav(false);
+}));
+window.addEventListener("resize",()=>{
+  if(!window.matchMedia("(max-width:700px)").matches){
+    sidebar.classList.remove("mobile-hidden");
+    mobileNavBackdrop.hidden=true;
+    document.body.classList.remove("mobile-nav-active");
+  }else if(!document.body.classList.contains("mobile-nav-active")){
+    sidebar.classList.add("mobile-hidden");
+  }
+});
 document.getElementById("searchButton").addEventListener("click",()=>notify("El buscador se agregará más adelante."));
 const projectsModal=document.getElementById("projectsModal");
 function renderProjects(){
