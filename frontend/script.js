@@ -10,6 +10,11 @@ let currentChat=null;
 let sending=false;
 let lastAnswer="";
 let speechActive=false;
+let supabaseClient=null;
+let currentSession=null;
+let pendingEmail="";
+const authBackdrop=document.getElementById("authBackdrop");
+const authStatus=document.getElementById("authStatus");
 
 function notify(message){
   toast.textContent=message;
@@ -126,6 +131,12 @@ async function sendMessage(input){
   if(sending) return;
   const text=input.value.trim();
   if(!text) return;
+  if(!currentSession){
+    input.value="";
+    input.style.height="auto";
+    openAuthModal();
+    return;
+  }
   if(!currentChat) currentChat=createChat();
   const chat=currentChat;
   if(!chat.messages.length){
@@ -145,7 +156,7 @@ async function sendMessage(input){
     const history=chat.messages.slice(0,-2).map(m=>({role:m.role,text:m.text}));
     await readStream(await fetch(API_URL,{
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
       body:JSON.stringify({message:text,history})
     }),piece=>{
       answer+=piece;
@@ -191,3 +202,67 @@ document.querySelectorAll(".plus-button").forEach(button=>{if(button.id!=="plusB
 bindForm("chatForm","messageInput");
 bindForm("chatFormBottom","messageInputBottom");
 renderRecent();
+function openAuthModal(){authBackdrop.hidden=false;setAuthStatus("");}
+function closeAuthModal(){authBackdrop.hidden=true;}
+function setAuthStatus(message,error=false){authStatus.textContent=message;authStatus.classList.toggle("error",error);}
+function updateAccount(session){
+ currentSession=session||null;
+ document.getElementById("accountName").textContent=session?(session.user.email||"Cuenta conectada"):"INICIAR SESIÓN";
+ document.getElementById("accountPlan").textContent=session?"Sesión iniciada":"Accede a tu cuenta";
+}
+async function initSupabaseAuth(){
+ try{
+  const response=await fetch("https://tarenai-backend.onrender.com/api/config");
+  if(!response.ok)throw new Error("No se pudo cargar la configuración de acceso.");
+  const cfg=await response.json();
+  if(!cfg.supabase_url||!cfg.supabase_publishable_key)throw new Error("Falta configurar Supabase en Render.");
+  supabaseClient=window.supabase.createClient(cfg.supabase_url,cfg.supabase_publishable_key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
+  updateAccount(data.session);
+  if(data.session&&localStorage.getItem("taren_has_logged_in")==="yes"){
+   document.getElementById("authTitle").textContent="Te damos la bienvenida de nuevo";
+   document.getElementById("authDescription").textContent="Puedes continuar con tu cuenta guardada o usar otra.";
+   document.getElementById("googleSignIn").hidden=true;
+   document.getElementById("emailForm").hidden=true;
+   document.getElementById("useAnotherAccount").hidden=false;
+   openAuthModal();setAuthStatus(data.session.user.email||"Cuenta guardada");
+  }
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+   updateAccount(session);
+   if(session){localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();notify("Sesión iniciada correctamente.");}
+  });
+ }catch(e){console.error(e);setAuthStatus(e.message,true);}
+}
+document.getElementById("accountButton").addEventListener("click",async()=>{
+ if(currentSession){if(confirm("¿Quieres cerrar sesión?")){await supabaseClient.auth.signOut();updateAccount(null);localStorage.removeItem("taren_has_logged_in");notify("Sesión cerrada.");}}
+ else openAuthModal();
+});
+document.getElementById("authClose").addEventListener("click",closeAuthModal);
+authBackdrop.addEventListener("click",e=>{if(e.target===authBackdrop)closeAuthModal();});
+document.getElementById("googleSignIn").addEventListener("click",async()=>{
+ if(!supabaseClient){setAuthStatus("La autenticación no está configurada.",true);return;}
+ setAuthStatus("Conectando con Google…");
+ const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+ if(error)setAuthStatus(error.message,true);
+});
+document.getElementById("emailForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!supabaseClient){setAuthStatus("La autenticación no está configurada.",true);return;}
+ pendingEmail=document.getElementById("authEmail").value.trim();setAuthStatus("Enviando código…");
+ const {error}=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true}});
+ if(error){setAuthStatus(error.message,true);return;}
+ document.getElementById("emailForm").hidden=true;document.getElementById("otpForm").hidden=false;setAuthStatus("Te enviamos un código. Revisa tu correo.");
+});
+document.getElementById("otpForm").addEventListener("submit",async e=>{
+ e.preventDefault();const token=document.getElementById("authCode").value.trim();setAuthStatus("Verificando código…");
+ const {data,error}=await supabaseClient.auth.verifyOtp({email:pendingEmail,token,type:"email"});
+ if(error){setAuthStatus("Código incorrecto o caducado. Inténtalo de nuevo.",true);return;}
+ updateAccount(data.session);localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();notify("Sesión iniciada correctamente.");
+});
+document.getElementById("backToEmail").addEventListener("click",()=>{document.getElementById("otpForm").hidden=true;document.getElementById("emailForm").hidden=false;setAuthStatus("");});
+document.getElementById("useAnotherAccount").addEventListener("click",async()=>{
+ await supabaseClient.auth.signOut();updateAccount(null);localStorage.removeItem("taren_has_logged_in");
+ document.getElementById("authTitle").textContent="Inicia sesión para continuar";
+ document.getElementById("authDescription").textContent="Crea una cuenta o inicia sesión para conversar con Taren AI.";
+ document.getElementById("googleSignIn").hidden=false;document.getElementById("emailForm").hidden=false;document.getElementById("otpForm").hidden=true;document.getElementById("useAnotherAccount").hidden=true;setAuthStatus("");
+});
+initSupabaseAuth();
