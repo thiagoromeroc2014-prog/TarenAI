@@ -273,7 +273,7 @@ function refreshAccountMenu(session){
  const name=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"Tu cuenta";
  document.getElementById("menuUserName").textContent=name;
  document.getElementById("menuUserEmail").textContent=user?.email||"Cuenta personal";
- document.getElementById("menuAvatar").textContent=name.split(/\\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase();
+ document.getElementById("menuAvatar").textContent=name.split(/\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase();
 }
 document.getElementById("switchAccount").addEventListener("click",async()=>{
  toggleAccountMenu(false);
