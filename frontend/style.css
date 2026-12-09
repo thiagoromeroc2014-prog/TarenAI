@@ -176,3 +176,17 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .message-action.selected svg{stroke:#36c98a}
 .message-action.speaking{color:#36c98a;background:#153b2d}
 .message-action.speaking svg{stroke:#36c98a}
+
+/* Formato Markdown de las respuestas */
+.message-body p{margin:0 0 10px;line-height:1.65}
+.message-body p:last-child{margin-bottom:0}
+.message-body strong{font-weight:700;color:#fff}
+.message-body em{font-style:italic}
+.message-body h1,.message-body h2,.message-body h3{font-weight:650;line-height:1.3;margin:16px 0 9px;color:#fff}
+.message-body h1{font-size:1.35em}.message-body h2{font-size:1.2em}.message-body h3{font-size:1.08em}
+.message-body ul,.message-body ol{padding-left:24px;margin:8px 0 12px}
+.message-body li{padding-left:3px;margin:4px 0;line-height:1.55}
+.message-body code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#292929;border:1px solid #3b3b3b;border-radius:5px;padding:2px 5px;font-size:.9em}
+.message-body pre{overflow:auto;background:#171717;border:1px solid #383838;border-radius:10px;padding:12px;margin:10px 0}
+.message-body pre code{padding:0;border:0;background:transparent}
+.message-body del{opacity:.75}
