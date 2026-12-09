@@ -50,12 +50,16 @@
       </section>
 
       <footer class="side-bottom">
-        <section class="login-promo" aria-label="Inicia sesión en Taren AI">
-          <h2>Tu próximo proyecto empieza aquí</h2>
-          <p>Entra a Taren AI y descubre nuevas formas de preguntar, crear y llevar tus ideas más lejos.</p>
+        <section class="login-promo" id="loginPromo" aria-label="Cuenta de Taren AI">
+          <h2 id="loginPromoTitle">Tu próximo proyecto empieza aquí</h2>
+          <p id="loginPromoDescription">Entra a Taren AI y descubre nuevas formas de preguntar, crear y llevar tus ideas más lejos.</p>
           <button class="account promo-login-button" id="accountButton">
-            <strong id="accountName">Iniciar sesión</strong>
-            <small id="accountPlan" hidden>Accede a tu cuenta</small>
+            <span class="account-avatar" id="accountAvatar" hidden>TA</span>
+            <span class="account-copy"><strong id="accountName">Iniciar sesión</strong><small id="accountPlan">Accede a tu cuenta</small></span>
+          </button>
+          <button class="upgrade-button" id="upgradeButton" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 2.3-3.5C10.8 5 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.3-3.5C13.2 5 12 7 12 7Z"/></svg>
+            <span>Mejorar plan gratis</span>
           </button>
         </section>
       </footer>
@@ -78,7 +82,7 @@
       </header>
 
       <section class="welcome" id="welcome">
-        <h1>¿Qué te gustaría crear hoy?</h1>
+        <h1 id="welcomeTitle">¿Qué te gustaría crear hoy?</h1>
         <div class="composer-wrap">
           <form class="composer" id="chatForm">
             <button class="plus-button" type="button" id="plusButton" aria-label="Agregar">
