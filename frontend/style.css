@@ -6,7 +6,7 @@ button{color:inherit;cursor:pointer}
 .app{display:flex;width:calc(100% - 8px);height:calc(100% - 8px);margin:4px;border:1px solid #333;border-radius:6px;background:#000;overflow:hidden}
 .sidebar{width:340px;min-width:340px;height:100%;display:flex;flex-direction:column;padding:10px;background:#000;border-right:1px solid #262626;transition:width .18s,min-width .18s}
 .side-head{height:40px;min-height:40px;display:flex;align-items:center;padding:0 8px 10px;gap:14px}
-.brand{font-size:20px;font-weight:700;letter-spacing:-.7px;margin-right:auto;color:#f3f3f3}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.7px;margin-right:auto;color:#f3f3f3;display:flex;align-items:center;gap:9px}.brand-mark{width:25px;height:25px;border-radius:8px;background:#174d43;color:#b9f4df;display:grid;place-items:center;font-size:14px;letter-spacing:0}
 .head-icon,.top-icon,.mobile-menu{border:0;background:transparent;width:30px;height:30px;display:grid;place-items:center;color:#aaa;border-radius:7px;padding:5px}
 .head-icon:hover,.top-icon:hover,.mobile-menu:hover{background:#1c1c1c;color:#fff}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -49,13 +49,13 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .think-button svg{width:19px;height:19px}
 .mic-button{width:27px;height:32px;color:#d4d4d4}
 .mic-button svg{width:19px;height:19px}
-.voice-button,.send-button{width:37px;height:37px;border-radius:50%;background:#2868c7;color:white}
+.voice-button,.send-button{width:37px;height:37px;border-radius:13px;background:#176b57;color:#eafff7}
 .voice-button svg,.send-button svg{width:21px;height:21px;stroke-width:1.8}
-.voice-button:hover,.send-button:hover{background:#3479dc}
+.voice-button:hover,.send-button:hover{background:#21866d}
 .send-button{background:#333}
 .quick-actions{display:flex;flex-direction:column;gap:6px;margin:29px 0 0 12px}
 .quick-action{height:46px;display:flex;align-items:center;gap:18px;padding:0 5px;border:0;background:transparent;color:#bcbcbc;text-align:left;font-size:14px}
-.quick-action:hover{color:#fff}
+.quick-action:hover{color:#b9f4df}
 .quick-action svg{width:17px;height:17px;color:#929292}
 .conversation{height:100%;display:flex;flex-direction:column;min-height:0}
 .conversation[hidden]{display:none}
