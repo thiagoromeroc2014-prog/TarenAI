@@ -10,6 +10,9 @@ let currentChat=null;
 let sending=false;
 let lastAnswer="";
 let speechActive=false;
+let voiceReplyNext=false;
+let recognition=null;
+let listeningButton=null;
 let supabaseClient=null;
 let currentSession=null;
 let pendingEmail="";
@@ -90,15 +93,59 @@ function addMessage(role,text,save=true){
   return {wrap,body};
 }
 function speak(text){
-  if(!("speechSynthesis" in window)){notify("La lectura en voz alta no está disponible en este navegador.");return;}
+  if(!("speechSynthesis" in window)){notify("La voz no está disponible en este navegador.");return;}
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang="es-ES";
+  const spanishVoice=window.speechSynthesis.getVoices().find(voice=>voice.lang?.toLowerCase().startsWith("es"));
+  if(spanishVoice) utterance.voice=spanishVoice;
+  utterance.lang=spanishVoice?.lang||"es-CL";
   utterance.rate=1;
   utterance.onstart=()=>speechActive=true;
   utterance.onend=()=>speechActive=false;
   utterance.onerror=()=>speechActive=false;
   window.speechSynthesis.speak(utterance);
+}
+function startVoiceInput(button){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){notify("Tu navegador no admite dictado por voz. Prueba con Google Chrome.");return;}
+  if(recognition){recognition.stop();return;}
+  if(!currentSession){openAuthModal();notify("Inicia sesión para hablar con Taren.");return;}
+  recognition=new SpeechRecognition();
+  recognition.lang="es-CL";
+  recognition.continuous=false;
+  recognition.interimResults=true;
+  listeningButton=button;
+  let finalTranscript="";
+  button.classList.add("listening");
+  button.setAttribute("aria-label","Dejar de escuchar");
+  notify("Te escucho… habla ahora.");
+  recognition.onresult=event=>{
+    let interim="";
+    for(let i=event.resultIndex;i<event.results.length;i++){
+      const part=event.results[i][0].transcript;
+      if(event.results[i].isFinal) finalTranscript+=part;
+      else interim+=part;
+    }
+    const input=conversation.hidden?document.getElementById("messageInput"):document.getElementById("messageInputBottom");
+    input.value=(finalTranscript||interim).trim();
+  };
+  recognition.onerror=event=>{
+    if(event.error!=="no-speech"&&event.error!=="aborted")notify("No pude escuchar bien. Revisa el permiso del micrófono e inténtalo otra vez.");
+  };
+  recognition.onend=()=>{
+    const activeButton=listeningButton;
+    if(activeButton){activeButton.classList.remove("listening");activeButton.setAttribute("aria-label","Hablar con Taren");}
+    recognition=null;
+    listeningButton=null;
+    const spoken=finalTranscript.trim();
+    if(spoken){
+      const input=conversation.hidden?document.getElementById("messageInput"):document.getElementById("messageInputBottom");
+      input.value=spoken;
+      voiceReplyNext=true;
+      sendMessage(input,{voice:true});
+    }
+  };
+  try{recognition.start();}catch(error){recognition=null;button.classList.remove("listening");notify("No se pudo activar el micrófono.");}
 }
 async function readStream(response,onText){
   if(!response.ok){
@@ -127,7 +174,7 @@ async function readStream(response,onText){
     }
   }
 }
-async function sendMessage(input){
+async function sendMessage(input,options={}){
   if(sending) return;
   const text=input.value.trim();
   if(!text) return;
@@ -168,6 +215,7 @@ async function sendMessage(input){
     lastAnswer=answer;
     const actions=assistant.wrap.querySelector(".message-actions");
     if(actions) actions.querySelector("button").onclick=()=>speak(answer);
+    if(options.voice){speak(answer);voiceReplyNext=false;}
   }catch(error){
     answer="No pude completar la respuesta. "+error.message;
     assistant.body.textContent=answer;
@@ -204,6 +252,7 @@ sidebarOpenButton.addEventListener("click",()=>setSidebarCollapsed(false));
 document.getElementById("mobileMenu").addEventListener("click",()=>sidebar.classList.toggle("mobile-hidden"));
 document.getElementById("searchButton").addEventListener("click",()=>notify("El buscador se agregará más adelante."));
 document.querySelectorAll("[data-placeholder]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.placeholder+" estará disponible más adelante.")));
+document.querySelectorAll(".mic-button").forEach(button=>button.addEventListener("click",()=>startVoiceInput(button)));
 document.getElementById("voiceButton").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
 document.getElementById("voiceButtonBottom").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
 document.getElementById("plusButton").addEventListener("click",()=>notify("Las herramientas se agregarán más adelante."));
