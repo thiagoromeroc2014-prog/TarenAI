@@ -354,6 +354,7 @@ async function sendMessage(input,options={}){
   document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("selected"));
   addMessage("user",text);
   const assistant=addMessage("assistant","");
+  assistant.wrap.classList.add("is-thinking");
   const thinking=document.createElement("div");
   thinking.className="thinking-status";
   thinking.innerHTML='<button class="thinking-toggle" type="button" aria-expanded="false"><span class="thinking-label">PENSANDO</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="thinking-subtitle">Taren está pensando...</div><div class="thinking-details" hidden><strong>Cómo prepara Taren la respuesta</strong><p>Interpreta tu mensaje, revisa el contexto de esta conversación y genera una respuesta con el modelo de inteligencia artificial.</p><small>Este panel explica el proceso de forma resumida; no muestra código interno ni razonamientos privados del modelo.</small></div>';
@@ -375,7 +376,7 @@ async function sendMessage(input,options={}){
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
       body:JSON.stringify({message:text,history})
     }),piece=>{
-      if(!answer) thinking.classList.add("finished");
+      if(!answer){thinking.classList.add("finished");assistant.wrap.classList.remove("is-thinking");}
       answer+=piece;
       renderFormattedText(assistant.body,answer);
       messages.scrollTop=messages.scrollHeight;
@@ -386,6 +387,7 @@ async function sendMessage(input,options={}){
     if(options.voice){speak(answer);voiceReplyNext=false;}
   }catch(error){
     thinking.classList.add("finished");
+    assistant.wrap.classList.remove("is-thinking");
     answer="No pude completar la respuesta. "+error.message;
     renderFormattedText(assistant.body,answer);
     if(chat.messages.length) chat.messages[chat.messages.length-1].text=answer;
