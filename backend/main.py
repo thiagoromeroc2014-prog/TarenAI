@@ -118,7 +118,7 @@ class ChatMessage(BaseModel):
 class ChatAttachment(BaseModel):
     name: str = Field(min_length=1, max_length=180)
     mime_type: str = Field(min_length=3, max_length=100)
-    data: str = Field(min_length=1, max_length=12_000_000)
+    data: str = Field(min_length=1, max_length=28_000_000)
 
 
 class ChatRequest(BaseModel):
@@ -193,8 +193,8 @@ def build_contents(request: ChatRequest) -> list[dict]:
             decoded = base64.b64decode(attachment.data, validate=True)
         except Exception:
             raise HTTPException(status_code=400, detail=f"No se pudo leer el archivo {attachment.name}.")
-        if len(decoded) > 8 * 1024 * 1024:
-            raise HTTPException(status_code=413, detail=f"El archivo {attachment.name} supera 8 MB.")
+        if len(decoded) > 20 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail=f"El archivo {attachment.name} supera 20 MB.")
         current_parts.append({"inline_data": {"mime_type": attachment.mime_type, "data": decoded}})
     if contents and contents[-1]["role"] == "user":
         contents[-1]["parts"].extend(current_parts)
