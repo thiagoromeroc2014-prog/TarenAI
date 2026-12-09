@@ -690,9 +690,9 @@ function openAttachmentMenu(button){
   const menu=document.createElement("div");menu.className="attachment-menu";
   Object.assign(menu.style,{position:"fixed",display:"block",visibility:"visible",opacity:"1",zIndex:"2147483000",width:"218px",padding:"7px",background:"rgba(30,30,30,.98)",border:"1px solid #555",borderRadius:"13px",boxShadow:"0 14px 38px #000",pointerEvents:"auto"});
   const options=[
-    {label:"Cargar Archivo",icon:"📎",accept:".txt,.md,.csv,.json,.doc,.docx,.xlsx,.pptx",kind:"file"},
-    {label:"Cargar PDF",icon:"📄",accept:".pdf,application/pdf",kind:"pdf"},
-    {label:"Cargar IMAGEN",icon:"🖼️",accept:"image/*",kind:"image"}
+    {label:"Cargar Archivo",icon:"⌕",accept:".txt,.md,.csv,.json,.doc,.docx,.xlsx,.pptx",kind:"file"},
+    {label:"Cargar PDF",icon:"▤",accept:".pdf,application/pdf",kind:"pdf"},
+    {label:"Cargar IMAGEN",icon:"▧",accept:"image/*",kind:"image"}
   ];
   options.forEach(option=>{
     const item=document.createElement("button");item.type="button";item.className="attachment-menu-option";
@@ -736,7 +736,7 @@ function renderAttachmentPreviews(){
     const host=document.getElementById(id);if(!host)return;host.replaceChildren();
     pendingAttachments.forEach((file,index)=>{
       const chip=document.createElement("div");chip.className="attachment-chip";
-      const label=document.createElement("span");label.textContent="📎 "+file.name;
+      const label=document.createElement("span");label.textContent="▧ "+file.name;
       const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Quitar "+file.name);
       remove.addEventListener("click",()=>{pendingAttachments.splice(index,1);renderAttachmentPreviews();});
       chip.append(label,remove);host.append(chip);
