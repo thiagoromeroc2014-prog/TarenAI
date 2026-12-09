@@ -59,14 +59,66 @@ function renderRecent(){
     recentList.append(empty);
     return;
   }
-  chats.forEach(chat=>{
-    const button=document.createElement("button");
-    button.className="recent-chat";
-    button.textContent=chat.title;
-    button.title=chat.title;
-    button.addEventListener("click",()=>openChat(chat));
-    recentList.append(button);
+  [...chats].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)).forEach(chat=>{
+    const row=document.createElement("div");
+    row.className="recent-chat-row"+(chat.locked?" is-locked":"");
+    const open=document.createElement("button");
+    open.className="recent-chat";
+    open.type="button";
+    open.title=chat.title;
+    open.textContent=(chat.locked?"🔒 ":"")+chat.title;
+    open.addEventListener("click",()=>openChat(chat));
+    row.append(open);
+    if(chat.pinned){
+      const pinned=document.createElement("span");
+      pinned.className="recent-pinned-indicator";
+      pinned.title="Chat fijado";
+      pinned.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-4 1-4 4-1 5-2-2-4 5-1-1 5-4-2-2 5-1 4-4z"/></svg>';
+      row.append(pinned);
+    }
+    const pin=document.createElement("button");
+    pin.className="recent-action recent-pin";
+    pin.type="button";
+    pin.title=chat.pinned?"Desfijar chat":"Fijar chat";
+    pin.setAttribute("aria-label",pin.title);
+    pin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-4 1-4 4-1 5-2-2-4 5-1-1 5-4-2-2 5-1 4-4z"/></svg>';
+    pin.addEventListener("click",event=>{event.stopPropagation();chat.pinned=!chat.pinned;persistChat(chat).catch(()=>notify("No se pudo guardar el cambio."));renderRecent();});
+    row.append(pin);
+    const more=document.createElement("button");
+    more.className="recent-action recent-more";
+    more.type="button";
+    more.title="Opciones del chat";
+    more.setAttribute("aria-label","Opciones del chat");
+    more.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+    more.addEventListener("click",event=>{event.stopPropagation();showChatMenu(chat,row);});
+    row.append(more);
+    recentList.append(row);
   });
+}
+function chatMenuButton(label,symbol,action,extraClass=""){
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="chat-context-item "+extraClass;
+  button.innerHTML='<span class="chat-context-symbol" aria-hidden="true">'+symbol+'</span><span>'+label+'</span>';
+  button.addEventListener("click",event=>{event.stopPropagation();action();});
+  return button;
+}
+function showChatMenu(chat,row){
+  document.querySelectorAll(".chat-context-menu").forEach(menu=>menu.remove());
+  const menu=document.createElement("div");
+  menu.className="chat-context-menu";
+  const close=()=>menu.remove();
+  menu.append(
+    chatMenuButton(chat.pinned?"Desfijar":"Fijar",'<svg viewBox="0 0 24 24"><path d="m16 3 5 5-4 1-4 4-1 5-2-2-4 5-1-1 5-4-2-2 5-1 4-4z"/></svg>',()=>{chat.pinned=!chat.pinned;close();persistChat(chat).catch(()=>notify("No se pudo guardar el cambio."));renderRecent();}),
+    chatMenuButton("Renombrar",'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>',()=>{const name=prompt("Escribe el nuevo nombre del chat:",chat.title);if(name&&name.trim()){chat.title=name.trim().slice(0,200);persistChat(chat).catch(()=>notify("No se pudo guardar el nombre."));renderRecent();}close();}),
+    chatMenuButton("Compartir",'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.4"/></svg>',async()=>{close();const text=chat.title+"\n\n"+chat.messages.map(m=>(m.role==="user"?"Tú":"Taren")+": "+m.text).join("\n\n");try{if(navigator.share)await navigator.share({title:chat.title,text});else{await navigator.clipboard.writeText(text);notify("Conversación copiada para compartir.");}}catch(error){if(error.name!=="AbortError")notify("No se pudo compartir el chat.");}}),
+    chatMenuButton(chat.locked?"Desbloquear":"Bloquear",'<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',()=>{chat.locked=!chat.locked;close();persistChat(chat).catch(()=>notify("No se pudo guardar el cambio."));renderRecent();}),
+    chatMenuButton("Mover a un proyecto",'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',()=>{const project=prompt("Nombre del proyecto (déjalo vacío para quitarlo):",chat.project||"");if(project!==null){chat.project=project.trim().slice(0,80);persistChat(chat).catch(()=>notify("No se pudo guardar el proyecto."));renderRecent();}close();}),
+    chatMenuButton("Eliminar",'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>',async()=>{if(!confirm("¿Eliminar definitivamente este chat?"))return;close();try{const response=await fetch("https://tarenai-backend.onrender.com/api/chats/"+encodeURIComponent(chat.id),{method:"DELETE",headers:{"Authorization":"Bearer "+currentSession.access_token}});if(!response.ok)throw new Error();chats=chats.filter(item=>item.id!==chat.id);if(currentChat?.id===chat.id)newChat();renderRecent();}catch{notify("No se pudo eliminar el chat.");}}, "is-danger")
+  );
+  row.append(menu);
+  const dismiss=event=>{if(!menu.contains(event.target)&&event.target!==row.querySelector(".recent-more")){close();document.removeEventListener("click",dismiss);}};
+  setTimeout(()=>document.addEventListener("click",dismiss),0);
 }
 function openChat(chat){
   currentChat=chat;
@@ -444,6 +496,7 @@ async function loadInlineReferenceImages(messageBody,accessToken){
 
 async function sendMessage(input,options={}){
   if(sending) return;
+  if(currentChat?.locked){notify("Este chat está bloqueado. Desbloquéalo desde los tres puntos para continuar.");return;}
   const text=input.value.trim();
   if(!text) return;
   if(!currentSession){
@@ -555,7 +608,7 @@ bindForm("chatFormBottom","messageInputBottom");
 renderRecent();
 async function persistChat(chat){
  if(!currentSession||!chat||!chat.messages.length)return;
- const snapshot={id:chat.id,title:chat.title||"Chat nuevo",messages:chat.messages.filter(item=>String(item.text||"").trim()).map(item=>({role:item.role,text:item.text}))};
+ const snapshot={id:chat.id,title:chat.title||"Chat nuevo",pinned:!!chat.pinned,locked:!!chat.locked,project:chat.project||"",messages:chat.messages.filter(item=>String(item.text||"").trim()).map(item=>({role:item.role,text:item.text}))};
  const token=currentSession.access_token;
  chatSaveQueue=chatSaveQueue.catch(()=>{}).then(async()=>{
   const response=await fetch("https://tarenai-backend.onrender.com/api/chats",{
@@ -579,7 +632,7 @@ async function loadSavedChats(session){
   const data=await response.json();
   if(!currentSession||currentSession.user.id!==owner||chatsOwner!==owner)return;
   const loaded=Array.isArray(data.chats)?data.chats:[];
-  chats=loaded.map(chat=>({id:chat.id,title:chat.title||"Chat nuevo",messages:Array.isArray(chat.messages)?chat.messages:[]}));
+  chats=loaded.map(chat=>({id:chat.id,title:chat.title||"Chat nuevo",pinned:!!chat.pinned,locked:!!chat.locked,project:chat.project||"",messages:Array.isArray(chat.messages)?chat.messages:[]}));
   renderRecent();
  }catch(error){
   console.error("Error cargando chats:",error);
