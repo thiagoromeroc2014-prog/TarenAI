@@ -239,3 +239,10 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .reference-image-card a:hover img{transform:scale(1.035)}
 .reference-image-card figcaption{padding:7px 8px;color:#aeb8b1;font-size:10px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:520px){.reference-images-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}}
+
+
+/* Enlaces e imágenes insertados directamente en el texto de Taren */
+.message-body .formatted-link{color:#a7d9c0;text-decoration:underline;text-underline-offset:3px}
+.message-body .inline-reference-link{display:inline-flex;flex-direction:column;vertical-align:top;gap:6px;max-width:min(100%,420px);margin:8px 10px 8px 0;padding:6px;border:1px solid #343a36;border-radius:12px;background:#151815;color:#c4cec7;text-decoration:none}
+.message-body .inline-reference-image{display:block;width:100%;max-height:270px;object-fit:cover;border-radius:8px;background:#202420}
+.message-body .inline-reference-caption{font-size:11px;line-height:1.4;padding:0 3px 2px}
