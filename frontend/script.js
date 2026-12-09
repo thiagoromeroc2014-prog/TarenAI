@@ -22,6 +22,20 @@ let chatsOwner=null;
 let chatSaveQueue=Promise.resolve();
 let pendingEmail="";
 let pendingAttachments=[];
+let attachmentButtonsBound=false;
+function bindAttachmentButtons(){
+  if(attachmentButtonsBound)return;
+  attachmentButtonsBound=true;
+  document.querySelectorAll(".plus-button").forEach(button=>{
+    button.addEventListener("click",event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      openAttachmentMenu(button);
+    });
+  });
+}
+bindAttachmentButtons();
+
 
 const authBackdrop=document.getElementById("authBackdrop");
 const authStatus=document.getElementById("authStatus");
@@ -700,13 +714,6 @@ function openAttachmentMenu(button){
   const dismiss=event=>{if(!menu.contains(event.target)&&event.target!==button){menu.remove();activeAttachmentMenu=null;document.removeEventListener("pointerdown",dismiss);}};
   setTimeout(()=>document.addEventListener("pointerdown",dismiss),0);
 }
-document.addEventListener("click",event=>{
-  const button=event.target.closest?.(".plus-button");
-  if(!button)return;
-  event.preventDefault();
-  event.stopPropagation();
-  openAttachmentMenu(button);
-},true);
 document.getElementById("attachmentInput").addEventListener("change",async event=>{
   const files=[...event.target.files||[]],kind=event.target.dataset.kind||"file";
   event.target.value="";
