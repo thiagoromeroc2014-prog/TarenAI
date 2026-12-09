@@ -118,6 +118,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=30000)
     history: list[ChatMessage] = Field(default_factory=list, max_length=40)
+    saved_context: str = Field(default="", max_length=12000)
 
 
 class ReferenceImageRequest(BaseModel):
@@ -185,7 +186,14 @@ def build_contents(request: ChatRequest) -> list[dict]:
 
 
 def build_system_instruction(request: ChatRequest) -> str:
-    return BASE_SYSTEM_INSTRUCTION
+    instruction = BASE_SYSTEM_INSTRUCTION
+    if request.saved_context.strip():
+        instruction += "\n\nCONTEXTO DE CONVERSACIONES ANTERIORES DEL MISMO USUARIO\n"
+        instruction += "Usa estos datos solo como contexto auxiliar para mantener continuidad. " \
+            "Si hay contradicciones, prioriza lo que el usuario diga en la conversación actual. " \
+            "No afirmes recordar detalles que no aparezcan aquí.\n"
+        instruction += request.saved_context.strip()[:12000]
+    return instruction
 
 
 @app.get("/")
