@@ -191,8 +191,16 @@ function bindForm(formId,inputId){
   });
 }
 document.getElementById("newChatButton").addEventListener("click",newChat);
-document.getElementById("collapseButton").addEventListener("click",()=>{sidebar.classList.add("collapsed");document.getElementById("sidebarOpenButton").hidden=false;});
-document.getElementById("sidebarOpenButton").addEventListener("click",()=>{sidebar.classList.remove("collapsed");document.getElementById("sidebarOpenButton").hidden=true;});
+const app=document.getElementById("app");
+const sidebarOpenButton=document.getElementById("sidebarOpenButton");
+function setSidebarCollapsed(collapsed){
+  sidebar.classList.toggle("collapsed",collapsed);
+  app.classList.toggle("sidebar-collapsed",collapsed);
+  sidebarOpenButton.hidden=!collapsed;
+  sidebarOpenButton.setAttribute("aria-expanded",String(!collapsed));
+}
+document.getElementById("collapseButton").addEventListener("click",()=>setSidebarCollapsed(true));
+sidebarOpenButton.addEventListener("click",()=>setSidebarCollapsed(false));
 document.getElementById("mobileMenu").addEventListener("click",()=>sidebar.classList.toggle("mobile-hidden"));
 document.getElementById("searchButton").addEventListener("click",()=>notify("El buscador se agregará más adelante."));
 document.querySelectorAll("[data-placeholder]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.placeholder+" estará disponible más adelante.")));
