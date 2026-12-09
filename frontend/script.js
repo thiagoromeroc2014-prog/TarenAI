@@ -763,11 +763,13 @@ document.getElementById("attachmentInput").addEventListener("change",async event
       xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",
       mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mpeg:"video/mpeg",mpg:"video/mpeg",m4v:"video/mp4",
-      mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",flac:"audio/flac",aac:"audio/aac"
+      mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",flac:"audio/flac",aac:"audio/aac",
+      png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",heic:"image/heic",
+      pdf:"application/pdf",txt:"text/plain",md:"text/markdown",csv:"text/csv",json:"application/json"
     }[extension];
     try{
       const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});
-      pendingAttachments.push({name:file.name,mime_type:file.type||inferredMime||(isPdf?"application/pdf":isImage?"image/jpeg":"application/octet-stream"),data});
+      pendingAttachments.push({name:file.name,mime_type:inferredMime||file.type||(isPdf?"application/pdf":isImage?"image/jpeg":"application/octet-stream"),data});
     }catch{notify("No se pudo leer "+file.name);}
   }
   renderAttachmentPreviews();
@@ -777,7 +779,10 @@ function renderAttachmentPreviews(){
     const host=document.getElementById(id);if(!host)return;host.replaceChildren();
     pendingAttachments.forEach((file,index)=>{
       const chip=document.createElement("div");chip.className="attachment-chip";
-      const label=document.createElement("span");label.textContent="▧ "+file.name;
+      const label=document.createElement("span");
+      const ext=(file.name.split(".").pop()||"").toLowerCase();
+      const symbol=["mp4","mov","webm","mpeg","mpg","m4v","3gp"].includes(ext)?"▷":["mp3","wav","m4a","ogg","flac","aac"].includes(ext)?"♫":["docx","xlsx","pptx","pdf"].includes(ext)?"▤":["txt","md","csv","json"].includes(ext)?"≡":"▧";
+      label.textContent=symbol+" "+file.name;
       const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Quitar "+file.name);
       remove.addEventListener("click",()=>{pendingAttachments.splice(index,1);renderAttachmentPreviews();});
       chip.append(label,remove);host.append(chip);
