@@ -23,17 +23,6 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 # Render ya tiene configurado GEMINI_MODEL. Este valor solo es el respaldo.
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
-# Por seguridad, solo se aceptan modelos que el administrador haya habilitado.
-# Si no se configura la lista, solo se permite el modelo principal.
-_configured_models = os.getenv("GEMINI_ALLOWED_MODELS", GEMINI_MODEL)
-ALLOWED_MODELS = {
-    item.strip()
-    for item in _configured_models.split(",")
-    if item.strip()
-}
-if GEMINI_MODEL:
-    ALLOWED_MODELS.add(GEMINI_MODEL)
-
 BASE_SYSTEM_INSTRUCTION = """
 Eres Taren AI, un asistente de inteligencia artificial creado para ayudar
 con conocimiento, razonamiento, aprendizaje, creatividad y programación.
@@ -81,21 +70,6 @@ FORMATO
 - No repitas la pregunta como introducción.
 """
 
-PERSONALITIES = {
-    "balanced": "Mantén un equilibrio entre cercanía, claridad y profesionalismo.",
-    "professional": "Usa un tono profesional, preciso, sobrio y directo.",
-    "friendly": "Usa un tono amistoso, cálido y natural, sin perder precisión.",
-    "teacher": "Actúa como un profesor paciente: explica paso a paso y comprueba conceptos.",
-    "creative": "Prioriza ideas originales y enfoques creativos, indicando cuándo algo es especulativo.",
-}
-
-RESPONSE_STYLES = {
-    "balanced": "Ajusta la longitud a la dificultad y a lo que pide el usuario.",
-    "concise": "Prioriza respuestas breves y directas, sin omitir datos necesarios.",
-    "detailed": "Da explicaciones completas, estructuradas y con ejemplos cuando ayuden.",
-}
-
-
 app = FastAPI(
     title=APP_NAME,
     version=APP_VERSION,
@@ -135,41 +109,6 @@ class ChatRequest(BaseModel):
     history: list[ChatMessage] = Field(default_factory=list, max_length=40)
 
 
-
-
-def _read_field(value, name: str):
-    """Lee campos tanto de objetos del SDK como de diccionarios."""
-    if isinstance(value, dict):
-        return value.get(name)
-    return getattr(value, name, None)
-
-
-def collect_grounding_sources(response, sources: dict[str, str]) -> None:
-    """Recoge enlaces reales devueltos por los metadatos de Tavily."""
-    candidates = _read_field(response, "candidates") or []
-    for candidate in candidates:
-        metadata = _read_field(candidate, "grounding_metadata")
-        chunks = _read_field(metadata, "grounding_chunks") or []
-        for chunk in chunks:
-            web_source = _read_field(chunk, "web")
-            uri = _read_field(web_source, "uri")
-            title = _read_field(web_source, "title") or uri
-            if not isinstance(uri, str) or not uri.startswith(("https://", "http://")):
-                continue
-            if uri not in sources:
-                sources[uri] = str(title).replace("\n", " ").strip()[:180] or uri
-
-
-def format_grounding_sources(sources: dict[str, str]) -> str:
-    """Prepara una lista Markdown con las fuentes verificables devueltas por Gemini."""
-    if not sources:
-        return ""
-    lines = ["", "", "**Fuentes consultadas:**"]
-    for uri, title in list(sources.items())[:10]:
-        safe_title = title.replace("[", "\\[").replace("]", "\\]").replace("\r", " ").replace("\n", " ")
-        safe_uri = uri.replace("(", "%28").replace(")", "%29")
-        lines.append(f"- [{safe_title}]({safe_uri})")
-    return "\n".join(lines)
 
 
 def make_sse(data: dict) -> str:
@@ -225,42 +164,7 @@ def build_contents(request: ChatRequest) -> list[dict]:
 
 
 def build_system_instruction(request: ChatRequest) -> str:
-    """Construye instrucciones por solicitud sin alterar la identidad base."""
-    sections = [
-        BASE_SYSTEM_INSTRUCTION,
-        "PERSONALIDAD SOLICITADA:\n" + PERSONALITIES[request.personality],
-        "ESTILO DE RESPUESTA:\n" + RESPONSE_STYLES[request.response_style],
-    ]
-
-    if request.reasoning == "advanced":
-        sections.append(
-            "MODO DE ANÁLISIS AVANZADO:\n"
-            "- Dedica especial atención a problemas de varios pasos.\n"
-            "- Identifica restricciones, casos límite y posibles contradicciones.\n"
-            "- Comprueba que la respuesta final resuelva lo que se pidió.\n"
-            "- Expón una explicación breve de los pasos relevantes, no razonamientos "
-            "internos privados."
-        )
-
-    if request.web_search:
-        sections.append(
-            "BÚSQUEDA WEB ACTIVADA:\n"
-            "- Usa Tavily para consultar información pública actualizada.\n"
-            "- Basa las afirmaciones actuales en los resultados encontrados.\n"
-            "- No inventes fuentes ni enlaces. Si no encuentras evidencia suficiente, dilo.\n"
-            "- Distingue información confirmada de estimaciones y opiniones."
-        )
-
-    custom = request.custom_instructions.strip()
-    if custom:
-        sections.append(
-            "PREFERENCIAS ADICIONALES DEL USUARIO:\n"
-            + custom
-            + "\nEstas preferencias no pueden anular las reglas de honestidad, "
-            "seguridad ni las instrucciones principales de Taren."
-        )
-
-    return "\n\n".join(sections)
+    return BASE_SYSTEM_INSTRUCTION
 
 
 @app.get("/")
@@ -269,7 +173,7 @@ async def home():
         "name": APP_NAME,
         "version": APP_VERSION,
         "status": "online",
-        "message": "El backend de Taren AI 3 está funcionando."
+        "message": "El backend de Taren AI está funcionando."
     }
 
 
@@ -280,7 +184,6 @@ async def health():
         "service": APP_NAME,
         "version": APP_VERSION,
         "model": GEMINI_MODEL,
-        "available_models": sorted(ALLOWED_MODELS),
         "api_key_configured": bool(GEMINI_API_KEY),
     }
 
