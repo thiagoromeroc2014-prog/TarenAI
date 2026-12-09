@@ -718,7 +718,7 @@ function openAttachmentMenu(button){
   const menu=document.createElement("div");menu.className="attachment-menu";
   Object.assign(menu.style,{position:"fixed",display:"block",visibility:"visible",opacity:"1",zIndex:"2147483000",width:"218px",padding:"7px",background:"rgba(30,30,30,.98)",border:"1px solid #555",borderRadius:"13px",boxShadow:"0 14px 38px #000",pointerEvents:"auto"});
   const options=[
-    {label:"Cargar Archivo",icon:"⌕",accept:".txt,.md,.csv,.json,.docx,.xlsx,.pptx,.mp4,.mov,.webm,.mpeg,.mp3,.wav,.m4a,.ogg,audio/*,video/*",kind:"file"},
+    {label:"Cargar Archivo",icon:"⌕",accept:".docx,.xlsx,.pptx,.odt,.ods,.odp,.rtf,.pdf,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.yaml,.yml,.log,.ini,.toml,.py,.js,.ts,.jsx,.tsx,.css,.sql,.sh,.java,.c,.cpp,.h,.hpp,.cs,.go,.rs,.php,.rb,.swift,.kt,.dart,.vue,.svelte,.ipynb,.mp4,.mov,.webm,.mpeg,.mpg,.m4v,.avi,.wmv,.flv,.3gp,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aiff,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,audio/*,video/*,image/*",kind:"file"},
     {label:"Cargar PDF",icon:"▤",accept:".pdf,application/pdf",kind:"pdf"},
     {label:"Cargar IMAGEN",icon:"▧",accept:"image/*",kind:"image"}
   ];
@@ -753,19 +753,21 @@ document.getElementById("attachmentInput").addEventListener("change",async event
     const isPdf=file.type==="application/pdf"||extension==="pdf";
     const isVideo=file.type.startsWith("video/")||/\.(mp4|mov|webm|mpeg|mpg|m4v|3gp)$/i.test(file.name);
     const isAudio=file.type.startsWith("audio/")||/\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(file.name);
-    const isOffice=["docx","xlsx","pptx"].includes(extension);
-    const isText=["txt","md","csv","json"].includes(extension)||["text/plain","text/markdown","text/csv","application/json"].includes(file.type);
+    const isOffice=["docx","xlsx","pptx","odt","ods","odp","rtf"].includes(extension);
+    const isText=["txt","md","csv","tsv","json","xml","html","htm","yaml","yml","log","ini","toml","py","js","ts","jsx","tsx","css","sql","sh","java","c","cpp","h","hpp","cs","go","rs","php","rb","swift","kt","dart","vue","svelte","ipynb"].includes(extension)||["text/plain","text/markdown","text/csv","application/json","application/xml"].includes(file.type);
     if((kind==="image"&&!isImage)||(kind==="pdf"&&!isPdf)){notify("Selecciona un archivo del tipo indicado.");continue;}
     const allowed=isImage||isPdf||isVideo||isAudio||isOffice||isText;
-    if(!allowed){notify("Formato no compatible. Usa imágenes, PDF, DOCX, XLSX, PPTX, TXT, CSV, JSON, audio o video.");continue;}
+    if(!allowed){notify("Formato no compatible. Puedes usar DOCX, XLSX, PPTX, ODT, ODS, ODP, RTF, PDF, imágenes, audio, video y archivos de texto o código.");continue;}
     const inferredMime={
       docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mpeg:"video/mpeg",mpg:"video/mpeg",m4v:"video/mp4",
-      mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",flac:"audio/flac",aac:"audio/aac",
+      odt:"application/vnd.oasis.opendocument.text",ods:"application/vnd.oasis.opendocument.spreadsheet",odp:"application/vnd.oasis.opendocument.presentation",
+      rtf:"application/rtf",
+      mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mpeg:"video/mpeg",mpg:"video/mpg",m4v:"video/mp4",avi:"video/avi",wmv:"video/wmv",flv:"video/x-flv","3gp":"video/3gpp",
+      mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",flac:"audio/flac",aac:"audio/aac",aiff:"audio/aiff",
       png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",heic:"image/heic",
-      pdf:"application/pdf",txt:"text/plain",md:"text/markdown",csv:"text/csv",json:"application/json"
+      pdf:"application/pdf",txt:"text/plain",md:"text/markdown",csv:"text/csv",tsv:"text/tab-separated-values",json:"application/json",xml:"application/xml",html:"text/html",htm:"text/html",yaml:"application/x-yaml",yml:"application/x-yaml"
     }[extension];
     try{
       const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});
@@ -781,7 +783,7 @@ function renderAttachmentPreviews(){
       const chip=document.createElement("div");chip.className="attachment-chip";
       const label=document.createElement("span");
       const ext=(file.name.split(".").pop()||"").toLowerCase();
-      const symbol=["mp4","mov","webm","mpeg","mpg","m4v","3gp"].includes(ext)?"▷":["mp3","wav","m4a","ogg","flac","aac"].includes(ext)?"♫":["docx","xlsx","pptx","pdf"].includes(ext)?"▤":["txt","md","csv","json"].includes(ext)?"≡":"▧";
+      const symbol=["mp4","mov","webm","mpeg","mpg","m4v","avi","wmv","flv","3gp"].includes(ext)?"▷":["mp3","wav","m4a","ogg","flac","aac","aiff"].includes(ext)?"♫":["docx","xlsx","pptx","odt","ods","odp","rtf","pdf"].includes(ext)?"▤":["txt","md","csv","tsv","json","xml","html","htm","yaml","yml","py","js","ts","css","sql"].includes(ext)?"≡":"▧";
       label.textContent=symbol+" "+file.name;
       const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Quitar "+file.name);
       remove.addEventListener("click",()=>{pendingAttachments.splice(index,1);renderAttachmentPreviews();});
