@@ -79,6 +79,12 @@ function escapeHTML(value){
 function formatInlineMarkdown(value){
   let safe=escapeHTML(value);
   safe=safe.replace(/`([^`]+)`/g,'<code>$1</code>');
+  safe=safe.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/gi,(_,alt,url)=>'<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+alt+'" loading="lazy" referrerpolicy="no-referrer"></a>');
+  safe=safe.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi,(_,label,url)=>{
+    const isImage=/\.(?:avif|gif|jpe?g|png|webp)(?:[?#].*)?$/i.test(url)||/^https?:\/\/images?\./i.test(url)||/\/image(?:s)?\//i.test(url);
+    if(isImage)return '<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+label+'" loading="lazy" referrerpolicy="no-referrer"><span class="inline-reference-caption">'+label+'</span></a>';
+    return '<a class="formatted-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
+  });
   safe=safe.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
   safe=safe.replace(/__(.+?)__/g,'<strong>$1</strong>');
   safe=safe.replace(/\*(?!\s)(.+?)(?<!\s)\*/g,'<em>$1</em>');
