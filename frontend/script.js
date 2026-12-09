@@ -1,4 +1,5 @@
 const API_URL="https://tarenai-backend.onrender.com/api/chat/stream";
+const REFERENCE_IMAGES_URL="https://tarenai-backend.onrender.com/api/reference-images";
 const welcome=document.getElementById("welcome");
 const conversation=document.getElementById("conversation");
 const messages=document.getElementById("messages");
@@ -332,6 +333,66 @@ async function readStream(response,onText){
     }
   }
 }
+
+function shouldShowReferenceImages(prompt){
+  const value=String(prompt||"").toLowerCase();
+  const explicit=/(imagen|imágenes|foto|fotos|fotografía|muéstrame|mostrar|cómo se ve|como se ve|qué aspecto tiene|apariencia|identifica|reconoce)/i.test(value);
+  const visualTopics=/(avión|aviones|aeronave|helicóptero|aeropuerto|cámara|cámaras|teléfono|celular|smartphone|computador|computadora|pc gamer|monitor|auto|automóvil|coche|moto|motocicleta|barco|tren|animal|perro|gato|ave|pájaro|insecto|planta|flor|árbol|montaña|playa|ciudad|país|monumento|edificio|arquitectura|planeta|estrella|galaxia|dinosaurio|ropa|zapatilla|zapatillas|videojuego|personaje|escultura|pintura|obra de arte)/i.test(value);
+  const visualQuestion=/(qué es|que es|quién es|quien es|cuál es|cual es|cuáles son|cuales son|háblame de|hablame de|explícame|explicame|cómo es|como es|tipos de|modelos de|diferencia entre)/i.test(value);
+  const nonVisual=/(resuelve|calcula|cuánto es|cuanto es|deriva|integra|código|codigo|programa|error en|corrige este)/i.test(value);
+  return !nonVisual&&(explicit||(visualTopics&&visualQuestion));
+}
+async function loadReferenceImages(messageElement,prompt,accessToken){
+  if(!shouldShowReferenceImages(prompt))return;
+  try{
+    const response=await fetch(REFERENCE_IMAGES_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+      body:JSON.stringify({query:prompt})
+    });
+    if(!response.ok)return;
+    const data=await response.json();
+    const images=Array.isArray(data.images)?data.images.slice(0,3):[];
+    if(!images.length)return;
+    const section=document.createElement("section");
+    section.className="reference-images";
+    const heading=document.createElement("div");
+    heading.className="reference-images-title";
+    heading.textContent="Imágenes de referencia";
+    const grid=document.createElement("div");
+    grid.className="reference-images-grid";
+    images.forEach(item=>{
+      if(!item||typeof item.url!=="string"||!/^https?:\\/\\//i.test(item.url))return;
+      const figure=document.createElement("figure");
+      figure.className="reference-image-card";
+      const link=document.createElement("a");
+      link.href=item.url;
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      const image=document.createElement("img");
+      image.src=item.url;
+      image.alt=String(item.description||"Imagen de referencia").slice(0,180);
+      image.loading="lazy";
+      image.referrerPolicy="no-referrer";
+      image.onerror=()=>figure.remove();
+      link.append(image);
+      figure.append(link);
+      if(item.description){
+        const caption=document.createElement("figcaption");
+        caption.textContent=String(item.description).slice(0,120);
+        figure.append(caption);
+      }
+      grid.append(figure);
+    });
+    if(!grid.children.length)return;
+    section.append(heading,grid);
+    const actions=messageElement.querySelector(".message-actions");
+    messageElement.insertBefore(section,actions||null);
+  }catch(error){
+    console.warn("No se pudieron cargar imágenes de referencia:",error);
+  }
+}
+
 async function sendMessage(input,options={}){
   if(sending) return;
   const text=input.value.trim();
@@ -384,6 +445,7 @@ async function sendMessage(input,options={}){
     if(!answer.trim()) throw new Error("Taren no devolvió texto.");
     chat.messages[chat.messages.length-1].text=answer;
     lastAnswer=answer;
+    loadReferenceImages(assistant.wrap,text,currentSession.access_token);
     if(options.voice){speak(answer);voiceReplyNext=false;}
   }catch(error){
     thinking.classList.add("finished");
