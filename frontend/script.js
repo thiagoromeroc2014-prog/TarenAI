@@ -337,7 +337,7 @@ async function readStream(response,onText){
 function shouldShowReferenceImages(prompt){
   const value=String(prompt||"").toLowerCase();
   const explicit=/(imagen|imágenes|foto|fotos|fotografía|muéstrame|mostrar|cómo se ve|como se ve|qué aspecto tiene|apariencia|identifica|reconoce)/i.test(value);
-  const visualTopics=/(avión|aviones|aeronave|helicóptero|aeropuerto|cámara|cámaras|teléfono|celular|smartphone|computador|computadora|pc gamer|monitor|auto|automóvil|coche|moto|motocicleta|barco|tren|animal|perro|gato|ave|pájaro|insecto|planta|flor|árbol|montaña|playa|ciudad|país|monumento|edificio|arquitectura|planeta|estrella|galaxia|dinosaurio|ropa|zapatilla|zapatillas|videojuego|personaje|escultura|pintura|obra de arte)/i.test(value);
+  const visualTopics=/(avión|aviones|aeronave|helicóptero|aeropuerto|cámara|cámaras|teléfono|celular|smartphone|computador|computadora|pc gamer|monitor|auto|automóvil|coche|moto|motocicleta|barco|tren|animal|perro|gato|ave|pájaro|insecto|planta|flor|árbol|montaña|playa|ciudad|país|monumento|edificio|arquitectura|planeta|estrella|galaxia|dinosaurio|ropa|zapatilla|zapatillas|videojuego|personaje|escultura|pintura|obra de arte|persona|famoso|famosa|cantante|actor|actriz|youtuber|deportista|futbolista|jugador|presidente|artista|inventor|científico|cientifico)/i.test(value);
   const visualQuestion=/(qué es|que es|quién es|quien es|cuál es|cual es|cuáles son|cuales son|háblame de|hablame de|explícame|explicame|cómo es|como es|tipos de|modelos de|diferencia entre)/i.test(value);
   const nonVisual=/(resuelve|calcula|cuánto es|cuanto es|deriva|integra|código|codigo|programa|error en|corrige este)/i.test(value);
   return !nonVisual&&(explicit||(visualTopics&&visualQuestion));
