@@ -77,14 +77,75 @@ function addMessage(role,text,save=true){
   body.className="message-body";
   body.textContent=text;
   wrap.append(body);
-  if(role==="assistant" && text){
+  if(role==="assistant"){
     const actions=document.createElement("div");
     actions.className="message-actions";
-    const read=document.createElement("button");
-    read.className="read-aloud";
-    read.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg><span>Leer en voz alta</span>';
-    read.addEventListener("click",()=>speak(text));
-    actions.append(read);
+    const makeAction=(label,icon,handler)=>{
+      const button=document.createElement("button");
+      button.className="message-action";
+      button.type="button";
+      button.setAttribute("aria-label",label);
+      button.title=label;
+      button.innerHTML=icon;
+      button.addEventListener("click",handler);
+      actions.append(button);
+      return button;
+    };
+    makeAction("Copiar respuesta",'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',()=>{
+      const value=body.textContent||"";
+      if(navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(()=>notify("Respuesta copiada.")).catch(()=>notify("No se pudo copiar la respuesta."));
+      else notify("Tu navegador no permite copiar desde aquí.");
+    });
+    makeAction("Me gusta",'<svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8 2 1-1 7h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>',()=>notify("¡Gracias por tu valoración!"));
+    makeAction("No me gusta",'<svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8 2-1-1-7h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>',()=>notify("Gracias. Tendremos en cuenta tu opinión."));
+    makeAction("Leer en voz alta",'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>',()=>speak(body.textContent||""));
+    makeAction("Compartir",'<svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>',()=>{
+      const value=body.textContent||"";
+      if(navigator.share) navigator.share({title:"Respuesta de Taren AI",text:value}).catch(()=>{});
+      else if(navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(()=>notify("Respuesta copiada para compartir."));
+      else notify("Compartir no está disponible en este navegador.");
+    });
+    const more=document.createElement("button");
+    more.className="message-action more-action";
+    more.type="button";
+    more.setAttribute("aria-label","Más opciones");
+    more.title="Más opciones";
+    more.innerHTML='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
+    const menu=document.createElement("div");
+    menu.className="message-more-menu";
+    menu.hidden=true;
+    const stamp=document.createElement("div");
+    stamp.className="message-menu-time";
+    stamp.textContent="Hoy, "+new Intl.DateTimeFormat("es-CL",{hour:"numeric",minute:"2-digit"}).format(new Date());
+    menu.append(stamp);
+    const retry=document.createElement("button");
+    retry.type="button";
+    retry.textContent="↻  Reintentar respuesta";
+    retry.addEventListener("click",()=>{
+      menu.hidden=true;
+      const previous=wrap.previousElementSibling;
+      const lastUser=currentChat?.messages?.[currentChat.messages.length-2];
+      if(!lastUser||lastUser.role!=="user"){notify("No encontré el mensaje para reintentar.");return;}
+      const prompt=lastUser.text;
+      currentChat.messages.splice(-2,2);
+      if(previous?.classList.contains("user"))previous.remove();
+      wrap.remove();
+      const input=document.getElementById(conversation.hidden?"messageInput":"messageInputBottom");
+      input.value=prompt;
+      sendMessage(input);
+    });
+    const fresh=document.createElement("button");
+    fresh.type="button";
+    fresh.textContent="✧  Continuar en un chat nuevo";
+    fresh.addEventListener("click",()=>{menu.hidden=true;newChat();});
+    menu.append(retry,fresh);
+    more.addEventListener("click",event=>{
+      event.stopPropagation();
+      document.querySelectorAll(".message-more-menu").forEach(other=>{if(other!==menu)other.hidden=true;});
+      menu.hidden=!menu.hidden;
+    });
+    document.addEventListener("click",event=>{if(!menu.contains(event.target)&&!more.contains(event.target))menu.hidden=true;});
+    actions.append(more,menu);
     wrap.append(actions);
   }
   messages.append(wrap);
