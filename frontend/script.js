@@ -363,11 +363,12 @@ async function fetchReferenceImageCandidates(query,accessToken){
   return Array.isArray(data.images)?data.images:[];
 }
 async function getLoadableImages(items,limit=3){
-  const candidates=items.filter(item=>item&&typeof item.url==="string"&&/^https?:\/\//i.test(item.url)).slice(0,10);
+  const candidates=items.filter(item=>item&&typeof item.url==="string"&&/^https?:\/\//i.test(item.url)).slice(0,8);
   const checked=await Promise.all(candidates.map(item=>new Promise(resolve=>{
     const probe=new Image();
     probe.referrerPolicy="no-referrer";
-    probe.onload=()=>resolve(item);
+    probe.decoding="async";
+    probe.onload=()=>resolve({...item,_preloadedImage:probe});
     probe.onerror=()=>resolve(null);
     probe.src=item.url;
   })));
@@ -378,16 +379,13 @@ function makeReferenceFigure(item,small=false){
   figure.className=small?"reference-image-card reference-image-card-small":"reference-image-card";
   const link=document.createElement("a");
   link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
-  const image=document.createElement("img");
-  image.src=item.url;
-  image.alt=String(item.description||"Imagen relacionada").slice(0,180);
-  image.loading="lazy";image.referrerPolicy="no-referrer";
+  const image=item._preloadedImage||new Image();
+  image.alt="Imagen de referencia";
+  image.loading="eager";
+  image.decoding="async";
+  image.referrerPolicy="no-referrer";
+  if(!item._preloadedImage)image.src=item.url;
   link.append(image);figure.append(link);
-  if(item.description){
-    const caption=document.createElement("figcaption");
-    caption.textContent=String(item.description).slice(0,120);
-    figure.append(caption);
-  }
   return figure;
 }
 async function loadReferenceImages(messageElement,prompt,accessToken){
@@ -414,13 +412,13 @@ async function loadReferenceImages(messageElement,prompt,accessToken){
 }
 async function loadInlineReferenceImages(messageBody,accessToken){
   const slots=[...messageBody.querySelectorAll(".reference-inline-slot")];
-  for(const slot of slots){
+  await Promise.all(slots.map(async slot=>{
     const query=slot.dataset.query||"";
-    if(!query.trim()){slot.remove();continue;}
+    if(!query.trim()){slot.remove();return;}
     try{
       const candidates=await fetchReferenceImageCandidates(query,accessToken);
       const [item]=await getLoadableImages(candidates,1);
-      if(!item){slot.remove();continue;}
+      if(!item){slot.remove();return;}
       const figure=makeReferenceFigure(item,true);
       figure.classList.add("reference-inline-figure");
       slot.replaceWith(figure);
@@ -428,7 +426,7 @@ async function loadInlineReferenceImages(messageBody,accessToken){
       console.warn("No se pudo cargar una imagen de apoyo:",error);
       slot.remove();
     }
-  }
+  }));
 }
 
 async function sendMessage(input,options={}){
