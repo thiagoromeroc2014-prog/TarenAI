@@ -343,8 +343,8 @@ async function readStream(response,onText){
 function shouldShowReferenceImages(prompt){
   const value=String(prompt||"").toLowerCase();
   const explicit=/(imagen|imágenes|foto|fotos|fotografía|muéstrame|mostrar|cómo se ve|como se ve|qué aspecto tiene|apariencia|identifica|reconoce)/i.test(value);
-  const visualTopics=/(avión|aviones|aeronave|helicóptero|aeropuerto|cámara|cámaras|teléfono|celular|smartphone|computador|computadora|pc gamer|monitor|auto|automóvil|coche|moto|motocicleta|barco|tren|animal|perro|gato|ave|pájaro|insecto|planta|flor|árbol|montaña|playa|ciudad|país|monumento|edificio|arquitectura|planeta|estrella|galaxia|dinosaurio|ropa|zapatilla|zapatillas|videojuego|personaje|escultura|pintura|obra de arte|persona|famoso|famosa|cantante|actor|actriz|youtuber|deportista|futbolista|jugador|presidente|artista|inventor|científico|cientifico)/i.test(value);
-  const visualQuestion=/(qué es|que es|quién es|quien es|cuál es|cual es|cuáles son|cuales son|háblame de|hablame de|explícame|explicame|cómo es|como es|tipos de|modelos de|diferencia entre)/i.test(value);
+  const visualTopics=/(avión|aviones|aeronave|helicóptero|aeropuerto|cámara|cámaras|teléfono|celular|smartphone|computador|computadora|pc gamer|monitor|auto|automóvil|coche|moto|motocicleta|barco|tren|animal|perro|gato|ave|pájaro|insecto|planta|flor|árbol|montaña|playa|ciudad|país|monumento|edificio|arquitectura|planeta|estrella|galaxia|dinosaurio|ropa|zapatilla|zapatillas|videojuego|personaje|escultura|pintura|obra de arte|persona|famoso|famosa|cantante|actor|actriz|youtuber|deportista|futbolista|jugador|presidente|artista|inventor|científico|cientifico|waffle|waffles|panqueque|panqueques|pizza|torta|pastel|galleta|galletas|comida|postre|receta|hamburguesa|ensalada|sopa)/i.test(value);
+  const visualQuestion=/(qué es|que es|quién es|quien es|cuál es|cual es|cuáles son|cuales son|háblame de|hablame de|explícame|explicame|cómo es|como es|tipos de|modelos de|diferencia entre|receta|hacer|preparar|cocinar|cómo hacer|como hacer|paso a paso)/i.test(value);
   const nonVisual=/(resuelve|calcula|cuánto es|cuanto es|deriva|integra|código|codigo|programa|error en|corrige este)/i.test(value);
   return !nonVisual&&(explicit||(visualTopics&&visualQuestion));
 }
@@ -361,10 +361,10 @@ async function loadReferenceImages(messageElement,prompt,accessToken){
     const images=Array.isArray(data.images)?data.images.slice(0,3):[];
     if(!images.length)return;
     const section=document.createElement("section");
-    section.className="reference-images";
+    section.className="reference-images inline-reference-gallery";
     const heading=document.createElement("div");
     heading.className="reference-images-title";
-    heading.textContent="Imágenes de referencia";
+    heading.textContent="Imágenes relacionadas";
     const grid=document.createElement("div");
     grid.className="reference-images-grid";
     images.forEach(item=>{
@@ -392,8 +392,9 @@ async function loadReferenceImages(messageElement,prompt,accessToken){
     });
     if(!grid.children.length)return;
     section.append(heading,grid);
-    const actions=messageElement.querySelector(".message-actions");
-    messageElement.insertBefore(section,actions||null);
+    const firstParagraph=messageElement.querySelector(".message-body p");
+    if(firstParagraph) firstParagraph.insertAdjacentElement("afterend",section);
+    else messageElement.querySelector(".message-body")?.append(section);
   }catch(error){
     console.warn("No se pudieron cargar imágenes de referencia:",error);
   }
