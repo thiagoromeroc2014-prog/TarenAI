@@ -129,6 +129,9 @@ class SavedChatRequest(BaseModel):
     id: str = Field(min_length=1, max_length=80)
     title: str = Field(min_length=1, max_length=200)
     messages: list[ChatMessage] = Field(default_factory=list, max_length=500)
+    pinned: bool = False
+    locked: bool = False
+    project: str = Field(default="", max_length=80)
 
 
 
@@ -230,7 +233,7 @@ async def get_saved_chats(authorization: str | None = Header(default=None)):
     try:
         response = requests.get(
             f"{SUPABASE_URL}/rest/v1/taren_chats",
-            params={"select": "id,title,messages,updated_at", "order": "updated_at.desc"},
+            params={"select": "id,title,messages,pinned,locked,project,updated_at", "order": "updated_at.desc"},
             headers={
                 "apikey": SUPABASE_PUBLISHABLE_KEY,
                 "Authorization": f"Bearer {token}",
@@ -255,6 +258,9 @@ async def save_chat(request: SavedChatRequest, authorization: str | None = Heade
         "user_id": user.get("id"),
         "title": request.title.strip()[:200] or "Chat nuevo",
         "messages": [item.model_dump() for item in request.messages],
+        "pinned": request.pinned,
+        "locked": request.locked,
+        "project": request.project,
     }
     try:
         response = requests.post(
