@@ -203,3 +203,19 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .thinking-details p{margin:0 0 7px}
 .thinking-details small{display:block;color:#99a79f;font-size:10px}
 .thinking-status.finished{display:none}
+
+/* Brillo animado que recorre el texto mientras Taren piensa */
+.thinking-label{
+  display:inline-block;
+  background:linear-gradient(105deg,#9da9a2 0%,#9da9a2 36%,#f0fff6 48%,#67d9a5 53%,#9da9a2 66%,#9da9a2 100%);
+  background-size:240% 100%;
+  background-position:100% 0;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:thinkingShine 2.1s ease-in-out infinite;
+}
+.thinking-subtitle{padding:0 8px 3px;color:#929b95;font-size:12px;line-height:1.5;animation:thinkingFade 1.8s ease-in-out infinite}
+@keyframes thinkingShine{0%{background-position:100% 0}100%{background-position:-140% 0}}
+@keyframes thinkingFade{0%,100%{opacity:.62}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.thinking-label,.thinking-subtitle{animation:none}}
