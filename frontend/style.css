@@ -20,15 +20,16 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .recent-empty{font-size:12px;color:#777;padding:8px 10px}
 .recent-chat{border:0;background:transparent;text-align:left;color:#c9c9c9;font-size:12px;padding:9px 10px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recent-chat:hover{background:#171717}
-.side-bottom{padding:8px 4px 2px;display:flex;flex-direction:column;gap:12px}
-.account{display:flex;align-items:center;gap:9px;padding:5px 4px;background:transparent;border:0;text-align:left}
-.avatar{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#d978bd;color:#fff;font-size:11px}
-.account-copy{display:flex;flex-direction:column;gap:3px}
-.account-copy strong{font-size:12px;font-weight:500;color:#eee}
-.account-copy small{font-size:11px;color:#999}
-.upgrade{height:37px;border-radius:22px;border:1px solid #414141;background:#202020;color:#eee;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px}
+.side-bottom{margin:0 -10px -10px;padding:22px 20px 16px;border-top:1px solid #292929;display:block;flex:none}
+.login-promo{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.login-promo h2{font-size:16px;line-height:1.5;font-weight:700;color:#f2f2f2;margin:0 0 8px}
+.login-promo p{font-size:11px;line-height:1.5;color:#c2c2c2;margin:0 0 9px}
+.account.promo-login-button{width:100%;min-height:42px;display:flex;align-items:center;justify-content:center;padding:10px 14px;border:0;border-radius:24px;background:#242424;color:#fff;text-align:center;transition:background .16s ease}
+.account.promo-login-button:hover{background:#333}
+.account.promo-login-button strong{font-size:12px;font-weight:600;color:#fff}
+.account.promo-login-button small{display:none}
 .upgrade svg,.top-gift svg{width:16px;height:16px}
-.upgrade:hover{background:#292929}
+@media(max-width:700px){.side-bottom{padding:20px 18px 14px}}
 .main{position:relative;flex:1;min-width:0;height:100%;background:#000;display:flex;flex-direction:column}
 .topbar{height:48px;min-height:48px;display:flex;align-items:center;padding:0 17px;gap:16px}
 .top-spacer{flex:1}
