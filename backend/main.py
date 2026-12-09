@@ -21,6 +21,7 @@ APP_NAME = "Taren AI"
 APP_VERSION = "6.0.0"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
 SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip() or os.getenv("SUPABASE_ANON_KEY", "").strip()
 # Render ya tiene configurado GEMINI_MODEL. Este valor solo es el respaldo.
@@ -112,6 +113,10 @@ class ChatRequest(BaseModel):
     history: list[ChatMessage] = Field(default_factory=list, max_length=40)
 
 
+class ReferenceImageRequest(BaseModel):
+    query: str = Field(min_length=3, max_length=500)
+
+
 
 
 def make_sse(data: dict) -> str:
@@ -194,6 +199,48 @@ async def health():
 @app.get("/api/config")
 async def public_config():
     return {"supabase_url": SUPABASE_URL, "supabase_publishable_key": SUPABASE_PUBLISHABLE_KEY}
+
+
+@app.post("/api/reference-images")
+async def reference_images(request: ReferenceImageRequest, authorization: str | None = Header(default=None)):
+    verify_supabase_token(authorization)
+    if not TAVILY_API_KEY:
+        return {"images": []}
+    try:
+        response = requests.post(
+            "https://api.tavily.com/search",
+            json={
+                "api_key": TAVILY_API_KEY,
+                "query": request.query.strip(),
+                "search_depth": "basic",
+                "max_results": 3,
+                "include_images": True,
+                "include_image_descriptions": True,
+            },
+            timeout=12,
+        )
+        response.raise_for_status()
+        data = response.json()
+        images = []
+        for item in data.get("images", []):
+            if not isinstance(item, dict):
+                continue
+            url = item.get("url", "")
+            if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+                continue
+            images.append({
+                "url": url,
+                "description": str(item.get("description") or "Imagen de referencia")[:180],
+            })
+            if len(images) >= 3:
+                break
+        return {"images": images}
+    except requests.RequestException:
+        logger.exception("No se pudieron recuperar imágenes de referencia.")
+        return {"images": []}
+    except (ValueError, TypeError):
+        logger.exception("La respuesta de imágenes de Tavily no era válida.")
+        return {"images": []}
 
 
 def verify_supabase_token(authorization: str | None):
