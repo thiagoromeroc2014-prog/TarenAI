@@ -105,7 +105,8 @@ function renderFormattedText(element,value){
   let inCode=false;
   const flushParagraph=()=>{if(paragraph.length){output.push('<p>'+paragraph.map(formatInlineMarkdown).join('<br>')+'</p>');paragraph=[];}};
   const flushList=()=>{if(listItems.length){output.push('<'+listType+'>'+listItems.map(item=>'<li>'+formatInlineMarkdown(item)+'</li>').join("")+'</'+listType+'>');listItems=[];listType=null;}};
-  for(const line of lines){
+  for(let lineIndex=0;lineIndex<lines.length;lineIndex++){
+    const line=lines[lineIndex];
     if(line.trim().startsWith('```')){
       if(inCode){output.push('<pre><code>'+escapeHTML(codeLines.join("\n"))+'</code></pre>');codeLines=[];inCode=false;}
       else{flushParagraph();flushList();inCode=true;}
@@ -113,7 +114,16 @@ function renderFormattedText(element,value){
     }
     if(inCode){codeLines.push(line);continue;}
     const trimmed=line.trim();
-    if(!trimmed){flushParagraph();flushList();continue;}
+    if(!trimmed){
+      flushParagraph();
+      let nextLineIndex=lineIndex+1;
+      while(nextLineIndex<lines.length&&!lines[nextLineIndex].trim())nextLineIndex++;
+      const nextLine=(lines[nextLineIndex]||"").trim();
+      const continuesOrderedList=listType==="ol"&&/^\d+[.)]\s+(.+)$/.test(nextLine);
+      const continuesUnorderedList=listType==="ul"&&/^[-*+]\s+(.+)$/.test(nextLine);
+      if(!continuesOrderedList&&!continuesUnorderedList)flushList();
+      continue;
+    }
     if(/^(?:---+|\*\*\*+|___+)\s*$/.test(trimmed)){flushParagraph();flushList();output.push('<hr>');continue;}
     const heading=trimmed.match(/^\\?(#{1,6})\s+(.+)$/);
     if(heading){flushParagraph();flushList();const level=heading[1].length;output.push('<h'+level+'>'+formatInlineMarkdown(heading[2])+'</h'+level+'>');continue;}
