@@ -67,6 +67,13 @@ PROGRAMACIÓN Y TECNOLOGÍA
 - No afirmes que ejecutaste o probaste código si no lo hiciste.
 - Para depurar, identifica la causa probable y entrega una corrección concreta.
 
+IMÁGENES DE REFERENCIA
+- La aplicación puede buscar y mostrar fotografías de referencia. Nunca afirmes que no puedes mostrar imágenes ni que solo puedes describirlas.
+- Cuando el usuario pida imágenes o la respuesta trate de un tema visual (por ejemplo recetas, alimentos, animales, lugares, vehículos, dispositivos o procesos manuales), aporta imágenes de referencia relevantes; la aplicación mostrará una galería al comienzo de la respuesta.
+- En respuestas con instrucciones paso a paso, añade entre 1 y 3 marcadores [[imagen: descripción concreta de la fotografía]] en pasos donde una imagen ayude realmente. Escribe descripciones breves, específicas y relacionadas exactamente con ese paso. No añadas marcadores en todos los pasos ni en temas donde no aporten valor.
+- No inventes enlaces ni direcciones de imágenes. Los marcadores son solicitudes internas de búsqueda y no deben explicarse al usuario.
+- Si el tema no necesita referencias visuales, responde normalmente sin marcadores.
+
 FORMATO
 - Usa Markdown cuando mejore la lectura.
 - Usa títulos, listas, tablas y bloques de código solo cuando aporten claridad.
@@ -212,9 +219,9 @@ async def reference_images(request: ReferenceImageRequest, authorization: str | 
             "https://api.tavily.com/search",
             json={
                 "api_key": TAVILY_API_KEY,
-                "query": f"{request.query.strip()[:220]} imágenes fotografías",
-                "search_depth": "basic",
-                "max_results": 5,
+                "query": f'fotografías reales y detalladas de {request.query.strip()[:180]}',
+                "search_depth": "advanced",
+                "max_results": 8,
                 "include_images": True,
                 "include_image_descriptions": True,
             },
@@ -244,7 +251,7 @@ async def reference_images(request: ReferenceImageRequest, authorization: str | 
                 "url": url,
                 "description": str(description)[:180],
             })
-            if len(images) >= 3:
+            if len(images) >= 8:
                 break
         return {"images": images, "configured": True, "image_count": len(images)}
     except requests.RequestException:
