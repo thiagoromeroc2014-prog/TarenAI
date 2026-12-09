@@ -674,6 +674,7 @@ let activeAttachmentMenu=null;
 function openAttachmentMenu(button){
   document.querySelectorAll(".attachment-menu").forEach(menu=>menu.remove());
   const menu=document.createElement("div");menu.className="attachment-menu";
+  Object.assign(menu.style,{position:"fixed",display:"block",visibility:"visible",opacity:"1",zIndex:"2147483000",width:"218px",padding:"7px",background:"rgba(30,30,30,.98)",border:"1px solid #555",borderRadius:"13px",boxShadow:"0 14px 38px #000",pointerEvents:"auto"});
   const options=[
     {label:"Cargar Archivo",icon:"📎",accept:".txt,.md,.csv,.json,.doc,.docx,.xlsx,.pptx",kind:"file"},
     {label:"Cargar PDF",icon:"📄",accept:".pdf,application/pdf",kind:"pdf"},
@@ -682,7 +683,8 @@ function openAttachmentMenu(button){
   options.forEach(option=>{
     const item=document.createElement("button");item.type="button";item.className="attachment-menu-option";
     item.innerHTML='<span aria-hidden="true">'+option.icon+'</span><span>'+option.label+'</span>';
-    item.addEventListener("click",()=>{
+    item.addEventListener("click",event=>{
+      event.preventDefault();event.stopPropagation();
       const picker=document.getElementById("attachmentInput");
       picker.dataset.kind=option.kind;picker.accept=option.accept;picker.click();menu.remove();activeAttachmentMenu=null;
     });
@@ -692,12 +694,19 @@ function openAttachmentMenu(button){
   menu.append(limit);document.body.append(menu);
   const rect=button.getBoundingClientRect(),bounds=menu.getBoundingClientRect();
   menu.style.left=Math.max(8,Math.min(innerWidth-bounds.width-8,rect.left))+"px";
-  menu.style.top=Math.max(8,Math.min(innerHeight-bounds.height-8,rect.top-bounds.height-8))+"px";
+  menu.style.top=Math.max(8,Math.min(innerHeight-bounds.height-8,rect.bottom+8))+"px";
+  menu.style.left=Math.max(8,Math.min(innerWidth-234,rect.left))+"px";
   activeAttachmentMenu=menu;
   const dismiss=event=>{if(!menu.contains(event.target)&&event.target!==button){menu.remove();activeAttachmentMenu=null;document.removeEventListener("pointerdown",dismiss);}};
   setTimeout(()=>document.addEventListener("pointerdown",dismiss),0);
 }
-document.querySelectorAll(".plus-button").forEach(button=>button.addEventListener("click",()=>openAttachmentMenu(button)));
+document.addEventListener("click",event=>{
+  const button=event.target.closest?.(".plus-button");
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  openAttachmentMenu(button);
+},true);
 document.getElementById("attachmentInput").addEventListener("change",async event=>{
   const files=[...event.target.files||[]],kind=event.target.dataset.kind||"file";
   event.target.value="";
