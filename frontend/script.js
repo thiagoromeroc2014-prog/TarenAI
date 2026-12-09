@@ -10,6 +10,8 @@ let currentChat=null;
 let sending=false;
 let lastAnswer="";
 let speechActive=false;
+let activeSpeechButton=null;
+let activeUtterance=null;
 let voiceReplyNext=false;
 let recognition=null;
 let listeningButton=null;
@@ -96,9 +98,30 @@ function addMessage(role,text,save=true){
       if(navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(()=>notify("Respuesta copiada.")).catch(()=>notify("No se pudo copiar la respuesta."));
       else notify("Tu navegador no permite copiar desde aquí.");
     });
-    makeAction("Me gusta",'<svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8 2 1-1 7h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>',()=>notify("¡Gracias por tu valoración!"));
-    makeAction("No me gusta",'<svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8 2-1-1-7h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>',()=>notify("Gracias. Tendremos en cuenta tu opinión."));
-    makeAction("Leer en voz alta",'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>',()=>speak(body.textContent||""));
+    const like=makeAction("Me gusta",'<svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8 2 1-1 7h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>',()=>{
+      const selected=!like.classList.contains("selected");
+      like.classList.toggle("selected",selected);
+      dislike.classList.remove("selected");
+      notify(selected?"¡Gracias por tu valoración!":"Valoración quitada.");
+    });
+    const dislike=makeAction("No me gusta",'<svg viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8 2-1-1-7h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>',()=>{
+      const selected=!dislike.classList.contains("selected");
+      dislike.classList.toggle("selected",selected);
+      like.classList.remove("selected");
+      notify(selected?"Gracias por tus comentarios.":"Valoración quitada.");
+    });
+    const readButton=makeAction("Leer en voz alta",'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>',()=>{
+      if(speechActive&&activeSpeechButton===readButton){
+        window.speechSynthesis.cancel();
+        speechActive=false;
+        activeSpeechButton=null;
+        activeUtterance=null;
+        readButton.classList.remove("speaking");
+        readButton.title="Leer en voz alta";
+        readButton.setAttribute("aria-label","Leer en voz alta");
+        readButton.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>';
+      }else speak(body.textContent||"",readButton);
+    });
     makeAction("Compartir",'<svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>',()=>{
       const value=body.textContent||"";
       if(navigator.share) navigator.share({title:"Respuesta de Taren AI",text:value}).catch(()=>{});
@@ -153,17 +176,43 @@ function addMessage(role,text,save=true){
   if(save && currentChat) currentChat.messages.push({role,text});
   return {wrap,body};
 }
-function speak(text){
+function speak(text,button=null){
   if(!("speechSynthesis" in window)){notify("La voz no está disponible en este navegador.");return;}
   window.speechSynthesis.cancel();
+  if(activeSpeechButton){
+    activeSpeechButton.classList.remove("speaking");
+    activeSpeechButton.title="Leer en voz alta";
+    activeSpeechButton.setAttribute("aria-label","Leer en voz alta");
+    activeSpeechButton.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>';
+  }
   const utterance=new SpeechSynthesisUtterance(text);
   const spanishVoice=window.speechSynthesis.getVoices().find(voice=>voice.lang?.toLowerCase().startsWith("es"));
   if(spanishVoice) utterance.voice=spanishVoice;
   utterance.lang=spanishVoice?.lang||"es-CL";
   utterance.rate=1;
+  activeUtterance=utterance;
+  activeSpeechButton=button;
+  if(button){
+    button.classList.add("speaking");
+    button.title="Detener lectura";
+    button.setAttribute("aria-label","Detener lectura");
+    button.innerHTML='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  }
   utterance.onstart=()=>speechActive=true;
-  utterance.onend=()=>speechActive=false;
-  utterance.onerror=()=>speechActive=false;
+  const reset=()=>{
+    if(activeUtterance!==utterance)return;
+    speechActive=false;
+    activeUtterance=null;
+    if(activeSpeechButton){
+      activeSpeechButton.classList.remove("speaking");
+      activeSpeechButton.title="Leer en voz alta";
+      activeSpeechButton.setAttribute("aria-label","Leer en voz alta");
+      activeSpeechButton.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>';
+      activeSpeechButton=null;
+    }
+  };
+  utterance.onend=reset;
+  utterance.onerror=reset;
   window.speechSynthesis.speak(utterance);
 }
 function startVoiceInput(button){
