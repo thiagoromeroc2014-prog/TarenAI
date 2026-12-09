@@ -670,15 +670,44 @@ document.querySelectorAll("[data-placeholder]").forEach(button=>button.addEventL
 document.querySelectorAll(".mic-button").forEach(button=>button.addEventListener("click",()=>startVoiceInput(button)));
 document.getElementById("voiceButton").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
 document.getElementById("voiceButtonBottom").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
-document.querySelectorAll(".plus-button").forEach(button=>button.addEventListener("click",()=>document.getElementById("attachmentInput").click()));
+let activeAttachmentMenu=null;
+function openAttachmentMenu(button){
+  document.querySelectorAll(".attachment-menu").forEach(menu=>menu.remove());
+  const menu=document.createElement("div");menu.className="attachment-menu";
+  const options=[
+    {label:"Cargar Archivo",icon:"📎",accept:".txt,.md,.csv,.json,.doc,.docx,.xlsx,.pptx",kind:"file"},
+    {label:"Cargar PDF",icon:"📄",accept:".pdf,application/pdf",kind:"pdf"},
+    {label:"Cargar IMAGEN",icon:"🖼️",accept:"image/*",kind:"image"}
+  ];
+  options.forEach(option=>{
+    const item=document.createElement("button");item.type="button";item.className="attachment-menu-option";
+    item.innerHTML='<span aria-hidden="true">'+option.icon+'</span><span>'+option.label+'</span>';
+    item.addEventListener("click",()=>{
+      const picker=document.getElementById("attachmentInput");
+      picker.dataset.kind=option.kind;picker.accept=option.accept;picker.click();menu.remove();activeAttachmentMenu=null;
+    });
+    menu.append(item);
+  });
+  const limit=document.createElement("div");limit.className="attachment-menu-limit";limit.textContent="MÁXIMO 20 MB";
+  menu.append(limit);document.body.append(menu);
+  const rect=button.getBoundingClientRect(),bounds=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(innerWidth-bounds.width-8,rect.left))+"px";
+  menu.style.top=Math.max(8,Math.min(innerHeight-bounds.height-8,rect.top-bounds.height-8))+"px";
+  activeAttachmentMenu=menu;
+  const dismiss=event=>{if(!menu.contains(event.target)&&event.target!==button){menu.remove();activeAttachmentMenu=null;document.removeEventListener("pointerdown",dismiss);}};
+  setTimeout(()=>document.addEventListener("pointerdown",dismiss),0);
+}
+document.querySelectorAll(".plus-button").forEach(button=>button.addEventListener("click",()=>openAttachmentMenu(button)));
 document.getElementById("attachmentInput").addEventListener("change",async event=>{
-  const files=[...event.target.files||[]];
+  const files=[...event.target.files||[]],kind=event.target.dataset.kind||"file";
   event.target.value="";
   for(const file of files){
     if(pendingAttachments.length>=4){notify("Puedes adjuntar hasta 4 archivos por mensaje.");break;}
-    if(file.size>8*1024*1024){notify(file.name+" supera el límite de 8 MB.");continue;}
-    const allowed=file.type.startsWith("image/")||["application/pdf","text/plain","text/markdown","text/csv"].includes(file.type)||/\.(pdf|txt|md|csv)$/i.test(file.name);
-    if(!allowed){notify("Ese formato no es compatible. Usa imágenes, PDF o texto.");continue;}
+    if(file.size>20*1024*1024){notify(file.name+" supera el límite de 20 MB.");continue;}
+    const isImage=file.type.startsWith("image/"),isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+    if((kind==="image"&&!isImage)||(kind==="pdf"&&!isPdf)){notify("Selecciona un archivo del tipo indicado.");continue;}
+    const allowed=isImage||isPdf||["text/plain","text/markdown","text/csv","application/json","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/msword","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.openxmlformats-officedocument.presentationml.presentation"].includes(file.type)||/\.(txt|md|csv|json|doc|docx|xlsx|pptx)$/i.test(file.name);
+    if(!allowed){notify("Ese formato no es compatible.");continue;}
     try{
       const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});
       pendingAttachments.push({name:file.name,mime_type:file.type||"application/octet-stream",data});
