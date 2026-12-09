@@ -85,11 +85,13 @@ function formatInlineMarkdown(value){
     if(isImage)return '<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+label+'" loading="lazy" referrerpolicy="no-referrer"><span class="inline-reference-caption">'+label+'</span></a>';
     return '<a class="formatted-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
   });
-  safe=safe.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
-  safe=safe.replace(/__(.+?)__/g,'<strong>$1</strong>');
-  safe=safe.replace(/\*(?!\s)(.+?)(?<!\s)\*/g,'<em>$1</em>');
-  safe=safe.replace(/_(?!\s)(.+?)(?<!\s)_/g,'<em>$1</em>');
-  safe=safe.replace(/~~(.+?)~~/g,'<del>$1</del>');
+  safe=safe.replace(/\\\\([*_~])/g,'$1');
+  safe=safe.replace(/\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*/g,'<strong>$1</strong>');
+  safe=safe.replace(/__([^_\n](?:[^\n]*?[^_\n])?)__/g,'<strong>$1</strong>');
+  safe=safe.replace(/(^|[\s(])\/\/(.+?)\/\/(?=$|[\s).,!?:;])/g,'$1<em>$2</em>');
+  safe=safe.replace(/(^|[^*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g,'$1<em>$2</em>');
+  safe=safe.replace(/(^|[^_])_(?!\s)([^_\n]+?)(?<!\s)_(?!_)/g,'$1<em>$2</em>');
+  safe=safe.replace(/~~([^~\n]+)~~/g,'<del>$1</del>');
   return safe;
 }
 function renderFormattedText(element,value){
@@ -111,6 +113,7 @@ function renderFormattedText(element,value){
     if(inCode){codeLines.push(line);continue;}
     const trimmed=line.trim();
     if(!trimmed){flushParagraph();flushList();continue;}
+    if(/^(?:---+|\*\*\*+|___+)\s*$/.test(trimmed)){flushParagraph();flushList();output.push('<hr>');continue;}
     const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
     if(heading){flushParagraph();flushList();const level=heading[1].length;output.push('<h'+level+'>'+formatInlineMarkdown(heading[2])+'</h'+level+'>');continue;}
     const unordered=trimmed.match(/^[-*+]\s+(.+)$/);
@@ -356,10 +359,10 @@ async function loadReferenceImages(messageElement,prompt,accessToken){
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
       body:JSON.stringify({query:prompt})
     });
-    if(!response.ok)return;
+    if(!response.ok){console.warn("Búsqueda de imágenes respondió",response.status);return;}
     const data=await response.json();
     const images=Array.isArray(data.images)?data.images.slice(0,3):[];
-    if(!images.length)return;
+    if(!images.length){console.warn("Tavily no devolvió imágenes para:",prompt,data);return;}
     const section=document.createElement("section");
     section.className="reference-images inline-reference-gallery";
     const heading=document.createElement("div");
@@ -452,7 +455,7 @@ async function sendMessage(input,options={}){
     if(!answer.trim()) throw new Error("Taren no devolvió texto.");
     chat.messages[chat.messages.length-1].text=answer;
     lastAnswer=answer;
-    loadReferenceImages(assistant.wrap,text,currentSession.access_token);
+    await loadReferenceImages(assistant.wrap,text,currentSession.access_token);
     if(options.voice){speak(answer);voiceReplyNext=false;}
   }catch(error){
     thinking.classList.add("finished");
