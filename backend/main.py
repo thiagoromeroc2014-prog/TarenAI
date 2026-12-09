@@ -191,6 +191,39 @@ def extract_office_text(name: str, mime_type: str, decoded: bytes) -> str:
     return extracted[:180000]
 
 
+def extract_docx_images(name: str, decoded: bytes) -> list[dict]:
+    """Extrae imágenes incrustadas en el cuerpo de un DOCX para análisis visual."""
+    import io
+    try:
+        from docx import Document
+        document = Document(io.BytesIO(decoded))
+        images: list[dict] = []
+        seen: set[str] = set()
+        for relationship_id, relationship in document.part.rels.items():
+            if not relationship.reltype.endswith("/image") or relationship_id in seen:
+                continue
+            seen.add(relationship_id)
+            image_part = relationship.target_part
+            mime = image_part.content_type or "application/octet-stream"
+            if not mime.startswith("image/"):
+                continue
+            image_data = image_part.blob
+            if not image_data:
+                continue
+            images.append({
+                "inline_data": {
+                    "mime_type": mime,
+                    "data": image_data,
+                }
+            })
+            if len(images) >= 20:
+                break
+        return images
+    except Exception as exc:
+        logger.exception("No se pudieron extraer las imágenes de %s", name)
+        raise HTTPException(status_code=400, detail=f"No se pudieron leer las imágenes de {name}.") from exc
+
+
 def extract_opendocument_text(name: str, decoded: bytes) -> str:
     """Extrae texto de OpenDocument (ODT, ODS y ODP)."""
     import io
@@ -263,6 +296,11 @@ def build_contents(request: ChatRequest) -> list[dict]:
         if extension in ("docx", "xlsx", "pptx"):
             extracted = extract_office_text(attachment.name, mime, decoded)
             current_parts.append({"text": f"\n\nCONTENIDO EXTRAÍDO DEL ARCHIVO {attachment.name}:\n{extracted}"})
+            if extension == "docx":
+                embedded_images = extract_docx_images(attachment.name, decoded)
+                if embedded_images:
+                    current_parts.append({"text": f"\nEl documento {attachment.name} también contiene {len(embedded_images)} imagen(es) incrustada(s). Analiza visualmente cada imagen junto con el texto del documento y relaciónalas con el contexto."})
+                    current_parts.extend(embedded_images)
         elif extension in ("odt", "ods", "odp"):
             extracted = extract_opendocument_text(attachment.name, decoded)
             current_parts.append({"text": f"\n\nCONTENIDO EXTRAÍDO DEL ARCHIVO {attachment.name}:\n{extracted}"})
