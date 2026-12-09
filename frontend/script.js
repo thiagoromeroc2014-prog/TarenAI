@@ -85,7 +85,7 @@ function formatInlineMarkdown(value){
     if(isImage)return '<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+label+'" loading="lazy" referrerpolicy="no-referrer"><span class="inline-reference-caption">'+label+'</span></a>';
     return '<a class="formatted-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
   });
-  safe=safe.replace(/\\\\([*_~])/g,'$1');
+  safe=safe.replace(/\\([*_~])/g,'$1');
   safe=safe.replace(/\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*/g,'<strong>$1</strong>');
   safe=safe.replace(/__([^_\n](?:[^\n]*?[^_\n])?)__/g,'<strong>$1</strong>');
   safe=safe.replace(/(^|[\s(])\/\/(.+?)\/\/(?=$|[\s).,!?:;])/g,'$1<em>$2</em>');
