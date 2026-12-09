@@ -212,9 +212,9 @@ async def reference_images(request: ReferenceImageRequest, authorization: str | 
             "https://api.tavily.com/search",
             json={
                 "api_key": TAVILY_API_KEY,
-                "query": request.query.strip(),
+                "query": f"{request.query.strip()[:220]} imágenes fotografías",
                 "search_depth": "basic",
-                "max_results": 3,
+                "max_results": 5,
                 "include_images": True,
                 "include_image_descriptions": True,
             },
@@ -246,7 +246,7 @@ async def reference_images(request: ReferenceImageRequest, authorization: str | 
             })
             if len(images) >= 3:
                 break
-        return {"images": images, "configured": True}
+        return {"images": images, "configured": True, "image_count": len(images)}
     except requests.RequestException:
         logger.exception("No se pudieron recuperar imágenes de referencia.")
         return {"images": []}
