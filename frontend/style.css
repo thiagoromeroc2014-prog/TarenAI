@@ -227,3 +227,15 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .message.is-thinking .message-actions{display:none}
 .thinking-status{margin-bottom:2px}
 .thinking-subtitle{padding-bottom:0}
+
+
+/* Imágenes de referencia contextuales en las respuestas */
+.reference-images{margin:10px 0 2px;max-width:100%}
+.reference-images-title{margin:0 0 9px;color:#bfc8c2;font-size:12px;font-weight:600}
+.reference-images-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:620px}
+.reference-image-card{min-width:0;margin:0;overflow:hidden;border:1px solid #303630;border-radius:11px;background:#151815}
+.reference-image-card a{display:block;aspect-ratio:4/3;background:#202420}
+.reference-image-card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
+.reference-image-card a:hover img{transform:scale(1.035)}
+.reference-image-card figcaption{padding:7px 8px;color:#aeb8b1;font-size:10px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:520px){.reference-images-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}}
