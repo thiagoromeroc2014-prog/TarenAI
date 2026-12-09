@@ -718,13 +718,13 @@ function openAttachmentMenu(button){
   const menu=document.createElement("div");menu.className="attachment-menu";
   Object.assign(menu.style,{position:"fixed",display:"block",visibility:"visible",opacity:"1",zIndex:"2147483000",width:"218px",padding:"7px",background:"rgba(30,30,30,.98)",border:"1px solid #555",borderRadius:"13px",boxShadow:"0 14px 38px #000",pointerEvents:"auto"});
   const options=[
-    {label:"Cargar Archivo",icon:"⌕",accept:".docx,.xlsx,.pptx,.odt,.ods,.odp,.rtf,.pdf,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.yaml,.yml,.log,.ini,.toml,.py,.js,.ts,.jsx,.tsx,.css,.sql,.sh,.java,.c,.cpp,.h,.hpp,.cs,.go,.rs,.php,.rb,.swift,.kt,.dart,.vue,.svelte,.ipynb,.mp4,.mov,.webm,.mpeg,.mpg,.m4v,.avi,.wmv,.flv,.3gp,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aiff,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,audio/*,video/*,image/*",kind:"file"},
+    {label:"Cargar Archivo",detail:"DOCX, XLSX, PPTX, ODT y más",icon:"⌕",accept:".docx,.xlsx,.pptx,.odt,.ods,.odp,.rtf,.pdf,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.yaml,.yml,.log,.ini,.toml,.py,.js,.ts,.jsx,.tsx,.css,.sql,.sh,.java,.c,.cpp,.h,.hpp,.cs,.go,.rs,.php,.rb,.swift,.kt,.dart,.vue,.svelte,.ipynb,.mp4,.mov,.webm,.mpeg,.mpg,.m4v,.avi,.wmv,.flv,.3gp,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aiff,.png,.jpg,.jpeg,.webp,.gif,.bmp,audio/*,video/*,image/*",kind:"file"},
     {label:"Cargar PDF",icon:"▤",accept:".pdf,application/pdf",kind:"pdf"},
     {label:"Cargar IMAGEN",icon:"▧",accept:"image/*",kind:"image"}
   ];
   options.forEach(option=>{
     const item=document.createElement("button");item.type="button";item.className="attachment-menu-option";
-    item.innerHTML='<span aria-hidden="true">'+option.icon+'</span><span>'+option.label+'</span>';
+    item.innerHTML='<span aria-hidden="true">'+option.icon+'</span><span class="attachment-menu-copy"><span>'+option.label+'</span>'+(option.detail?'<small>'+option.detail+'</small>':'')+'</span>';
     item.addEventListener("click",event=>{
       event.preventDefault();event.stopPropagation();
       const picker=document.getElementById("attachmentInput");
@@ -749,7 +749,7 @@ document.getElementById("attachmentInput").addEventListener("change",async event
     if(pendingAttachments.length>=4){notify("Puedes adjuntar hasta 4 archivos por mensaje.");break;}
     if(file.size>20*1024*1024){notify(file.name+" supera el límite de 20 MB.");continue;}
     const extension=(file.name.split(".").pop()||"").toLowerCase();
-    const isImage=file.type.startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp|heic)$/i.test(file.name);
+    const isImage=file.type.startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
     const isPdf=file.type==="application/pdf"||extension==="pdf";
     const isVideo=file.type.startsWith("video/")||/\.(mp4|mov|webm|mpeg|mpg|m4v|3gp)$/i.test(file.name);
     const isAudio=file.type.startsWith("audio/")||/\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(file.name);
@@ -766,7 +766,7 @@ document.getElementById("attachmentInput").addEventListener("change",async event
       rtf:"application/rtf",
       mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mpeg:"video/mpeg",mpg:"video/mpg",m4v:"video/mp4",avi:"video/avi",wmv:"video/wmv",flv:"video/x-flv","3gp":"video/3gpp",
       mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",flac:"audio/flac",aac:"audio/aac",aiff:"audio/aiff",
-      png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",heic:"image/heic",
+      png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp", 
       pdf:"application/pdf",txt:"text/plain",md:"text/markdown",csv:"text/csv",tsv:"text/tab-separated-values",json:"application/json",xml:"application/xml",html:"text/html",htm:"text/html",yaml:"application/x-yaml",yml:"application/x-yaml"
     }[extension];
     try{
