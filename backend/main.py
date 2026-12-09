@@ -222,19 +222,30 @@ async def reference_images(request: ReferenceImageRequest, authorization: str | 
         response.raise_for_status()
         data = response.json()
         images = []
-        for item in data.get("images", []):
-            if not isinstance(item, dict):
+        candidates = list(data.get("images") or [])
+        # Tavily también puede devolver imágenes dentro de cada resultado web.
+        for result in data.get("results") or []:
+            if isinstance(result, dict):
+                candidates.extend(result.get("images") or [])
+        seen_urls = set()
+        for item in candidates:
+            if isinstance(item, str):
+                url, description = item, "Imagen de referencia"
+            elif isinstance(item, dict):
+                url = item.get("url", "")
+                description = item.get("description") or item.get("title") or "Imagen de referencia"
+            else:
                 continue
-            url = item.get("url", "")
-            if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+            if not isinstance(url, str) or not url.startswith(("https://", "http://")) or url in seen_urls:
                 continue
+            seen_urls.add(url)
             images.append({
                 "url": url,
-                "description": str(item.get("description") or "Imagen de referencia")[:180],
+                "description": str(description)[:180],
             })
             if len(images) >= 3:
                 break
-        return {"images": images}
+        return {"images": images, "configured": True}
     except requests.RequestException:
         logger.exception("No se pudieron recuperar imágenes de referencia.")
         return {"images": []}
