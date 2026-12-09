@@ -220,12 +220,12 @@ async def reference_images(request: ReferenceImageRequest, authorization: str | 
             json={
                 "api_key": TAVILY_API_KEY,
                 "query": f'fotografías reales y detalladas de {request.query.strip()[:180]}',
-                "search_depth": "advanced",
-                "max_results": 8,
+                "search_depth": "basic",
+                "max_results": 5,
                 "include_images": True,
-                "include_image_descriptions": True,
+                "include_image_descriptions": False,
             },
-            timeout=12,
+            timeout=8,
         )
         response.raise_for_status()
         data = response.json()
