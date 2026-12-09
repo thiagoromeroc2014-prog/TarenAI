@@ -480,7 +480,7 @@ async function sendMessage(input,options={}){
   sending=true;
   document.querySelectorAll(".send-button").forEach(x=>x.disabled=true);
   try{
-    await persistChat(chat);
+    await persistChat(chat).catch(error=>{console.warn("No se pudo guardar el chat antes de responder:",error);});
     const history=chat.messages.slice(0,-2).map(m=>({role:m.role,text:m.text}));
     await readStream(await fetch(API_URL,{
       method:"POST",
@@ -494,7 +494,7 @@ async function sendMessage(input,options={}){
     });
     if(!answer.trim()) throw new Error("Taren no devolvió texto.");
     chat.messages[chat.messages.length-1].text=answer;
-    await persistChat(chat);
+    await persistChat(chat).catch(error=>{console.warn("No se pudo guardar la respuesta:",error);notify("La respuesta llegó, pero no se pudo guardar el chat.");});
     lastAnswer=answer;
     renderFormattedText(assistant.body,answer);
     await Promise.all([
@@ -623,7 +623,7 @@ async function initSupabaseAuth(){
   }
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
    updateAccount(session);
-   if(session){localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();if(chatsOwner!==session.user.id)await loadSavedChats(session);}
+   if(session){localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();if(chatsOwner!==session.user.id)loadSavedChats(session);}
    else{chatsOwner=null;chats=[];currentChat=null;renderRecent();newChat();}
   });
  }catch(e){console.error(e);setAuthStatus(e.message,true);}
