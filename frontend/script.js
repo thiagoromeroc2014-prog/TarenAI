@@ -170,6 +170,7 @@ function formatInlineMarkdown(value){
   safe=safe.replace(/(^|[^*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g,'$1<em>$2</em>');
   safe=safe.replace(/(^|[^_])_(?!\s)([^_\n]+?)(?<!\s)_(?!_)/g,'$1<em>$2</em>');
   safe=safe.replace(/~~([^~\n]+)~~/g,'<del>$1</del>');
+  safe=safe.replace(/(^|\\s)#([\\p{L}\\p{N}_-]+)/gu,'$1<span class="inline-hashtag">#$2</span>');
   return safe;
 }
 function renderFormattedText(element,value){
@@ -178,43 +179,69 @@ function renderFormattedText(element,value){
   let paragraph=[];
   let listType=null;
   let listItems=[];
+  let listStart=1;
   let codeLines=[];
+  let codeLanguage="";
   let inCode=false;
-  const flushParagraph=()=>{if(paragraph.length){output.push('<p>'+paragraph.map(formatInlineMarkdown).join('<br>')+'</p>');paragraph=[];}};
-  const flushList=()=>{if(listItems.length){output.push('<'+listType+'>'+listItems.map(item=>'<li>'+formatInlineMarkdown(item)+'</li>').join("")+'</'+listType+'>');listItems=[];listType=null;}};
-  for(let lineIndex=0;lineIndex<lines.length;lineIndex++){
-    const line=lines[lineIndex];
-    if(line.trim().startsWith('```')){
-      if(inCode){output.push('<pre><code>'+escapeHTML(codeLines.join("\n"))+'</code></pre>');codeLines=[];inCode=false;}
-      else{flushParagraph();flushList();inCode=true;}
+  const flushParagraph=()=>{if(paragraph.length){output.push("<p>"+paragraph.map(formatInlineMarkdown).join("<br>")+"</p>");paragraph=[];}};
+  const flushList=()=>{
+    if(!listItems.length)return;
+    const tag=listType==="ol"?"ol":"ul";
+    const startAttr=tag==="ol"&&listStart!==1?' start="'+listStart+'"':"";
+    output.push("<"+tag+startAttr+">"+listItems.map(item=>"<li>"+item+"</li>").join("")+"</"+tag+">");
+    listItems=[];listType=null;listStart=1;
+  };
+  const flushCode=()=>{
+    const lang=codeLanguage.replace(/[^a-z0-9_+-]/gi,"").slice(0,24);
+    output.push('<pre class="code-block"><code'+(lang?' class="language-'+lang+'"':'')+'>'+escapeHTML(codeLines.join("\n"))+"</code></pre>");
+    codeLines=[];codeLanguage="";
+  };
+  const isTableRow=line=>/^\s*\|?.+\|.+\|?\s*$/.test(line);
+  const isTableDivider=line=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+  const cells=line=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(cell=>cell.trim());
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    const trimmed=line.trim();
+    const isFence=trimmed.startsWith("~~~")||trimmed.charCodeAt(0)===96&&trimmed.charCodeAt(1)===96&&trimmed.charCodeAt(2)===96;
+    if(isFence){
+      if(inCode){flushCode();inCode=false;}
+      else{flushParagraph();flushList();inCode=true;codeLanguage=trimmed.slice(3).trim().split(/\s+/)[0]||"";}
       continue;
     }
     if(inCode){codeLines.push(line);continue;}
-    const trimmed=line.trim();
-    if(!trimmed){
-      flushParagraph();
-      let nextLineIndex=lineIndex+1;
-      while(nextLineIndex<lines.length&&!lines[nextLineIndex].trim())nextLineIndex++;
-      const nextLine=(lines[nextLineIndex]||"").trim();
-      const continuesOrderedList=listType==="ol"&&/^\d+[.)]\s+(.+)$/.test(nextLine);
-      const continuesUnorderedList=listType==="ul"&&/^[-*+]\s+(.+)$/.test(nextLine);
-      if(!continuesOrderedList&&!continuesUnorderedList)flushList();
+    if(!trimmed){flushParagraph();flushList();continue;}
+    if(isTableRow(line)&&i+1<lines.length&&isTableDivider(lines[i+1])){
+      flushParagraph();flushList();
+      const headers=cells(line), rows=[];
+      i+=2;
+      while(i<lines.length&&isTableRow(lines[i])&&lines[i].includes("|")&&lines[i].trim()){
+        rows.push(cells(lines[i]));i++;
+      }
+      i--;
+      const head="<thead><tr>"+headers.map(cell=>"<th>"+formatInlineMarkdown(cell)+"</th>").join("")+"</tr></thead>";
+      const body=rows.length?"<tbody>"+rows.map(row=>"<tr>"+headers.map((_,index)=>"<td>"+formatInlineMarkdown(row[index]||"")+"</td>").join("")+"</tr>").join("")+"</tbody>":"";
+      output.push('<div class="markdown-table-wrap"><table class="markdown-table">'+head+body+"</table></div>");
       continue;
     }
-    if(/^(?:---+|\*\*\*+|___+)\s*$/.test(trimmed)){flushParagraph();flushList();output.push('<hr>');continue;}
-    const heading=trimmed.match(/^\\?(#{1,6})\s+(.+)$/);
-    if(heading){flushParagraph();flushList();const level=heading[1].length;output.push('<h'+level+'>'+formatInlineMarkdown(heading[2])+'</h'+level+'>');continue;}
+    if(/^(?:---+|\*\*\*+|___+)\s*$/.test(trimmed)){flushParagraph();flushList();output.push("<hr>");continue;}
+    const heading=trimmed.match(/^(#{1,6})\s+(.+)$/);
+    if(heading){flushParagraph();flushList();const level=heading[1].length;output.push("<h"+level+">"+formatInlineMarkdown(heading[2])+"</h"+level+">");continue;}
+    if(/^\s*>/.test(line)){flushParagraph();flushList();const quote=[];while(i<lines.length&&/^\s*>/.test(lines[i]))quote.push(lines[i++].replace(/^\s*>\s?/,""));i--;output.push("<blockquote>"+quote.map(part=>"<p>"+formatInlineMarkdown(part)+"</p>").join("")+"</blockquote>");continue;}
+    const task=trimmed.match(/^[-*+]\s+\[([ xX])\]\s+(.+)$/);
+    if(task){flushParagraph();if(listType!=="ul"){flushList();listType="ul";}listItems.push('<label class="markdown-task"><input type="checkbox" disabled'+(task[1].toLowerCase()==="x"?" checked":"")+"><span>"+formatInlineMarkdown(task[2])+"</span></label>");continue;}
     const unordered=trimmed.match(/^[-*+]\s+(.+)$/);
-    const ordered=trimmed.match(/^\d+[.)]\s+(.+)$/);
+    const ordered=trimmed.match(/^(\d+)[.)]\s+(.+)$/);
     if(unordered||ordered){
       flushParagraph();
-      const nextType=unordered?'ul':'ol';
+      const nextType=unordered?"ul":"ol";
       if(listType&&listType!==nextType)flushList();
-      listType=nextType;listItems.push((unordered||ordered)[1]);continue;
+      if(!listType){listType=nextType;if(ordered)listStart=Number(ordered[1])||1;}
+      listItems.push(formatInlineMarkdown((unordered||ordered)[2]|| (unordered||ordered)[1]));
+      continue;
     }
     flushList();paragraph.push(line);
   }
-  if(inCode)output.push('<pre><code>'+escapeHTML(codeLines.join("\n"))+'</code></pre>');
+  if(inCode)flushCode();
   flushParagraph();flushList();
   element.innerHTML=output.join("");
 }
