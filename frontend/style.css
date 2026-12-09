@@ -264,11 +264,12 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .recent-action svg,.recent-pinned-indicator svg,.chat-context-symbol svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .recent-pinned-indicator{display:flex;align-items:center;color:#aaa}
 .recent-pinned-indicator svg{width:13px;height:13px}
-.chat-context-menu{position:absolute;z-index:80;right:3px;top:calc(100% - 2px);width:218px;padding:5px;background:#202020;border:1px solid #383838;border-radius:10px;box-shadow:0 12px 32px #000b;display:flex;flex-direction:column;gap:2px}
-.chat-context-item{width:100%;min-height:35px;display:flex;align-items:center;gap:10px;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:#e6e6e6;text-align:left;font-size:12px;cursor:pointer}
-.chat-context-item:hover{background:#303030}
-.chat-context-symbol{width:17px;height:17px;display:flex;align-items:center;justify-content:center;color:#aaa;flex:none}
-.chat-context-symbol svg{width:16px;height:16px}
+.chat-context-menu{position:absolute;z-index:100;right:3px;top:50%;width:190px;padding:4px;background:rgba(30,30,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:9px;box-shadow:0 8px 24px #0009;display:flex;flex-direction:column;gap:1px;transform:translateY(-50%);animation:chatMenuAppear .16s ease-out}
+@keyframes chatMenuAppear{from{opacity:0;transform:translateY(-48%) translateX(5px)}to{opacity:1;transform:translateY(-50%) translateX(0)}}
+.chat-context-item{width:100%;min-height:30px;display:flex;align-items:center;gap:8px;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:#e6e6e6;text-align:left;font-size:11px;cursor:pointer}
+.chat-context-item:hover{background:rgba(255,255,255,.09)}
+.chat-context-symbol{width:15px;height:15px;display:flex;align-items:center;justify-content:center;color:#aaa;flex:none}
+.chat-context-symbol svg{width:14px;height:14px}
 .chat-context-item.is-danger{color:#f07171}
 .chat-context-item.is-danger .chat-context-symbol{color:#f07171}
 .chat-context-item.is-danger:hover{background:#3a2020}
