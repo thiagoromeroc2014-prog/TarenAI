@@ -81,7 +81,7 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .sidebar-open{display:none;flex:none;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid #303030;border-radius:9px;background:#171717;color:#d5d5d5;padding:7px}
 .sidebar-open:hover{background:#252525;color:#fff;border-color:#505050}
 .sidebar-open svg{width:19px;height:19px;stroke-width:1.8}
-.sidebar.collapsed ~ .main .sidebar-open{display:grid}
+.app.sidebar-collapsed .sidebar-open{display:grid!important;position:relative;z-index:2;pointer-events:auto}
 .sidebar-open[hidden]{display:none!important}
 .head-icon svg,.nav-item svg,.quick-action svg,.plus-button svg,.mic-button svg,.think-button svg,.voice-button svg,.send-button svg,.top-gift svg,.top-icon svg{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .head-icon,.nav-item,.quick-action,.plus-button,.mic-button,.think-button,.voice-button,.send-button,.top-icon{transition:background-color .16s ease,color .16s ease,border-color .16s ease}
