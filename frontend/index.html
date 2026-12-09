@@ -1,411 +1,136 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050505">
-
-    <title>Taren AI</title>
-
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000'/%3E%3Cpath d='M10 12h44v10H37v31H27V22H10z' fill='white'/%3E%3C/svg%3E">
-
-    <link rel="stylesheet" href="style.css?v=5.0.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=1">
+  <title>Taren AI</title>
+  <link rel="stylesheet" href="style.css?v=6.0.0">
 </head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <header class="side-head">
+        <div class="brand"><span class="brand-mark">T</span><span>Taren AI</span></div>
+        <button class="head-icon" id="searchButton" title="Buscar" aria-label="Buscar">
+          <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        </button>
+        <button class="head-icon" id="collapseButton" title="Contraer barra lateral" aria-label="Contraer barra lateral">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+      </header>
 
-<body data-theme="dark" class="taren-studio">
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-item selected" id="newChatButton">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+          <span>Chat nuevo</span>
+        </button>
+        <button class="nav-item" data-placeholder="Imágenes">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="m5 15 4-4 3 3 2-2 3 3"/><path d="M8 2h12a2 2 0 0 1 2 2v12"/></svg>
+          <span>Imágenes</span>
+        </button>
+        <button class="nav-item" data-placeholder="Biblioteca">
+          <svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 4.5v17M8 6h8M8 10h8"/></svg>
+          <span>Biblioteca</span>
+        </button>
+        <button class="nav-item" data-placeholder="Complementos">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9.5c.5-1 2-1.5 3.2-1.1 1.2.4 1.8 1.5 1.5 2.5-.4 1.1-2.2 1.3-2.6 2.5"/><path d="M11 17h.01"/></svg>
+          <span>Complementos</span>
+        </button>
+        <button class="nav-item" data-placeholder="Más">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="18" r="2.3"/></svg>
+          <span>Más</span>
+        </button>
+      </nav>
 
-    <div class="app">
+      <section class="recents">
+        <div class="section-label">Recientes</div>
+        <div class="recent-list" id="recentList"></div>
+      </section>
 
-        <!-- BARRA LATERAL -->
-        <aside class="sidebar" id="sidebar">
+      <footer class="side-bottom">
+        <button class="account">
+          <span class="avatar">T</span>
+          <span class="account-copy"><strong>Usuario</strong><small>Gratis</small></span>
+        </button>
+        <button class="upgrade" data-placeholder="Mejorar plan gratis">
+          <svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 2.3-3.5C10.8 5 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.3-3.5C13.2 5 12 7 12 7Z"/></svg>
+          <span>Mejorar plan gratis</span>
+        </button>
+      </footer>
+    </aside>
 
-            <div class="sidebar-header">
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="top-spacer"></div>
+        <button class="top-gift" data-placeholder="Plan gratis">
+          <svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 2.3-3.5C10.8 5 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.3-3.5C13.2 5 12 7 12 7Z"/></svg>
+          <span>Gratis</span>
+        </button>
+        <button class="top-icon" data-placeholder="Opciones" aria-label="Opciones">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M3 17v-3l3-3h12l3 3v3M8 11l2-5h4l2 5"/></svg>
+        </button>
+      </header>
 
-                <div class="brand">
-                    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-                    <div class="brand-copy"><span class="brand-text">TAREN</span><small>INTELLIGENCE STUDIO</small></div>
-                </div>
-
-                <div class="sidebar-header-actions">
-
-                    <button
-                        class="icon-button"
-                        id="searchToggle"
-                        aria-label="Buscar chats"
-                        title="Buscar chats"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <path d="m20 20-4-4"></path>
-                        </svg>
-                    </button>
-
-                    <button
-                        class="icon-button close-sidebar"
-                        id="closeSidebar"
-                        aria-label="Cerrar menú"
-                        title="Cerrar menú"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="m18 6-12 12M6 6l12 12"></path>
-                        </svg>
-                    </button>
-
-                </div>
-
-            </div>
-
-            <!-- BUSCADOR -->
-            <div class="sidebar-search" id="sidebarSearch" hidden>
-                <svg viewBox="0 0 24 24">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m20 20-4-4"></path>
-                </svg>
-
-                <input
-                    type="search"
-                    id="chatSearchInput"
-                    placeholder="Buscar en tus chats"
-                    autocomplete="off"
-                >
-
-                <button
-                    id="clearSearch"
-                    class="clear-search"
-                    aria-label="Limpiar búsqueda"
-                >
-                    <svg viewBox="0 0 24 24">
-                        <path d="m18 6-12 12M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- HERRAMIENTAS -->
-            <div class="sidebar-tools">
-
-                <span class="section-title">ESPACIO DE TRABAJO</span>
-
-                <button class="sidebar-item new-chat-item" id="newChat">
-                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-                    <span>Nueva conversación</span><kbd>⌘ K</kbd>
-                </button>
-
-                <button class="sidebar-item" data-tool="images">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>Imágenes</span>
-                </button>
-
-                <button class="sidebar-item" data-tool="library">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
-                        <path d="M4 4.5v17M8 6h8M8 10h8"></path>
-                    </svg>
-                    <span>Biblioteca</span>
-                </button>
-
-                <button class="sidebar-item" data-tool="plugins">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 2v5"></path>
-                        <path d="M12 17v5"></path>
-                        <path d="M2 12h5"></path>
-                        <path d="M17 12h5"></path>
-                        <path d="M7 7l3 3"></path>
-                        <path d="m14 14 3 3"></path>
-                        <path d="m17 7-3 3"></path>
-                        <path d="m10 14-3 3"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <span>Complementos</span>
-                </button>
-
-                <button class="sidebar-item" data-tool="more">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="5" cy="12" r="1"></circle>
-                        <circle cx="12" cy="12" r="1"></circle>
-                        <circle cx="19" cy="12" r="1"></circle>
-                    </svg>
-                    <span>Más</span>
-                </button>
-
-            </div>
-
-            <!-- HISTORIAL -->
-            <div class="sidebar-section">
-
-                <span class="section-title">TU ACTIVIDAD <i></i></span>
-
-                <div class="history" id="history">
-                    <p class="empty-history">
-                        Tus conversaciones aparecerán aquí.
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- PARTE INFERIOR -->
-            <div class="sidebar-bottom">
-
-                <button class="sidebar-item settings-button" id="settingsButton">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="m19.4 15 .1.1a2 2 0 0 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4v.3a2 2 0 0 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1A2 2 0 0 0 1.6 12h-.1a2 2 0 0 1 0-4h.2a2 2 0 0 0 1.4-3.4L3 4.5a2 2 0 0 1 2.8-2.8l.1.1A2 2 0 0 0 9.3.4V.3a2 2 0 0 1 4 0v.2a2 2 0 0 0 3.4 1.4l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a2 2 0 0 0 1.4 3.4h.2a2 2 0 0 1 0 4h-.2a2 2 0 0 0-1.5 2.9Z" transform="translate(2 2) scale(.83)"></path>
-                    </svg>
-                    <span>Configuración</span>
-                </button>
-
-                <button class="profile" id="accountButton" type="button">
-
-                    <div class="avatar" id="accountAvatar">T</div>
-
-                    <div class="profile-info">
-                        <strong>Tu User</strong>
-                        <span id="accountSubtitle">Iniciar sesión</span>
-                    </div>
-
-                    <svg class="profile-chevron" viewBox="0 0 24 24">
-                        <path d="m7 10 5 5 5-5"></path>
-                    </svg>
-
-                </button>
-
-            </div>
-
-        </aside>
-
-
-        <!-- CONTENIDO PRINCIPAL -->
-        <main class="main">
-
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button class="icon-button menu-button" id="menuButton" aria-label="Abrir menú">
-                        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                    </button>
-                    <div class="workspace-breadcrumb"><span>WORKSPACE</span><b>/</b><strong>CHAT GENERAL</strong></div>
-                </div>
-                <div class="topbar-right">
-                    <div class="system-status"><i></i><span>SISTEMA ACTIVO</span></div>
-                    <button class="icon-button" id="themeButton" aria-label="Cambiar apariencia" title="Cambiar apariencia">
-                        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"></path></svg>
-                    </button>
-                </div>
-            </header>
-
-
-            <!-- BIENVENIDA -->
-            <section class="welcome" id="welcome">
-                <div class="welcome-overline"><span class="overline-line"></span> TU CENTRO DE INTELIGENCIA <span class="overline-index">01 / 04</span></div>
-                <div class="welcome-heading">
-                    <div class="welcome-copy">
-                        <h1>Haz que tus<br><span>ideas avancen.</span></h1>
-                        <p>Un espacio para pensar, explorar y construir. ¿Qué vamos a resolver hoy?</p>
-                    </div>
-                    <div class="welcome-emblem" aria-hidden="true">
-                        <div class="emblem-ring ring-one"></div><div class="emblem-ring ring-two"></div>
-                        <div class="emblem-core"><span>T</span></div><i class="emblem-dot dot-one"></i><i class="emblem-dot dot-two"></i>
-                    </div>
-                </div>
-                <div class="suggestion-heading"><span>EMPIEZA POR AQUÍ</span><span class="suggestion-rule"></span><span class="suggestion-count">04 ACCESOS</span></div>
-                <div class="suggestions">
-                    <button class="suggestion" data-prompt="Explícame cómo funciona la inteligencia artificial.">
-                        <span class="suggestion-number">01</span><span class="suggestion-icon">↗</span>
-                        <strong>Explorar una idea</strong><small>Aprende algo nuevo y entiende cómo funciona.</small>
-                    </button>
-                    <button class="suggestion" data-prompt="Ayúdame a crear un proyecto de programación.">
-                        <span class="suggestion-number">02</span><span class="suggestion-icon">⌘</span>
-                        <strong>Construir un proyecto</strong><small>Programa, diseña y convierte ideas en realidad.</small>
-                    </button>
-                    <button class="suggestion" data-prompt="Analiza esta idea y sus posibles ventajas y desventajas.">
-                        <span class="suggestion-number">03</span><span class="suggestion-icon">⌗</span>
-                        <strong>Analizar información</strong><small>Ordena datos y encuentra nuevas perspectivas.</small>
-                    </button>
-                    <button class="suggestion" data-prompt="Ayúdame a escribir un documento profesional.">
-                        <span class="suggestion-number">04</span><span class="suggestion-icon">✳</span>
-                        <strong>Crear contenido</strong><small>Escribe, resume y desarrolla tus textos.</small>
-                    </button>
-                </div>
-                <div class="welcome-footnote"><span class="footnote-mark">T</span><span>TAREN AI</span><span class="footnote-divider"></span><span>UN ESPACIO PARA PENSAR EN GRANDE</span></div>
-            </section>
-
-
-            <!-- MENSAJES -->
-            <section class="chat-messages" id="chatMessages" aria-live="polite">
-            </section>
-
-
-            <!-- ÁREA DE ESCRITURA -->
-            <footer class="composer-area">
-
-                <div class="composer">
-
-                    <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.pdf,.docx,.xlsx" hidden>
-
-                    <div class="composer-tools">
-                        <button
-                            class="attach-button"
-                            id="attachButton"
-                            type="button"
-                            aria-label="Abrir herramientas"
-                            aria-haspopup="menu"
-                            aria-expanded="false"
-                            aria-controls="composerToolsMenu"
-                            title="Más herramientas"
-                        >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M12 5v14M5 12h14"></path>
-                            </svg>
-                        </button>
-                        <div class="composer-tools-menu" id="composerToolsMenu" role="menu" aria-label="Herramientas del chat" hidden>
-                            <button type="button" class="composer-tool-option" data-composer-tool="file" role="menuitem">
-                                <span class="tool-option-icon" aria-hidden="true">↥</span>
-                                <span><strong>Subir archivo</strong><small>PDF, Word, Excel, TXT y más</small></span>
-                            </button>
-                            <button type="button" class="composer-tool-option" data-composer-tool="generate-image" role="menuitem">
-                                <span class="tool-option-icon" aria-hidden="true">▧</span>
-                                <span><strong>Crear imagen</strong><small>Generar una imagen con IA</small></span>
-                            </button>
-                            <button type="button" class="composer-tool-option" data-composer-tool="analyze-image" role="menuitem">
-                                <span class="tool-option-icon" aria-hidden="true">⌕</span>
-                                <span><strong>Analizar imagen</strong><small>Hacer preguntas sobre una imagen</small></span>
-                            </button>
-                            <button type="button" class="composer-tool-option" data-composer-tool="web-search" role="menuitem">
-                                <span class="tool-option-icon" aria-hidden="true">◎</span>
-                                <span><strong>Buscar en internet</strong><small id="webSearchMenuStatus">Activar búsqueda web</small></span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <button
-                        class="web-search-button"
-                        id="webSearchButton"
-                        type="button"
-                        aria-label="Buscar en internet"
-                        aria-pressed="false"
-                        title="Activar búsqueda en internet"
-                    >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <path d="m20 20-4-4"></path>
-                        </svg>
-                    </button>
-
-                    <textarea
-                        id="messageInput"
-                        placeholder="Escribe una idea, una pregunta o lo que quieras crear..."
-                        rows="1"
-                    ></textarea>
-
-                    <button
-                        class="send-button"
-                        id="sendButton"
-                        aria-label="Enviar mensaje"
-                        title="Enviar mensaje"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M12 19V5M5 12l7-7 7 7"></path>
-                        </svg>
-                    </button>
-
-                </div>
-
-                <div class="composer-footer">
-                    <span>
-                        TAREN AI · Las respuestas pueden contener errores. Verifica la información importante.
-                    </span>
-                </div>
-
-            </footer>
-
-        </main>
-
-    </div>
-
-
-    <!-- HERRAMIENTA DE IMÁGENES -->
-    <div class="modal-overlay" id="imagesModal">
-        <div class="settings-modal" style="width:min(620px,100%);max-height:90vh;overflow:auto">
-            <div class="modal-header">
-                <h2>Imágenes de Taren</h2>
-                <button class="icon-button" id="closeImages" aria-label="Cerrar">×</button>
-            </div>
-            <div class="settings-content">
-                <h3>Generar una imagen</h3>
-                <p>Describe la imagen que quieres crear. La generación puede consumir créditos de Pollinations.</p>
-                <textarea id="imagePrompt" rows="3" maxlength="1200" placeholder="Ej.: Un avión comercial aterrizando al atardecer, fotografía realista..." style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);resize:vertical"></textarea>
-                <button class="send-button" id="generateImageButton" type="button" style="width:auto;padding:0 16px;margin-top:10px">Generar imagen</button>
-                <div id="generatedImageArea" style="margin-top:14px"></div>
-                <div class="settings-divider"></div>
-                <h3>Analizar una imagen</h3>
-                <p>Sube una imagen JPG, PNG, WEBP o GIF (máximo 10 MB) para que Gemini la describa.</p>
-                <input type="file" id="imageAnalysisInput" accept="image/jpeg,image/png,image/webp,image/gif">
-                <button class="send-button" id="analyzeImageButton" type="button" style="width:auto;padding:0 16px;margin-top:10px">Analizar imagen</button>
-                <div id="imageAnalysisResult" style="margin-top:14px;white-space:pre-wrap;line-height:1.6"></div>
-            </div>
+      <section class="welcome" id="welcome">
+        <h1>¿Qué te gustaría crear hoy?</h1>
+        <div class="composer-wrap">
+          <form class="composer" id="chatForm">
+            <button class="plus-button" type="button" id="plusButton" aria-label="Agregar">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <textarea id="messageInput" rows="1" placeholder="Escribe tu mensaje a Taren" aria-label="Preguntar a Taren AI"></textarea>
+            <button class="think-button" type="button" data-placeholder="Pensar">
+              <svg viewBox="0 0 24 24"><path d="M9 3a4 4 0 0 0-4 4 4 4 0 0 0 0 8 4 4 0 0 0 4 4M15 3a4 4 0 0 1 4 4 4 4 0 0 1 0 8 4 4 0 0 1-4 4M9 3v18M15 3v18"/></svg>
+              <span>Pensar</span>
+            </button>
+            <button class="mic-button" type="button" data-placeholder="Entrada de voz" aria-label="Micrófono">
+              <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
+            </button>
+            <button class="voice-button" type="button" id="voiceButton" title="Leer la última respuesta en voz alta" aria-label="Leer la última respuesta en voz alta">
+              <svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+            </button>
+            <button class="send-button" type="submit" id="sendButton" aria-label="Enviar" hidden>
+              <svg viewBox="0 0 24 24"><path d="m5 12 14-7-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg>
+            </button>
+          </form>
+          <div class="quick-actions">
+            <button class="quick-action" data-placeholder="Crear una imagen o sticker">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <span>Crear una imagen o sticker</span>
+            </button>
+            <button class="quick-action" data-placeholder="Escribe o edita">
+              <svg viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15Z"/></svg>
+              <span>Escribe o edita</span>
+            </button>
+            <button class="quick-action" data-placeholder="Busca en la web">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              <span>Busca en la web</span>
+            </button>
+          </div>
         </div>
-    </div>
+      </section>
 
-    <!-- MODAL DE CONFIGURACIÓN -->
-    <div class="modal-overlay" id="settingsModal">
-
-        <div class="settings-modal">
-
-            <div class="modal-header">
-
-                <h2>Configuración</h2>
-
-                <button class="icon-button" id="closeSettings" aria-label="Cerrar">
-                    <svg viewBox="0 0 24 24">
-                        <path d="m18 6-12 12M6 6l12 12"></path>
-                    </svg>
-                </button>
-
-            </div>
-
-            <div class="settings-content">
-
-                <h3>Apariencia</h3>
-
-                <p>Taren AI utiliza una interfaz monocromática de negro, gris y blanco.</p>
-
-                <div class="theme-options">
-                    <div class="theme-option active" aria-label="Tema negro y gris">
-                        <span>◐</span>
-                        Negro y gris
-                    </div>
-                </div>
-
-                <div class="settings-divider"></div>
-
-                <h3>Acerca de Taren AI</h3>
-
-                <p>Versión 4.0.0</p>
-
-                <p>Una inteligencia artificial en desarrollo.</p>
-
-            </div>
-
+      <section class="conversation" id="conversation" hidden>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="chat-composer-wrap">
+          <form class="composer" id="chatFormBottom">
+            <button class="plus-button" type="button" data-placeholder="Agregar"> <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            <textarea id="messageInputBottom" rows="1" placeholder="Preguntar a Taren AI" aria-label="Preguntar a Taren AI"></textarea>
+            <button class="think-button" type="button" data-placeholder="Pensar"><svg viewBox="0 0 24 24"><path d="M9 3a4 4 0 0 0-4 4 4 4 0 0 0 0 8 4 4 0 0 0 4 4M15 3a4 4 0 0 1 4 4 4 4 0 0 1 0 8 4 4 0 0 1-4 4M9 3v18M15 3v18"/></svg><span>Pensar</span></button>
+            <button class="mic-button" type="button" data-placeholder="Entrada de voz" aria-label="Micrófono"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button>
+            <button class="voice-button" type="button" id="voiceButtonBottom" title="Leer la última respuesta en voz alta" aria-label="Leer la última respuesta en voz alta"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
+            <button class="send-button" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="m5 12 14-7-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg></button>
+          </form>
         </div>
-
-    </div>
-
-
-    <!-- NOTIFICACIONES -->
-    <div class="taren-toast" id="tarenToast" role="status"></div>
-
-
-    <!-- LIBRERÍAS MARKDOWN -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-
-    <!-- JAVASCRIPT PRINCIPAL -->
-    <script src="script.js"></script>
-
-    <!-- AUTENTICACIÓN FIREBASE -->
-    <script type="module" src="./firebase-auth.js"></script>
-
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=6.0.0"></script>
 </body>
 </html>
