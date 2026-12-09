@@ -72,12 +72,60 @@ function openChat(chat){
   messages.replaceChildren();
   chat.messages.forEach(item=>addMessage(item.role,item.text,false));
 }
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function formatInlineMarkdown(value){
+  let safe=escapeHTML(value);
+  safe=safe.replace(/`([^`]+)`/g,'<code>$1</code>');
+  safe=safe.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  safe=safe.replace(/__(.+?)__/g,'<strong>$1</strong>');
+  safe=safe.replace(/\*(?!\s)(.+?)(?<!\s)\*/g,'<em>$1</em>');
+  safe=safe.replace(/_(?!\s)(.+?)(?<!\s)_/g,'<em>$1</em>');
+  safe=safe.replace(/~~(.+?)~~/g,'<del>$1</del>');
+  return safe;
+}
+function renderFormattedText(element,value){
+  const lines=String(value??"").replace(/\r/g,"").split("\n");
+  const output=[];
+  let paragraph=[];
+  let listType=null;
+  let listItems=[];
+  let codeLines=[];
+  let inCode=false;
+  const flushParagraph=()=>{if(paragraph.length){output.push('<p>'+paragraph.map(formatInlineMarkdown).join('<br>')+'</p>');paragraph=[];}};
+  const flushList=()=>{if(listItems.length){output.push('<'+listType+'>'+listItems.map(item=>'<li>'+formatInlineMarkdown(item)+'</li>').join("")+'</'+listType+'>');listItems=[];listType=null;}};
+  for(const line of lines){
+    if(line.trim().startsWith('```')){
+      if(inCode){output.push('<pre><code>'+escapeHTML(codeLines.join("\n"))+'</code></pre>');codeLines=[];inCode=false;}
+      else{flushParagraph();flushList();inCode=true;}
+      continue;
+    }
+    if(inCode){codeLines.push(line);continue;}
+    const trimmed=line.trim();
+    if(!trimmed){flushParagraph();flushList();continue;}
+    const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if(heading){flushParagraph();flushList();const level=heading[1].length;output.push('<h'+level+'>'+formatInlineMarkdown(heading[2])+'</h'+level+'>');continue;}
+    const unordered=trimmed.match(/^[-*+]\s+(.+)$/);
+    const ordered=trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if(unordered||ordered){
+      flushParagraph();
+      const nextType=unordered?'ul':'ol';
+      if(listType&&listType!==nextType)flushList();
+      listType=nextType;listItems.push((unordered||ordered)[1]);continue;
+    }
+    flushList();paragraph.push(line);
+  }
+  if(inCode)output.push('<pre><code>'+escapeHTML(codeLines.join("\n"))+'</code></pre>');
+  flushParagraph();flushList();
+  element.innerHTML=output.join("");
+}
 function addMessage(role,text,save=true){
   const wrap=document.createElement("article");
   wrap.className="message "+role;
   const body=document.createElement("div");
   body.className="message-body";
-  body.textContent=text;
+  renderFormattedText(body,text);
   wrap.append(body);
   if(role==="assistant"){
     const actions=document.createElement("div");
@@ -317,7 +365,7 @@ async function sendMessage(input,options={}){
       body:JSON.stringify({message:text,history})
     }),piece=>{
       answer+=piece;
-      assistant.body.textContent=answer;
+      renderFormattedText(assistant.body,answer);
       messages.scrollTop=messages.scrollHeight;
     });
     if(!answer.trim()) throw new Error("Taren no devolvió texto.");
@@ -326,7 +374,7 @@ async function sendMessage(input,options={}){
     if(options.voice){speak(answer);voiceReplyNext=false;}
   }catch(error){
     answer="No pude completar la respuesta. "+error.message;
-    assistant.body.textContent=answer;
+    renderFormattedText(assistant.body,answer);
     if(chat.messages.length) chat.messages[chat.messages.length-1].text=answer;
   }finally{
     sending=false;
