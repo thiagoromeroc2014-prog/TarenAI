@@ -9,10 +9,10 @@
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000'/%3E%3Cpath d='M10 12h44v10H37v31H27V22H10z' fill='white'/%3E%3C/svg%3E">
 
-    <link rel="stylesheet" href="style.css?v=4.0.0">
+    <link rel="stylesheet" href="style.css?v=5.0.0">
 </head>
 
-<body data-theme="dark">
+<body data-theme="dark" class="taren-studio">
 
     <div class="app">
 
@@ -22,7 +22,8 @@
             <div class="sidebar-header">
 
                 <div class="brand">
-                    <span class="brand-text">TAREN <small>AI</small></span>
+                    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <div class="brand-copy"><span class="brand-text">TAREN</span><small>INTELLIGENCE STUDIO</small></div>
                 </div>
 
                 <div class="sidebar-header-actions">
@@ -82,13 +83,11 @@
             <!-- HERRAMIENTAS -->
             <div class="sidebar-tools">
 
-                <span class="section-title">HERRAMIENTAS</span>
+                <span class="section-title">ESPACIO DE TRABAJO</span>
 
-                <button class="sidebar-item" id="newChat">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 5v14M5 12h14"></path>
-                    </svg>
-                    <span>Nuevo chat</span>
+                <button class="sidebar-item new-chat-item" id="newChat">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+                    <span>Nueva conversación</span><kbd>⌘ K</kbd>
                 </button>
 
                 <button class="sidebar-item" data-tool="images">
@@ -137,7 +136,7 @@
             <!-- HISTORIAL -->
             <div class="sidebar-section">
 
-                <span class="section-title">RECIENTES</span>
+                <span class="section-title">TU ACTIVIDAD <i></i></span>
 
                 <div class="history" id="history">
                     <p class="empty-history">
@@ -182,77 +181,54 @@
         <main class="main">
 
             <header class="topbar">
-
-                <button
-                    class="icon-button menu-button"
-                    id="menuButton"
-                    aria-label="Abrir menú"
-                >
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-
-                <div class="model-selector">
-                    <strong>Taren AI</strong>
-                    <span class="version">4.0</span>
-                    <span class="arrow">⌄</span>
+                <div class="topbar-left">
+                    <button class="icon-button menu-button" id="menuButton" aria-label="Abrir menú">
+                        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <div class="workspace-breadcrumb"><span>WORKSPACE</span><b>/</b><strong>CHAT GENERAL</strong></div>
                 </div>
-
-                <button
-                    class="icon-button"
-                    id="themeButton"
-                    aria-label="Cambiar apariencia"
-                    title="Cambiar apariencia"
-                >
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"></path>
-                    </svg>
-                </button>
-
+                <div class="topbar-right">
+                    <div class="system-status"><i></i><span>SISTEMA ACTIVO</span></div>
+                    <button class="icon-button" id="themeButton" aria-label="Cambiar apariencia" title="Cambiar apariencia">
+                        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"></path></svg>
+                    </button>
+                </div>
             </header>
 
 
             <!-- BIENVENIDA -->
             <section class="welcome" id="welcome">
-
-                <div class="welcome-logo">T</div>
-
-                <h1>¿En qué puedo ayudarte?</h1>
-
-                <p>
-                    Soy Taren, tu asistente de inteligencia artificial.
-                    Analicemos tus ideas.
-                </p>
-
-                <div class="suggestions">
-
-                    <button class="suggestion" data-prompt="Explícame cómo funciona la inteligencia artificial.">
-                        <span>✧</span>
-                        <strong>Aprender algo</strong>
-                        <small>Explorar nuevos conocimientos</small>
-                    </button>
-
-                    <button class="suggestion" data-prompt="Ayúdame a crear un proyecto de programación.">
-                        <span>⌘</span>
-                        <strong>Programar</strong>
-                        <small>Desarrollar una idea</small>
-                    </button>
-
-                    <button class="suggestion" data-prompt="Analiza esta idea y sus posibles ventajas y desventajas.">
-                        <span>◈</span>
-                        <strong>Analizar</strong>
-                        <small>Examinar información</small>
-                    </button>
-
-                    <button class="suggestion" data-prompt="Ayúdame a escribir un documento profesional.">
-                        <span>▤</span>
-                        <strong>Escribir</strong>
-                        <small>Crear contenido</small>
-                    </button>
-
+                <div class="welcome-overline"><span class="overline-line"></span> TU CENTRO DE INTELIGENCIA <span class="overline-index">01 / 04</span></div>
+                <div class="welcome-heading">
+                    <div class="welcome-copy">
+                        <h1>Haz que tus<br><span>ideas avancen.</span></h1>
+                        <p>Un espacio para pensar, explorar y construir. ¿Qué vamos a resolver hoy?</p>
+                    </div>
+                    <div class="welcome-emblem" aria-hidden="true">
+                        <div class="emblem-ring ring-one"></div><div class="emblem-ring ring-two"></div>
+                        <div class="emblem-core"><span>T</span></div><i class="emblem-dot dot-one"></i><i class="emblem-dot dot-two"></i>
+                    </div>
                 </div>
-
+                <div class="suggestion-heading"><span>EMPIEZA POR AQUÍ</span><span class="suggestion-rule"></span><span class="suggestion-count">04 ACCESOS</span></div>
+                <div class="suggestions">
+                    <button class="suggestion" data-prompt="Explícame cómo funciona la inteligencia artificial.">
+                        <span class="suggestion-number">01</span><span class="suggestion-icon">↗</span>
+                        <strong>Explorar una idea</strong><small>Aprende algo nuevo y entiende cómo funciona.</small>
+                    </button>
+                    <button class="suggestion" data-prompt="Ayúdame a crear un proyecto de programación.">
+                        <span class="suggestion-number">02</span><span class="suggestion-icon">⌘</span>
+                        <strong>Construir un proyecto</strong><small>Programa, diseña y convierte ideas en realidad.</small>
+                    </button>
+                    <button class="suggestion" data-prompt="Analiza esta idea y sus posibles ventajas y desventajas.">
+                        <span class="suggestion-number">03</span><span class="suggestion-icon">⌗</span>
+                        <strong>Analizar información</strong><small>Ordena datos y encuentra nuevas perspectivas.</small>
+                    </button>
+                    <button class="suggestion" data-prompt="Ayúdame a escribir un documento profesional.">
+                        <span class="suggestion-number">04</span><span class="suggestion-icon">✳</span>
+                        <strong>Crear contenido</strong><small>Escribe, resume y desarrolla tus textos.</small>
+                    </button>
+                </div>
+                <div class="welcome-footnote"><span class="footnote-mark">T</span><span>TAREN AI</span><span class="footnote-divider"></span><span>UN ESPACIO PARA PENSAR EN GRANDE</span></div>
             </section>
 
 
@@ -319,7 +295,7 @@
 
                     <textarea
                         id="messageInput"
-                        placeholder="Escribe tu mensaje a Taren..."
+                        placeholder="Escribe una idea, una pregunta o lo que quieras crear..."
                         rows="1"
                     ></textarea>
 
@@ -338,7 +314,7 @@
 
                 <div class="composer-footer">
                     <span>
-                        Taren AI puede cometer errores. Verifica la información importante.
+                        TAREN AI · Las respuestas pueden contener errores. Verifica la información importante.
                     </span>
                 </div>
 
