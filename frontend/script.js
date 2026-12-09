@@ -184,7 +184,12 @@ function typesetMathWhenReady(element){
   if(!element)return;
   clearTimeout(element._mathTypesetTimer);
   element._mathTypesetTimer=setTimeout(()=>{
-    if(!window.MathJax?.typesetPromise)return;
+    if(!window.MathJax?.typesetPromise){
+      element._mathTypesetRetries=(element._mathTypesetRetries||0)+1;
+      if(element._mathTypesetRetries<=20)typesetMathWhenReady(element);
+      return;
+    }
+    element._mathTypesetRetries=0;
     window.MathJax.typesetClear?.([element]);
     window.MathJax.typesetPromise([element]).catch(error=>console.warn("No se pudo renderizar una fórmula:",error));
   },90);
