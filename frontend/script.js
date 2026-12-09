@@ -674,6 +674,7 @@ window.addEventListener("resize",()=>{
     sidebar.classList.add("mobile-hidden");
   }
 });
+setMobileNav(false);
 document.getElementById("searchButton").addEventListener("click",()=>notify("El buscador se agregará más adelante."));
 const projectsModal=document.getElementById("projectsModal");
 function renderProjects(){
