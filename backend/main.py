@@ -124,6 +124,12 @@ class ReferenceImageRequest(BaseModel):
     query: str = Field(min_length=3, max_length=500)
 
 
+class SavedChatRequest(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    title: str = Field(min_length=1, max_length=200)
+    messages: list[ChatMessage] = Field(default_factory=list, max_length=500)
+
+
 
 
 def make_sse(data: dict) -> str:
@@ -207,6 +213,85 @@ async def health():
 @app.get("/api/config")
 async def public_config():
     return {"supabase_url": SUPABASE_URL, "supabase_publishable_key": SUPABASE_PUBLISHABLE_KEY}
+
+
+@app.get("/api/chats")
+async def get_saved_chats(authorization: str | None = Header(default=None)):
+    user = verify_supabase_token(authorization)
+    token = authorization.split(" ", 1)[1].strip()
+    try:
+        response = requests.get(
+            f"{SUPABASE_URL}/rest/v1/taren_chats",
+            params={"select": "id,title,messages,updated_at", "order": "updated_at.desc"},
+            headers={
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Authorization": f"Bearer {token}",
+            },
+            timeout=12,
+        )
+        if response.status_code >= 400:
+            logger.error("Supabase chats GET %s: %s", response.status_code, response.text[:500])
+            raise HTTPException(status_code=502, detail="No se pudieron cargar tus conversaciones.")
+        return {"chats": response.json()}
+    except requests.RequestException:
+        logger.exception("No se pudieron cargar las conversaciones guardadas.")
+        raise HTTPException(status_code=503, detail="No se pudo conectar con el almacenamiento de chats.")
+
+
+@app.post("/api/chats")
+async def save_chat(request: SavedChatRequest, authorization: str | None = Header(default=None)):
+    user = verify_supabase_token(authorization)
+    token = authorization.split(" ", 1)[1].strip()
+    payload = {
+        "id": request.id,
+        "user_id": user.get("id"),
+        "title": request.title.strip()[:200] or "Chat nuevo",
+        "messages": [item.model_dump() for item in request.messages],
+    }
+    try:
+        response = requests.post(
+            f"{SUPABASE_URL}/rest/v1/taren_chats",
+            params={"on_conflict": "id"},
+            headers={
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Prefer": "resolution=merge-duplicates,return=minimal",
+            },
+            json=payload,
+            timeout=12,
+        )
+        if response.status_code >= 400:
+            logger.error("Supabase chats POST %s: %s", response.status_code, response.text[:500])
+            raise HTTPException(status_code=502, detail="No se pudo guardar esta conversación.")
+        return {"ok": True}
+    except requests.RequestException:
+        logger.exception("No se pudo guardar la conversación.")
+        raise HTTPException(status_code=503, detail="No se pudo conectar con el almacenamiento de chats.")
+
+
+@app.delete("/api/chats/{chat_id}")
+async def delete_saved_chat(chat_id: str, authorization: str | None = Header(default=None)):
+    verify_supabase_token(authorization)
+    token = authorization.split(" ", 1)[1].strip()
+    try:
+        response = requests.delete(
+            f"{SUPABASE_URL}/rest/v1/taren_chats",
+            params={"id": f"eq.{chat_id}"},
+            headers={
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Authorization": f"Bearer {token}",
+                "Prefer": "return=minimal",
+            },
+            timeout=12,
+        )
+        if response.status_code >= 400:
+            logger.error("Supabase chats DELETE %s: %s", response.status_code, response.text[:500])
+            raise HTTPException(status_code=502, detail="No se pudo eliminar la conversación.")
+        return {"ok": True}
+    except requests.RequestException:
+        logger.exception("No se pudo eliminar la conversación.")
+        raise HTTPException(status_code=503, detail="No se pudo conectar con el almacenamiento de chats.")
 
 
 @app.post("/api/reference-images")
