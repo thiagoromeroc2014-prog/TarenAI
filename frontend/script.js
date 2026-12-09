@@ -229,6 +229,7 @@ function updateAccount(session){
  avatar.textContent=session?displayName.split(/\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase():"";
  upgrade.hidden=!session;
  promo.classList.toggle("is-authenticated",!!session);
+ refreshAccountMenu(session);
  if(title) title.textContent=session?("Hola, "+firstName+". ¿Todo listo para empezar?"):"¿Qué te gustaría crear hoy?";
 }
 async function initSupabaseAuth(){
@@ -254,10 +255,40 @@ async function initSupabaseAuth(){
   });
  }catch(e){console.error(e);setAuthStatus(e.message,true);}
 }
-document.getElementById("accountButton").addEventListener("click",async()=>{
- if(currentSession){if(confirm("¿Quieres cerrar sesión?")){await supabaseClient.auth.signOut();updateAccount(null);localStorage.removeItem("taren_has_logged_in");notify("Sesión cerrada.");}}
- else openAuthModal();
+const accountMenu=document.getElementById("accountMenu");
+function toggleAccountMenu(force){
+ const open=typeof force==="boolean"?force:accountMenu.hidden;
+ accountMenu.hidden=!open;
+ document.getElementById("accountButton").setAttribute("aria-expanded",String(open));
+}
+document.getElementById("accountButton").addEventListener("click",()=>{
+ if(!currentSession){openAuthModal();return;}
+ toggleAccountMenu();
 });
+document.addEventListener("click",event=>{
+ if(!accountMenu.hidden&&!accountMenu.contains(event.target)&&!document.getElementById("accountButton").contains(event.target))toggleAccountMenu(false);
+});
+function refreshAccountMenu(session){
+ const user=session?.user;
+ const name=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"Tu cuenta";
+ document.getElementById("menuUserName").textContent=name;
+ document.getElementById("menuUserEmail").textContent=user?.email||"Cuenta personal";
+ document.getElementById("menuAvatar").textContent=name.split(/\\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase();
+}
+document.getElementById("switchAccount").addEventListener("click",async()=>{
+ toggleAccountMenu(false);
+ if(supabaseClient&&currentSession){await supabaseClient.auth.signOut();updateAccount(null);localStorage.removeItem("taren_has_logged_in");}
+ openAuthModal();
+});
+document.getElementById("menuSignOut").addEventListener("click",async()=>{
+ toggleAccountMenu(false);
+ if(supabaseClient&&currentSession){await supabaseClient.auth.signOut();updateAccount(null);localStorage.removeItem("taren_has_logged_in");notify("Sesión cerrada.");}
+});
+document.querySelectorAll("[data-account-action]").forEach(button=>button.addEventListener("click",()=>{
+ toggleAccountMenu(false);
+ const labels={plan:"Los planes de Taren estarán disponibles próximamente.",customize:"La personalización estará disponible próximamente.",profile:"El perfil estará disponible próximamente.",settings:"La configuración estará disponible próximamente.",help:"El centro de ayuda estará disponible próximamente."};
+ notify(labels[button.dataset.accountAction]);
+}));
 document.getElementById("authClose").addEventListener("click",closeAuthModal);
 authBackdrop.addEventListener("click",e=>{if(e.target===authBackdrop)closeAuthModal();});
 document.getElementById("googleSignIn").addEventListener("click",async()=>{
