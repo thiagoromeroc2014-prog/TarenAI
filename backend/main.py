@@ -191,6 +191,35 @@ def extract_office_text(name: str, mime_type: str, decoded: bytes) -> str:
     return extracted[:180000]
 
 
+def extract_opendocument_text(name: str, decoded: bytes) -> str:
+    """Extrae texto de OpenDocument (ODT, ODS y ODP)."""
+    import io
+    from odf import teletype
+    from odf.opendocument import load
+    from odf.text import P
+    from odf.table import Table, TableRow, TableCell
+    try:
+        document = load(io.BytesIO(decoded))
+        chunks: list[str] = []
+        for paragraph in document.getElementsByType(P):
+            value = teletype.extractText(paragraph).strip()
+            if value:
+                chunks.append(value)
+        for table in document.getElementsByType(Table):
+            chunks.append("TABLA")
+            for row in table.getElementsByType(TableRow):
+                values = []
+                for cell in row.getElementsByType(TableCell):
+                    values.append(" ".join(teletype.extractText(p) for p in cell.getElementsByType(P)).strip())
+                if any(values):
+                    chunks.append(" | ".join(values))
+        result = "\n".join(chunks).strip()
+        return result[:180000] if result else "[No se encontró texto extraíble en el documento.]"
+    except Exception as exc:
+        logger.exception("No se pudo extraer OpenDocument %s", name)
+        raise HTTPException(status_code=400, detail=f"No se pudo leer {name}. Comprueba que no esté dañado o protegido.") from exc
+
+
 def build_contents(request: ChatRequest) -> list[dict]:
     """Normaliza el historial y adjunta archivos según su tipo real."""
     history = request.history[-30:]
@@ -234,7 +263,17 @@ def build_contents(request: ChatRequest) -> list[dict]:
         if extension in ("docx", "xlsx", "pptx"):
             extracted = extract_office_text(attachment.name, mime, decoded)
             current_parts.append({"text": f"\n\nCONTENIDO EXTRAÍDO DEL ARCHIVO {attachment.name}:\n{extracted}"})
-        elif mime.startswith("text/") or mime == "application/json" or extension in ("txt", "md", "csv", "json"):
+        elif extension in ("odt", "ods", "odp"):
+            extracted = extract_opendocument_text(attachment.name, decoded)
+            current_parts.append({"text": f"\n\nCONTENIDO EXTRAÍDO DEL ARCHIVO {attachment.name}:\n{extracted}"})
+        elif extension == "rtf":
+            try:
+                from striprtf.striprtf import rtf_to_text
+                extracted = rtf_to_text(decoded.decode("utf-8", errors="replace"))
+            except Exception as exc:
+                raise HTTPException(status_code=400, detail=f"No se pudo leer el archivo RTF {attachment.name}.") from exc
+            current_parts.append({"text": f"\n\nCONTENIDO DEL ARCHIVO {attachment.name}:\n{extracted[:180000]}"})
+        elif mime.startswith("text/") or mime in ("application/json", "application/xml", "application/x-yaml") or extension in ("txt", "md", "csv", "tsv", "json", "xml", "html", "htm", "yaml", "yml", "log", "ini", "toml", "py", "js", "ts", "jsx", "tsx", "css", "html", "sql", "sh", "java", "c", "cpp", "h", "hpp", "cs", "go", "rs", "php", "rb", "swift", "kt", "dart", "vue", "svelte", "ipynb"):
             try:
                 extracted = decoded.decode("utf-8-sig")
             except UnicodeDecodeError:
