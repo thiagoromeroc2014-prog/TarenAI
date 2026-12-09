@@ -219,3 +219,10 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 @keyframes thinkingShine{0%{background-position:100% 0}100%{background-position:-140% 0}}
 @keyframes thinkingFade{0%,100%{opacity:.62}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.thinking-label,.thinking-subtitle{animation:none}}
+
+/* Evita el hueco vacío entre el estado de pensamiento y las reacciones */
+.message.is-thinking{gap:0}
+.message.is-thinking .message-body:empty{display:none}
+.message.is-thinking .message-actions{display:none}
+.thinking-status{margin-bottom:2px}
+.thinking-subtitle{padding-bottom:0}
