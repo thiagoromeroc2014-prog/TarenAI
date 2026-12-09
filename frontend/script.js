@@ -78,6 +78,7 @@ function escapeHTML(value){
 }
 function formatInlineMarkdown(value){
   let safe=escapeHTML(value);
+  safe=safe.replace(/\[\[imagen:\s*([^\]]+)\]\]/gi,(_,query)=>'<span class="reference-inline-slot" data-query="'+query.trim().replace(/"/g,'&quot;')+'"></span>');
   safe=safe.replace(/`([^`]+)`/g,'<code>$1</code>');
   safe=safe.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/gi,(_,alt,url)=>'<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+alt+'" loading="lazy" referrerpolicy="no-referrer"></a>');
   safe=safe.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi,(_,label,url)=>{
@@ -351,18 +352,51 @@ function shouldShowReferenceImages(prompt){
   const nonVisual=/(resuelve|calcula|cuánto es|cuanto es|deriva|integra|código|codigo|programa|error en|corrige este)/i.test(value);
   return !nonVisual&&(explicit||(visualTopics&&visualQuestion));
 }
+async function fetchReferenceImageCandidates(query,accessToken){
+  const response=await fetch(REFERENCE_IMAGES_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+    body:JSON.stringify({query:String(query||"").slice(0,220)})
+  });
+  if(!response.ok)throw new Error("La búsqueda de imágenes respondió "+response.status);
+  const data=await response.json();
+  return Array.isArray(data.images)?data.images:[];
+}
+async function getLoadableImages(items,limit=3){
+  const candidates=items.filter(item=>item&&typeof item.url==="string"&&/^https?:\/\//i.test(item.url)).slice(0,10);
+  const checked=await Promise.all(candidates.map(item=>new Promise(resolve=>{
+    const probe=new Image();
+    probe.referrerPolicy="no-referrer";
+    probe.onload=()=>resolve(item);
+    probe.onerror=()=>resolve(null);
+    probe.src=item.url;
+  })));
+  return checked.filter(Boolean).slice(0,limit);
+}
+function makeReferenceFigure(item,small=false){
+  const figure=document.createElement("figure");
+  figure.className=small?"reference-image-card reference-image-card-small":"reference-image-card";
+  const link=document.createElement("a");
+  link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
+  const image=document.createElement("img");
+  image.src=item.url;
+  image.alt=String(item.description||"Imagen relacionada").slice(0,180);
+  image.loading="lazy";image.referrerPolicy="no-referrer";
+  link.append(image);figure.append(link);
+  if(item.description){
+    const caption=document.createElement("figcaption");
+    caption.textContent=String(item.description).slice(0,120);
+    figure.append(caption);
+  }
+  return figure;
+}
 async function loadReferenceImages(messageElement,prompt,accessToken){
   if(!shouldShowReferenceImages(prompt))return;
   try{
-    const response=await fetch(REFERENCE_IMAGES_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
-      body:JSON.stringify({query:prompt})
-    });
-    if(!response.ok){console.warn("Búsqueda de imágenes respondió",response.status);return;}
-    const data=await response.json();
-    const images=Array.isArray(data.images)?data.images.slice(0,3):[];
-    if(!images.length){console.warn("Tavily no devolvió imágenes para:",prompt,data);return;}
+    const candidates=await fetchReferenceImageCandidates(prompt,accessToken);
+    const images=await getLoadableImages(candidates,3);
+    if(images.length<3)console.warn("La búsqueda encontró menos de 3 imágenes que se pudieron cargar.",images.length);
+    if(!images.length)return;
     const section=document.createElement("section");
     section.className="reference-images inline-reference-gallery";
     const heading=document.createElement("div");
@@ -370,36 +404,30 @@ async function loadReferenceImages(messageElement,prompt,accessToken){
     heading.textContent="Imágenes relacionadas";
     const grid=document.createElement("div");
     grid.className="reference-images-grid";
-    images.forEach(item=>{
-      if(!item||typeof item.url!=="string"||!/^https?:\/\//i.test(item.url))return;
-      const figure=document.createElement("figure");
-      figure.className="reference-image-card";
-      const link=document.createElement("a");
-      link.href=item.url;
-      link.target="_blank";
-      link.rel="noopener noreferrer";
-      const image=document.createElement("img");
-      image.src=item.url;
-      image.alt=String(item.description||"Imagen de referencia").slice(0,180);
-      image.loading="lazy";
-      image.referrerPolicy="no-referrer";
-      image.onerror=()=>figure.remove();
-      link.append(image);
-      figure.append(link);
-      if(item.description){
-        const caption=document.createElement("figcaption");
-        caption.textContent=String(item.description).slice(0,120);
-        figure.append(caption);
-      }
-      grid.append(figure);
-    });
-    if(!grid.children.length)return;
+    images.forEach(item=>grid.append(makeReferenceFigure(item)));
     section.append(heading,grid);
-    const firstParagraph=messageElement.querySelector(".message-body p");
-    if(firstParagraph) firstParagraph.insertAdjacentElement("afterend",section);
-    else messageElement.querySelector(".message-body")?.append(section);
+    const body=messageElement.querySelector(".message-body");
+    if(body)body.prepend(section);
   }catch(error){
     console.warn("No se pudieron cargar imágenes de referencia:",error);
+  }
+}
+async function loadInlineReferenceImages(messageBody,accessToken){
+  const slots=[...messageBody.querySelectorAll(".reference-inline-slot")];
+  for(const slot of slots){
+    const query=slot.dataset.query||"";
+    if(!query.trim()){slot.remove();continue;}
+    try{
+      const candidates=await fetchReferenceImageCandidates(query,accessToken);
+      const [item]=await getLoadableImages(candidates,1);
+      if(!item){slot.remove();continue;}
+      const figure=makeReferenceFigure(item,true);
+      figure.classList.add("reference-inline-figure");
+      slot.replaceWith(figure);
+    }catch(error){
+      console.warn("No se pudo cargar una imagen de apoyo:",error);
+      slot.remove();
+    }
   }
 }
 
@@ -455,7 +483,11 @@ async function sendMessage(input,options={}){
     if(!answer.trim()) throw new Error("Taren no devolvió texto.");
     chat.messages[chat.messages.length-1].text=answer;
     lastAnswer=answer;
-    await loadReferenceImages(assistant.wrap,text,currentSession.access_token);
+    renderFormattedText(assistant.body,answer);
+    await Promise.all([
+      loadReferenceImages(assistant.wrap,text,currentSession.access_token),
+      loadInlineReferenceImages(assistant.body,currentSession.access_token)
+    ]);
     if(options.voice){speak(answer);voiceReplyNext=false;}
   }catch(error){
     thinking.classList.add("finished");
