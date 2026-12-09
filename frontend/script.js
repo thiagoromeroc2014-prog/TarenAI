@@ -115,7 +115,7 @@ function renderFormattedText(element,value){
     const trimmed=line.trim();
     if(!trimmed){flushParagraph();flushList();continue;}
     if(/^(?:---+|\*\*\*+|___+)\s*$/.test(trimmed)){flushParagraph();flushList();output.push('<hr>');continue;}
-    const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
+    const heading=trimmed.match(/^\\?(#{1,6})\s+(.+)$/);
     if(heading){flushParagraph();flushList();const level=heading[1].length;output.push('<h'+level+'>'+formatInlineMarkdown(heading[2])+'</h'+level+'>');continue;}
     const unordered=trimmed.match(/^[-*+]\s+(.+)$/);
     const ordered=trimmed.match(/^\d+[.)]\s+(.+)$/);
