@@ -50,9 +50,9 @@
       </section>
 
       <footer class="side-bottom">
-        <button class="account">
+        <button class="account" id="accountButton">
           <span class="avatar">T</span>
-          <span class="account-copy"><strong>Usuario</strong><small>Gratis</small></span>
+          <span class="account-copy"><strong id="accountName">INICIAR SESIÓN</strong><small id="accountPlan">Accede a tu cuenta</small></span>
         </button>
         <button class="upgrade" data-placeholder="Mejorar plan gratis">
           <svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 2.3-3.5C10.8 5 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.3-3.5C13.2 5 12 7 12 7Z"/></svg>
@@ -131,6 +131,6 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=6.0.0"></script>
+  <div class="auth-backdrop" id="authBackdrop" hidden><section class="auth-modal" role="dialog" aria-modal="true"><button class="auth-close" id="authClose">×</button><div class="auth-brand"><span class="brand-mark">T</span> Taren AI</div><h2 id="authTitle">Inicia sesión para continuar</h2><p class="auth-description" id="authDescription">Crea una cuenta o inicia sesión para conversar con Taren AI.</p><button class="google-auth" id="googleSignIn"><b class="google-g">G</b> Continuar con Google</button><div class="auth-divider"><span>o continúa con tu correo</span></div><form id="emailForm" class="email-auth"><label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" placeholder="tunombre@correo.com" required><button type="submit">Enviar código</button></form><form id="otpForm" class="email-auth" hidden><label for="authCode">Código de verificación</label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required><button type="submit">Verificar código</button><button type="button" class="auth-back" id="backToEmail">Usar otro correo</button></form><p class="auth-status" id="authStatus"></p><button class="auth-switch" id="useAnotherAccount" hidden>Usar otra cuenta</button></section></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js?v=6.1.0"></script>
 </body>
 </html>
