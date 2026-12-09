@@ -193,6 +193,7 @@ async def health():
         "version": APP_VERSION,
         "model": GEMINI_MODEL,
         "api_key_configured": bool(GEMINI_API_KEY),
+        "image_search_configured": bool(TAVILY_API_KEY),
     }
 
 
