@@ -76,6 +76,19 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .auth-backdrop{position:fixed;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:18px}.auth-backdrop[hidden]{display:none}.auth-modal{position:relative;width:min(420px,100%);background:#151515;border:1px solid #343434;border-radius:18px;padding:30px;color:#eee;box-shadow:0 24px 80px #000b}.auth-close{position:absolute;right:14px;top:12px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#aaa;padding:5px}.auth-close svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}.auth-brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;margin-bottom:25px}.auth-modal h2{font-size:22px;text-align:center;margin:0 0 9px}.auth-description{font-size:13px;color:#aaa;text-align:center;line-height:1.5;margin:0 0 22px}.google-auth,.email-auth button[type=submit]{width:100%;height:44px;border:1px solid #454545;border-radius:9px;background:#eee;color:#111;font-weight:600}.google-auth{display:flex;align-items:center;justify-content:center;gap:11px}.google-logo{width:20px;height:20px;flex:none;stroke:none}.google-auth span{line-height:1}.email-auth label{display:flex;align-items:center;gap:7px}.field-icon{width:15px;height:15px;stroke:#aaa;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.auth-divider{display:flex;align-items:center;gap:12px;color:#888;font-size:11px;margin:20px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#383838;flex:1}.email-auth{display:flex;flex-direction:column;gap:9px}.email-auth[hidden]{display:none}.email-auth label{font-size:12px;color:#ccc}.email-auth input{height:43px;border:1px solid #414141;border-radius:8px;background:#090909;color:#fff;padding:0 12px}.email-auth button[type=submit]{margin-top:5px}.auth-back,.auth-switch{border:0;background:transparent;color:#bbb;padding:8px;font-size:12px}.auth-status{min-height:18px;text-align:center;color:#bbb;font-size:12px;margin:14px 0 0}.auth-status.error{color:#ff8d8d}.auth-switch{display:block;margin:8px auto 0}
 
 
+
+/* Controles de barra lateral e símbolos consistentes */
+.sidebar-open{display:none;flex:none;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid #303030;border-radius:9px;background:#171717;color:#d5d5d5;padding:7px}
+.sidebar-open:hover{background:#252525;color:#fff;border-color:#505050}
+.sidebar-open svg{width:19px;height:19px;stroke-width:1.8}
+.sidebar.collapsed ~ .main .sidebar-open{display:grid}
+.sidebar-open[hidden]{display:none!important}
+.head-icon svg,.nav-item svg,.quick-action svg,.plus-button svg,.mic-button svg,.think-button svg,.voice-button svg,.send-button svg,.top-gift svg,.top-icon svg{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.head-icon,.nav-item,.quick-action,.plus-button,.mic-button,.think-button,.voice-button,.send-button,.top-icon{transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+.read-aloud{display:inline-flex;align-items:center;gap:7px}
+.read-aloud svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.sidebar-open{display:none!important}}
+
 /* Animaciones suaves: paneles que se abren, sin efectos futuristas */
 .auth-backdrop:not([hidden]){
   animation: authBackdropIn .2s ease-out both;
