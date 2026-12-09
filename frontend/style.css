@@ -6,7 +6,7 @@ button{color:inherit;cursor:pointer}
 .app{display:flex;width:calc(100% - 8px);height:calc(100% - 8px);margin:4px;border:1px solid #333;border-radius:6px;background:#000;overflow:hidden}
 .sidebar{width:340px;min-width:340px;height:100%;display:flex;flex-direction:column;padding:10px;background:#000;border-right:1px solid #262626;transition:width .18s,min-width .18s}
 .side-head{height:40px;min-height:40px;display:flex;align-items:center;padding:0 8px 10px;gap:14px}
-.brand{font-size:20px;font-weight:700;letter-spacing:-.7px;margin-right:auto;color:#f3f3f3;display:flex;align-items:center;gap:9px}.brand-mark{width:25px;height:25px;border-radius:8px;background:#174d43;color:#b9f4df;display:grid;place-items:center;font-size:14px;letter-spacing:0}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.7px;margin-right:auto;color:#f3f3f3;display:flex;align-items:center;gap:9px}.brand-mark{width:25px;height:25px;border-radius:8px;background:#174d43;color:#b9f4df;display:grid;place-items:center;font-size:14px;letter-spacing:0}.brand-logo{width:29px;height:29px;object-fit:contain;display:block;flex:none;background:transparent}
 .head-icon,.top-icon,.mobile-menu{border:0;background:transparent;width:30px;height:30px;display:grid;place-items:center;color:#aaa;border-radius:7px;padding:5px}
 .head-icon:hover,.top-icon:hover,.mobile-menu:hover{background:#1c1c1c;color:#fff}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
