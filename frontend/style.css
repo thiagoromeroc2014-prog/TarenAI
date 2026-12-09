@@ -140,3 +140,22 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .quick-actions{display:none}
 .voice-button,.send-button{background:#2563eb;color:#fff;border-radius:50%}
 .voice-button:hover,.send-button:hover{background:#1d4ed8}
+
+/* Menú de cuenta propio de Taren AI */
+.side-bottom{position:relative}
+.account-menu{position:absolute;z-index:15;left:12px;bottom:82px;width:min(318px,calc(100% - 24px));padding:10px;background:#202020;border:1px solid #3a3a3a;border-radius:16px;box-shadow:0 16px 48px #000b;animation:accountMenuIn .17s ease-out both}
+.account-menu[hidden]{display:none}
+.account-menu-user{display:flex;align-items:center;gap:10px;padding:9px 9px 12px;min-width:0}
+.account-menu-user>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.account-menu-user strong{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu-user small{font-size:10px;color:#aaa}
+.menu-avatar{width:27px;height:27px}
+.account-menu-divider{height:1px;background:#414141;margin:6px 3px}
+.account-menu-item{width:100%;height:39px;display:flex;align-items:center;gap:11px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#e5e5e5;text-align:left;font-size:12px}
+.account-menu-item:hover{background:#303030}
+.menu-symbol{width:20px;height:20px;display:grid;place-items:center;flex:none;color:#c5c5c5;font-size:17px}
+.account-switch{color:#d5d5d5}
+.logout-item{color:#e2b1b1}
+.logout-item .menu-symbol{color:#e2b1b1}
+@keyframes accountMenuIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.account-menu{left:10px;width:min(318px,calc(100% - 20px));bottom:78px}}
