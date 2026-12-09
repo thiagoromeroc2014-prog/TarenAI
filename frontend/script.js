@@ -356,7 +356,7 @@ async function sendMessage(input,options={}){
   const assistant=addMessage("assistant","");
   const thinking=document.createElement("div");
   thinking.className="thinking-status";
-  thinking.innerHTML='<button class="thinking-toggle" type="button" aria-expanded="false"><span class="thinking-label">PENSANDO</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="thinking-details" hidden><strong>Cómo prepara Taren la respuesta</strong><p>Interpreta tu mensaje, revisa el contexto de esta conversación y genera una respuesta con el modelo de inteligencia artificial.</p><small>Este panel explica el proceso de forma resumida; no muestra código interno ni razonamientos privados del modelo.</small></div>';
+  thinking.innerHTML='<button class="thinking-toggle" type="button" aria-expanded="false"><span class="thinking-label">PENSANDO</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="thinking-subtitle">Taren está pensando...</div><div class="thinking-details" hidden><strong>Cómo prepara Taren la respuesta</strong><p>Interpreta tu mensaje, revisa el contexto de esta conversación y genera una respuesta con el modelo de inteligencia artificial.</p><small>Este panel explica el proceso de forma resumida; no muestra código interno ni razonamientos privados del modelo.</small></div>';
   assistant.wrap.insertBefore(thinking,assistant.body);
   const thinkingToggle=thinking.querySelector(".thinking-toggle");
   thinkingToggle.addEventListener("click",()=>{
