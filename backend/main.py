@@ -418,15 +418,62 @@ async def analyze_image(file: UploadFile = File(...)):
         await file.close()
 
 
+def improve_image_prompt(user_prompt: str) -> str:
+    """
+    Mejora la descripción para el modelo de imágenes, conservando exactamente
+    los sujetos, acciones y relaciones espaciales que pidió el usuario.
+    Si Gemini no está disponible o alcanza su cuota, usa el texto original.
+    """
+    if not GEMINI_API_KEY:
+        return user_prompt
+
+    client = None
+    try:
+        client = genai.Client(api_key=GEMINI_API_KEY)
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=(
+                "Rewrite the user's image request as one clear, detailed image-generation "
+                "prompt in English. Preserve every named subject, object, action, and "
+                "spatial relationship exactly. Do not replace the requested action with "
+                "a different one and do not invent extra people or events. Resolve typos "
+                "and obvious spelling errors. Make the scene physically coherent. "
+                "For example, 'a person in a car' means the person is seated inside the "
+                "car, not passing through it. Describe camera framing, lighting, and "
+                "realistic proportions only when useful. Return only the final prompt, "
+                "with no explanation or quotation marks.\n\n"
+                f"USER REQUEST: {user_prompt}"
+            ),
+            config=types.GenerateContentConfig(
+                temperature=0.2,
+                max_output_tokens=350,
+            ),
+        )
+        improved = (getattr(response, "text", None) or "").strip()
+        if improved and len(improved) >= 10:
+            return improved[:3000]
+        return user_prompt
+    except Exception:
+        logger.exception("No se pudo mejorar el prompt de imagen; se usará el original.")
+        return user_prompt
+    finally:
+        if client is not None:
+            client.close()
+
+
 @app.post("/api/images/generate")
 async def generate_image(request: ImageGenerationRequest):
-    """Genera una imagen y transmite los bytes; la clave permanece en el backend."""
+    """Mejora la descripción y genera la imagen; las claves permanecen en el backend."""
     if not POLLINATIONS_API_KEY:
         raise HTTPException(status_code=503, detail="La generación no está configurada. Falta POLLINATIONS_API_KEY en Render.")
     prompt = request.prompt.strip()
     if len(prompt) < 3:
         raise HTTPException(status_code=400, detail="Describe la imagen con al menos 3 caracteres.")
-    url = "https://gen.pollinations.ai/image/" + quote(prompt, safe="")
+
+    # Gemini transforma la petición breve en una descripción visual precisa.
+    # Si falla (por ejemplo, por cuota), la generación continúa con el prompt original.
+    image_prompt = improve_image_prompt(prompt)
+    url = "https://gen.pollinations.ai/image/" + quote(image_prompt, safe="")
     try:
         upstream = requests.get(
             url,
