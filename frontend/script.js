@@ -482,10 +482,14 @@ async function sendMessage(input,options={}){
   try{
     await persistChat(chat).catch(error=>{console.warn("No se pudo guardar el chat antes de responder:",error);});
     const history=chat.messages.slice(0,-2).map(m=>({role:m.role,text:m.text}));
+    const savedContext=chat.messages.length<=2?chats.filter(item=>item.id!==chat.id&&item.messages?.length).slice(0,4).map(item=>{
+      const excerpt=item.messages.slice(-8).map(message=>(message.role==="user"?"Usuario":"Taren")+": "+String(message.text||"").slice(0,900)).join("\\n");
+      return "Chat anterior: "+item.title+"\\n"+excerpt;
+    }).join("\\n\\n").slice(0,12000):"";
     await readStream(await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
-      body:JSON.stringify({message:text,history})
+      body:JSON.stringify({message:text,history,saved_context:savedContext})
     }),piece=>{
       if(!answer){thinking.classList.add("finished");assistant.wrap.classList.remove("is-thinking");}
       answer+=piece;
