@@ -222,11 +222,11 @@ function updateAccount(session){
  const title=document.getElementById("welcomeTitle");
  const user=session?.user;
  const displayName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"Tu cuenta";
- const firstName=displayName.trim().split(/\\s+/)[0];
+ const firstName=displayName.trim().split(/\s+/)[0];
  document.getElementById("accountName").textContent=session?displayName:"INICIAR SESIÓN";
  document.getElementById("accountPlan").textContent=session?"Gratis":"Accede a tu cuenta";
  avatar.hidden=!session;
- avatar.textContent=session?displayName.split(/\\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase():"";
+ avatar.textContent=session?displayName.split(/\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase():"";
  upgrade.hidden=!session;
  promo.classList.toggle("is-authenticated",!!session);
  if(title) title.textContent=session?("Hola, "+firstName+". ¿Todo listo para empezar?"):"¿Qué te gustaría crear hoy?";
