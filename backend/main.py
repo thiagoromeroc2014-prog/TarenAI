@@ -1,9 +1,10 @@
 import json
 import logging
 import os
+import requests
 from typing import Literal
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from google import genai
@@ -20,6 +21,8 @@ APP_NAME = "Taren AI"
 APP_VERSION = "6.0.0"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip() or os.getenv("SUPABASE_ANON_KEY", "").strip()
 # Render ya tiene configurado GEMINI_MODEL. Este valor solo es el respaldo.
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
@@ -188,8 +191,34 @@ async def health():
     }
 
 
+@app.get("/api/config")
+async def public_config():
+    return {"supabase_url": SUPABASE_URL, "supabase_publishable_key": SUPABASE_PUBLISHABLE_KEY}
+
+
+def verify_supabase_token(authorization: str | None):
+    if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
+        raise HTTPException(status_code=503, detail="La autenticación todavía no está configurada en el servidor.")
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Inicia sesión para usar Taren AI.")
+    token = authorization.split(" ", 1)[1].strip()
+    try:
+        response = requests.get(
+            f"{SUPABASE_URL}/auth/v1/user",
+            headers={"apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": f"Bearer {token}"},
+            timeout=8,
+        )
+        if response.status_code != 200:
+            raise HTTPException(status_code=401, detail="Tu sesión ha caducado. Inicia sesión nuevamente.")
+        return response.json()
+    except requests.RequestException:
+        logger.exception("No se pudo verificar la sesión de Supabase.")
+        raise HTTPException(status_code=503, detail="No se pudo verificar tu sesión. Inténtalo nuevamente.")
+
+
 @app.post("/api/chat/stream")
-async def chat_stream(request: ChatRequest):
+async def chat_stream(request: ChatRequest, authorization: str | None = Header(default=None)):
+    verify_supabase_token(authorization)
     if not GEMINI_API_KEY:
         raise HTTPException(
             status_code=503,
