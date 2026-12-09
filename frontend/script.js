@@ -555,7 +555,7 @@ bindForm("chatFormBottom","messageInputBottom");
 renderRecent();
 async function persistChat(chat){
  if(!currentSession||!chat||!chat.messages.length)return;
- const snapshot={id:chat.id,title:chat.title||"Chat nuevo",messages:chat.messages.map(item=>({role:item.role,text:item.text}))};
+ const snapshot={id:chat.id,title:chat.title||"Chat nuevo",messages:chat.messages.filter(item=>String(item.text||"").trim()).map(item=>({role:item.role,text:item.text}))};
  const token=currentSession.access_token;
  chatSaveQueue=chatSaveQueue.catch(()=>{}).then(async()=>{
   const response=await fetch("https://tarenai-backend.onrender.com/api/chats",{
