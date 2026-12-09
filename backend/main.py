@@ -115,10 +115,17 @@ class ChatMessage(BaseModel):
         return value
 
 
+class ChatAttachment(BaseModel):
+    name: str = Field(min_length=1, max_length=180)
+    mime_type: str = Field(min_length=3, max_length=100)
+    data: str = Field(min_length=1, max_length=12_000_000)
+
+
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=30000)
+    message: str = Field(default="", max_length=30000)
     history: list[ChatMessage] = Field(default_factory=list, max_length=40)
     saved_context: str = Field(default="", max_length=12000)
+    attachments: list[ChatAttachment] = Field(default_factory=list, max_length=4)
 
 
 class ReferenceImageRequest(BaseModel):
@@ -176,14 +183,23 @@ def build_contents(request: ChatRequest) -> list[dict]:
                 "parts": [{"text": text}]
             })
 
-    current_message = request.message.strip()
+    current_message = request.message.strip() or "Analiza los archivos adjuntos y ayúdame con ellos."
+    current_parts = [{"text": current_message}]
+    for attachment in request.attachments:
+        if not (attachment.mime_type.startswith("image/") or attachment.mime_type in ("application/pdf", "text/plain", "text/markdown", "text/csv")):
+            raise HTTPException(status_code=415, detail=f"El formato de {attachment.name} no es compatible.")
+        try:
+            import base64
+            decoded = base64.b64decode(attachment.data, validate=True)
+        except Exception:
+            raise HTTPException(status_code=400, detail=f"No se pudo leer el archivo {attachment.name}.")
+        if len(decoded) > 8 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail=f"El archivo {attachment.name} supera 8 MB.")
+        current_parts.append({"inline_data": {"mime_type": attachment.mime_type, "data": decoded}})
     if contents and contents[-1]["role"] == "user":
-        contents[-1]["parts"][0]["text"] += "\n\n" + current_message
+        contents[-1]["parts"].extend(current_parts)
     else:
-        contents.append({
-            "role": "user",
-            "parts": [{"text": current_message}]
-        })
+        contents.append({"role": "user", "parts": current_parts})
 
     return contents
 
