@@ -274,8 +274,6 @@ async function sendMessage(input,options={}){
     if(!answer.trim()) throw new Error("Taren no devolvió texto.");
     chat.messages[chat.messages.length-1].text=answer;
     lastAnswer=answer;
-    const actions=assistant.wrap.querySelector(".message-actions");
-    if(actions) actions.querySelector("button").onclick=()=>speak(answer);
     if(options.voice){speak(answer);voiceReplyNext=false;}
   }catch(error){
     answer="No pude completar la respuesta. "+error.message;
