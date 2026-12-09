@@ -292,3 +292,71 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .attachment-menu{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;z-index:2147483000!important;pointer-events:auto!important;background:rgba(30,30,30,.98)!important;color:#eee!important}
 .attachment-menu-option{display:flex!important;visibility:visible!important;opacity:1!important;color:#eee!important;background:transparent!important;cursor:pointer!important}
 .attachment-menu-option:hover{background:#ffffff18!important}
+
+
+/* Experiencia móvil de Taren AI */
+.mobile-nav-backdrop{display:none}
+.mobile-nav-backdrop[hidden]{display:none!important}
+@media(max-width:700px){
+  html,body{width:100%;height:100%;height:100dvh;overscroll-behavior:none}
+  body{overflow:hidden}
+  .app{position:relative;width:100%;height:100%;height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden}
+  .main{width:100%;height:100%;min-height:0}
+  .topbar{height:54px;min-height:54px;padding:0 13px;gap:12px;border-bottom:1px solid #171717}
+  .mobile-menu{display:grid!important;width:38px;height:38px;flex:none}
+  .top-gift{font-size:11px;padding:6px 8px}
+  .top-icon{width:34px;height:34px;margin:0}
+  .sidebar{position:fixed;z-index:10002;left:0;top:0;bottom:0;bottom:0;width:min(320px,86vw);min-width:min(320px,86vw);height:100%;height:100dvh;padding:12px 10px calc(12px + env(safe-area-inset-bottom));box-shadow:18px 0 48px #000b;transform:translateX(0);transition:transform .22s ease;display:flex}
+  .sidebar.mobile-hidden{display:flex;transform:translateX(-105%);visibility:hidden;pointer-events:none}
+  .mobile-nav-backdrop{display:block;position:fixed;inset:0;z-index:10001;border:0;padding:0;background:#0009;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .mobile-nav-backdrop[hidden]{display:none!important}
+  .side-head{height:48px;min-height:48px;padding:0 8px 8px}
+  .main-nav{margin-top:12px}
+  .nav-item{height:46px;font-size:14px}
+  .recents{margin-top:22px}
+  .recent-chat{min-height:42px;font-size:13px}
+  .side-bottom{padding:16px 14px calc(12px + env(safe-area-inset-bottom));margin:0 -10px -12px}
+  .welcome{position:absolute;inset:54px 0 0;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+  .welcome h1{font-size:clamp(20px,5.5vw,24px);line-height:1.3;margin:0 0 26px;padding:0 8px}
+  .composer-wrap{width:100%;max-width:100%}
+  .composer{min-height:58px;gap:7px;padding:7px 8px 7px 11px;border-radius:22px}
+  .composer textarea{font-size:16px;line-height:22px;max-height:112px;padding:8px 0}
+  .plus-button{width:34px;height:38px;min-width:34px}
+  .mic-button{width:32px;height:38px;min-width:32px}
+  .voice-button,.send-button{width:38px;height:38px;min-width:38px;border-radius:13px}
+  .think-button{display:none}
+  .quick-actions{flex-direction:row;gap:7px;overflow-x:auto;margin:15px 0 0;padding:0 0 5px;scrollbar-width:none}
+  .quick-actions::-webkit-scrollbar{display:none}
+  .quick-action{height:38px;flex:none;gap:7px;padding:0 11px;border:1px solid #303030;border-radius:18px;background:#111;font-size:11px;white-space:nowrap}
+  .quick-action svg{width:15px;height:15px}
+  .conversation{height:100%;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
+  .messages{width:calc(100% - 26px);margin:8px auto 8px;padding:12px 0 22px;gap:18px;overscroll-behavior:contain}
+  .message{font-size:14px;line-height:1.6}
+  .message.user{max-width:91%;border-radius:18px;padding:10px 13px}
+  .chat-composer-wrap{width:calc(100% - 20px);margin:0 auto 10px}
+  .chat-composer-wrap .composer{min-height:56px}
+  .toast{bottom:calc(16px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 28px);text-align:center}
+  .attachment-menu{width:min(230px,calc(100vw - 24px));z-index:2147483000}
+  .projects-backdrop,.auth-backdrop{padding:12px;align-items:end}
+  .projects-panel,.auth-modal{width:100%;max-height:88dvh;overflow:auto;border-radius:18px 18px 12px 12px;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+  .account-menu{left:10px;right:10px;width:auto;max-width:none;bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+  .topbar{padding:0 9px;gap:8px}
+  .top-gift span{display:none}
+  .welcome{padding-left:12px;padding-right:12px}
+  .composer{gap:4px;padding-left:8px;padding-right:6px}
+  .plus-button{width:30px;min-width:30px}
+  .mic-button{width:29px;min-width:29px}
+  .voice-button,.send-button{width:35px;min-width:35px;height:35px}
+  .quick-action{font-size:10px;padding:0 9px}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:900px){
+  .welcome{justify-content:flex-start;padding-top:18px;overflow:auto}
+  .welcome h1{margin-bottom:14px}
+  .quick-actions{margin-top:8px}
+  .messages{padding-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar{transition:none}
+}
