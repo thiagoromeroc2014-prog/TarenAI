@@ -138,8 +138,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .upgrade-button:hover{background:#333}
 .upgrade-button svg{width:16px;height:16px}
 .quick-actions{display:none}
-.voice-button,.send-button{background:#2563eb;color:#fff;border-radius:50%}
-.voice-button:hover,.send-button:hover{background:#1d4ed8}
+.voice-button,.send-button{background:#174d43;color:#eafff7;border-radius:50%}
+.voice-button:hover,.send-button:hover{background:#216b59}
 
 /* Menú de cuenta propio de Taren AI */
 .side-bottom{position:relative}
