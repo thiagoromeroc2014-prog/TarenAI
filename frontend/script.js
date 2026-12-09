@@ -362,7 +362,7 @@ async function loadReferenceImages(messageElement,prompt,accessToken){
     const grid=document.createElement("div");
     grid.className="reference-images-grid";
     images.forEach(item=>{
-      if(!item||typeof item.url!=="string"||!/^https?:\\/\\//i.test(item.url))return;
+      if(!item||typeof item.url!=="string"||!/^https?:\/\//i.test(item.url))return;
       const figure=document.createElement("figure");
       figure.className="reference-image-card";
       const link=document.createElement("a");
