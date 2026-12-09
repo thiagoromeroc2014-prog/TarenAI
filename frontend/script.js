@@ -154,7 +154,13 @@ function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 function formatInlineMarkdown(value){
-  let safe=escapeHTML(value);
+  const mathTokens=[];
+  const protectedValue=String(value).replace(/\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|\$\$[\s\S]+?\$\$/g,match=>{
+    const token="TAREN_MATH_TOKEN_"+mathTokens.length+"_END";
+    mathTokens.push(match);
+    return token;
+  });
+  let safe=escapeHTML(protectedValue);
   safe=safe.replace(/\[\[imagen:\s*([^\]]+)\]\]/gi,(_,query)=>'<span class="reference-inline-slot" data-query="'+query.trim().replace(/"/g,'&quot;')+'"></span>');
   safe=safe.replace(/`([^`]+)`/g,'<code>$1</code>');
   safe=safe.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/gi,(_,alt,url)=>'<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+alt+'" loading="lazy" referrerpolicy="no-referrer"></a>');
@@ -171,7 +177,17 @@ function formatInlineMarkdown(value){
   safe=safe.replace(/(^|[^_])_(?!\s)([^_\n]+?)(?<!\s)_(?!_)/g,'$1<em>$2</em>');
   safe=safe.replace(/~~([^~\n]+)~~/g,'<del>$1</del>');
   safe=safe.replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu,'$1<span class="inline-hashtag">#$2</span>');
+  mathTokens.forEach((math,index)=>{safe=safe.replace("TAREN_MATH_TOKEN_"+index+"_END",escapeHTML(math));});
   return safe;
+}
+function typesetMathWhenReady(element){
+  if(!element)return;
+  clearTimeout(element._mathTypesetTimer);
+  element._mathTypesetTimer=setTimeout(()=>{
+    if(!window.MathJax?.typesetPromise)return;
+    window.MathJax.typesetClear?.([element]);
+    window.MathJax.typesetPromise([element]).catch(error=>console.warn("No se pudo renderizar una fórmula:",error));
+  },90);
 }
 function renderFormattedText(element,value){
   const lines=String(value??"").replace(/\r/g,"").split("\n");
@@ -244,6 +260,7 @@ function renderFormattedText(element,value){
   if(inCode)flushCode();
   flushParagraph();flushList();
   element.innerHTML=output.join("");
+  typesetMathWhenReady(element);
 }
 function addMessage(role,text,save=true){
   const wrap=document.createElement("article");
