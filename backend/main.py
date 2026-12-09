@@ -148,46 +148,71 @@ def make_sse(data: dict) -> str:
     return "data: " + json.dumps(data, ensure_ascii=False) + "\n\n"
 
 
-def build_contents(request: ChatRequest) -> list[dict]:
-    """Normaliza el historial y agrega el mensaje actual una sola vez."""
-    history = request.history[-30:]
+def extract_office_text(name: str, mime_type: str, decoded: bytes) -> str:
+    """Extrae texto de documentos Office modernos para enviarlo al modelo."""
+    import io
+    extension = name.lower().rsplit(".", 1)[-1] if "." in name else ""
+    chunks: list[str] = []
+    try:
+        if extension == "docx" or mime_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+            from docx import Document
+            document = Document(io.BytesIO(decoded))
+            chunks.extend(p.text for p in document.paragraphs if p.text.strip())
+            for table in document.tables:
+                for row in table.rows:
+                    chunks.append(" | ".join(cell.text.strip() for cell in row.cells))
+        elif extension == "xlsx" or mime_type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+            from openpyxl import load_workbook
+            workbook = load_workbook(io.BytesIO(decoded), read_only=True, data_only=True)
+            for sheet in workbook.worksheets:
+                chunks.append(f"HOJA: {sheet.title}")
+                for row in sheet.iter_rows(values_only=True):
+                    values = [str(value) if value is not None else "" for value in row]
+                    if any(values):
+                        chunks.append(" | ".join(values))
+            workbook.close()
+        elif extension == "pptx" or mime_type == "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+            from pptx import Presentation
+            presentation = Presentation(io.BytesIO(decoded))
+            for index, slide in enumerate(presentation.slides, start=1):
+                chunks.append(f"DIAPOSITIVA {index}")
+                for shape in slide.shapes:
+                    if getattr(shape, "has_text_frame", False) and shape.text.strip():
+                        chunks.append(shape.text.strip())
+                    if getattr(shape, "has_table", False):
+                        for row in shape.table.rows:
+                            chunks.append(" | ".join(cell.text.strip() for cell in row.cells))
+    except Exception as exc:
+        logger.exception("No se pudo extraer el documento %s", name)
+        raise HTTPException(status_code=400, detail=f"No se pudo leer el documento {name}. Comprueba que no esté dañado o protegido.") from exc
+    extracted = "\n".join(chunks).strip()
+    if not extracted:
+        return "[El documento no contiene texto extraíble; puede contener solo imágenes o gráficos.]"
+    return extracted[:180000]
 
-    # El frontend actual incluye a veces el mensaje actual dentro del historial.
-    if (
-        history
-        and history[-1].role == "user"
-        and history[-1].text.strip() == request.message.strip()
-    ):
+
+def build_contents(request: ChatRequest) -> list[dict]:
+    """Normaliza el historial y adjunta archivos según su tipo real."""
+    history = request.history[-30:]
+    if history and history[-1].role == "user" and history[-1].text.strip() == request.message.strip():
         history = history[:-1]
 
     contents: list[dict] = []
-
     for item in history:
         text = item.text.strip()
         if not text:
             continue
-
         role = "model" if item.role in ("assistant", "model") else "user"
-
-        # Gemini necesita turnos alternados. Se agrupan mensajes consecutivos
-        # del mismo rol para evitar secuencias inválidas.
         if not contents and role == "model":
-            # Un historial que comienza con una respuesta no tiene contexto útil.
             continue
-
         if contents and contents[-1]["role"] == role:
             contents[-1]["parts"][0]["text"] += "\n\n" + text
         else:
-            contents.append({
-                "role": role,
-                "parts": [{"text": text}]
-            })
+            contents.append({"role": role, "parts": [{"text": text}]})
 
     current_message = request.message.strip() or "Analiza los archivos adjuntos y ayúdame con ellos."
     current_parts = [{"text": current_message}]
     for attachment in request.attachments:
-        if not (attachment.mime_type.startswith("image/") or attachment.mime_type in ("application/pdf", "text/plain", "text/markdown", "text/csv")):
-            raise HTTPException(status_code=415, detail=f"El formato de {attachment.name} no es compatible.")
         try:
             import base64
             decoded = base64.b64decode(attachment.data, validate=True)
@@ -195,14 +220,36 @@ def build_contents(request: ChatRequest) -> list[dict]:
             raise HTTPException(status_code=400, detail=f"No se pudo leer el archivo {attachment.name}.")
         if len(decoded) > 20 * 1024 * 1024:
             raise HTTPException(status_code=413, detail=f"El archivo {attachment.name} supera 20 MB.")
-        current_parts.append({"inline_data": {"mime_type": attachment.mime_type, "data": decoded}})
+
+        extension = attachment.name.lower().rsplit(".", 1)[-1] if "." in attachment.name else ""
+        mime = attachment.mime_type.lower().split(";")[0].strip()
+        office_types = {
+            "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        }
+        if extension in office_types:
+            mime = office_types[extension]
+
+        if extension in ("docx", "xlsx", "pptx"):
+            extracted = extract_office_text(attachment.name, mime, decoded)
+            current_parts.append({"text": f"\n\nCONTENIDO EXTRAÍDO DEL ARCHIVO {attachment.name}:\n{extracted}"})
+        elif mime.startswith("text/") or mime == "application/json" or extension in ("txt", "md", "csv", "json"):
+            try:
+                extracted = decoded.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                raise HTTPException(status_code=415, detail=f"El archivo {attachment.name} no está codificado en UTF-8.")
+            current_parts.append({"text": f"\n\nCONTENIDO DEL ARCHIVO {attachment.name}:\n{extracted[:180000]}"})
+        elif mime.startswith("image/") or mime == "application/pdf" or mime.startswith("video/") or mime.startswith("audio/"):
+            current_parts.append({"inline_data": {"mime_type": mime, "data": decoded}})
+        else:
+            raise HTTPException(status_code=415, detail=f"El formato de {attachment.name} no es compatible todavía.")
+
     if contents and contents[-1]["role"] == "user":
         contents[-1]["parts"].extend(current_parts)
     else:
         contents.append({"role": "user", "parts": current_parts})
-
     return contents
-
 
 def build_system_instruction(request: ChatRequest) -> str:
     instruction = BASE_SYSTEM_INSTRUCTION
