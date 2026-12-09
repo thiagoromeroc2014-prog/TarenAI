@@ -79,7 +79,7 @@ function addMessage(role,text,save=true){
     actions.className="message-actions";
     const read=document.createElement("button");
     read.className="read-aloud";
-    read.textContent="🔊 Leer en voz alta";
+    read.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg><span>Leer en voz alta</span>';
     read.addEventListener("click",()=>speak(text));
     actions.append(read);
     wrap.append(actions);
@@ -191,7 +191,8 @@ function bindForm(formId,inputId){
   });
 }
 document.getElementById("newChatButton").addEventListener("click",newChat);
-document.getElementById("collapseButton").addEventListener("click",()=>sidebar.classList.toggle("collapsed"));
+document.getElementById("collapseButton").addEventListener("click",()=>{sidebar.classList.add("collapsed");document.getElementById("sidebarOpenButton").hidden=false;});
+document.getElementById("sidebarOpenButton").addEventListener("click",()=>{sidebar.classList.remove("collapsed");document.getElementById("sidebarOpenButton").hidden=true;});
 document.getElementById("mobileMenu").addEventListener("click",()=>sidebar.classList.toggle("mobile-hidden"));
 document.getElementById("searchButton").addEventListener("click",()=>notify("El buscador se agregará más adelante."));
 document.querySelectorAll("[data-placeholder]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.placeholder+" estará disponible más adelante.")));
