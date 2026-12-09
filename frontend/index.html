@@ -21,11 +21,7 @@
 
             <div class="sidebar-header">
 
-                <div class="brand">
-                    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-                    <div class="brand-copy"><span class="brand-text">TAREN</span><small>INTELLIGENCE STUDIO</small></div>
-                </div>
-
+                <div class="brand"><div class="brand-copy"><span class="brand-text">Taren AI</span></div></div>
                 <div class="sidebar-header-actions">
 
                     <button
@@ -83,20 +79,11 @@
             <!-- HERRAMIENTAS -->
             <div class="sidebar-tools">
 
-                <span class="section-title">ESPACIO DE TRABAJO</span>
+                <span class="section-title"></span>
 
                 <button class="sidebar-item new-chat-item" id="newChat">
                     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
-                    <span>Nueva conversación</span><kbd>⌘ K</kbd>
-                </button>
-
-                <button class="sidebar-item" data-tool="images">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>Imágenes</span>
+                    <span>Chat nuevo</span><kbd>Ctrl K</kbd>
                 </button>
 
                 <button class="sidebar-item" data-tool="library">
@@ -136,7 +123,7 @@
             <!-- HISTORIAL -->
             <div class="sidebar-section">
 
-                <span class="section-title">TU ACTIVIDAD <i></i></span>
+                <span class="section-title">Recientes <i></i></span>
 
                 <div class="history" id="history">
                     <p class="empty-history">
@@ -185,7 +172,7 @@
                     <button class="icon-button menu-button" id="menuButton" aria-label="Abrir menú">
                         <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
-                    <div class="workspace-breadcrumb"><span>WORKSPACE</span><b>/</b><strong>CHAT GENERAL</strong></div>
+                    <div class="workspace-breadcrumb"><span>TAREN AI</span><b>/</b><strong>CHAT</strong></div>
                 </div>
                 <div class="topbar-right">
                     <div class="system-status"><i></i><span>SISTEMA ACTIVO</span></div>
@@ -198,37 +185,18 @@
 
             <!-- BIENVENIDA -->
             <section class="welcome" id="welcome">
-                <div class="welcome-overline"><span class="overline-line"></span> TU CENTRO DE INTELIGENCIA <span class="overline-index">01 / 04</span></div>
                 <div class="welcome-heading">
                     <div class="welcome-copy">
-                        <h1>Haz que tus<br><span>ideas avancen.</span></h1>
-                        <p>Un espacio para pensar, explorar y construir. ¿Qué vamos a resolver hoy?</p>
-                    </div>
-                    <div class="welcome-emblem" aria-hidden="true">
-                        <div class="emblem-ring ring-one"></div><div class="emblem-ring ring-two"></div>
-                        <div class="emblem-core"><span>T</span></div><i class="emblem-dot dot-one"></i><i class="emblem-dot dot-two"></i>
+                        <h1>¿Qué gusto verte!</h1>
+                        <p>¿En qué puedo ayudarte hoy?</p>
                     </div>
                 </div>
-                <div class="suggestion-heading"><span>EMPIEZA POR AQUÍ</span><span class="suggestion-rule"></span><span class="suggestion-count">04 ACCESOS</span></div>
                 <div class="suggestions">
-                    <button class="suggestion" data-prompt="Explícame cómo funciona la inteligencia artificial.">
-                        <span class="suggestion-number">01</span><span class="suggestion-icon">↗</span>
-                        <strong>Explorar una idea</strong><small>Aprende algo nuevo y entiende cómo funciona.</small>
-                    </button>
-                    <button class="suggestion" data-prompt="Ayúdame a crear un proyecto de programación.">
-                        <span class="suggestion-number">02</span><span class="suggestion-icon">⌘</span>
-                        <strong>Construir un proyecto</strong><small>Programa, diseña y convierte ideas en realidad.</small>
-                    </button>
-                    <button class="suggestion" data-prompt="Analiza esta idea y sus posibles ventajas y desventajas.">
-                        <span class="suggestion-number">03</span><span class="suggestion-icon">⌗</span>
-                        <strong>Analizar información</strong><small>Ordena datos y encuentra nuevas perspectivas.</small>
-                    </button>
-                    <button class="suggestion" data-prompt="Ayúdame a escribir un documento profesional.">
-                        <span class="suggestion-number">04</span><span class="suggestion-icon">✳</span>
-                        <strong>Crear contenido</strong><small>Escribe, resume y desarrolla tus textos.</small>
-                    </button>
+                    <button class="suggestion" data-prompt="Explícame cómo funciona la inteligencia artificial."><span class="suggestion-icon">↗</span><strong>Explorar una idea</strong></button>
+                    <button class="suggestion" data-prompt="Ayúdame a crear un proyecto de programación."><span class="suggestion-icon">⌘</span><strong>Construir un proyecto</strong></button>
+                    <button class="suggestion" data-prompt="Analiza esta idea y sus posibles ventajas y desventajas."><span class="suggestion-icon">⌗</span><strong>Analizar información</strong></button>
+                    <button class="suggestion" data-prompt="Ayúdame a escribir un documento profesional."><span class="suggestion-icon">✳</span><strong>Crear contenido</strong></button>
                 </div>
-                <div class="welcome-footnote"><span class="footnote-mark">T</span><span>TAREN AI</span><span class="footnote-divider"></span><span>UN ESPACIO PARA PENSAR EN GRANDE</span></div>
             </section>
 
 
@@ -264,14 +232,6 @@
                                 <span class="tool-option-icon" aria-hidden="true">↥</span>
                                 <span><strong>Subir archivo</strong><small>PDF, Word, Excel, TXT y más</small></span>
                             </button>
-                            <button type="button" class="composer-tool-option" data-composer-tool="generate-image" role="menuitem">
-                                <span class="tool-option-icon" aria-hidden="true">▧</span>
-                                <span><strong>Crear imagen</strong><small>Generar una imagen con IA</small></span>
-                            </button>
-                            <button type="button" class="composer-tool-option" data-composer-tool="analyze-image" role="menuitem">
-                                <span class="tool-option-icon" aria-hidden="true">⌕</span>
-                                <span><strong>Analizar imagen</strong><small>Hacer preguntas sobre una imagen</small></span>
-                            </button>
                             <button type="button" class="composer-tool-option" data-composer-tool="web-search" role="menuitem">
                                 <span class="tool-option-icon" aria-hidden="true">◎</span>
                                 <span><strong>Buscar en internet</strong><small id="webSearchMenuStatus">Activar búsqueda web</small></span>
@@ -295,7 +255,7 @@
 
                     <textarea
                         id="messageInput"
-                        placeholder="Escribe una idea, una pregunta o lo que quieras crear..."
+                        placeholder="Preguntar a Taren AI"
                         rows="1"
                     ></textarea>
 
@@ -314,7 +274,7 @@
 
                 <div class="composer-footer">
                     <span>
-                        TAREN AI · Las respuestas pueden contener errores. Verifica la información importante.
+                        Taren AI puede cometer errores. Comprueba la información importante.
                     </span>
                 </div>
 
@@ -322,30 +282,6 @@
 
         </main>
 
-    </div>
-
-
-    <!-- HERRAMIENTA DE IMÁGENES -->
-    <div class="modal-overlay" id="imagesModal">
-        <div class="settings-modal" style="width:min(620px,100%);max-height:90vh;overflow:auto">
-            <div class="modal-header">
-                <h2>Imágenes de Taren</h2>
-                <button class="icon-button" id="closeImages" aria-label="Cerrar">×</button>
-            </div>
-            <div class="settings-content">
-                <h3>Generar una imagen</h3>
-                <p>Describe la imagen que quieres crear. La generación puede consumir créditos de Pollinations.</p>
-                <textarea id="imagePrompt" rows="3" maxlength="1200" placeholder="Ej.: Un avión comercial aterrizando al atardecer, fotografía realista..." style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);resize:vertical"></textarea>
-                <button class="send-button" id="generateImageButton" type="button" style="width:auto;padding:0 16px;margin-top:10px">Generar imagen</button>
-                <div id="generatedImageArea" style="margin-top:14px"></div>
-                <div class="settings-divider"></div>
-                <h3>Analizar una imagen</h3>
-                <p>Sube una imagen JPG, PNG, WEBP o GIF (máximo 10 MB) para que Gemini la describa.</p>
-                <input type="file" id="imageAnalysisInput" accept="image/jpeg,image/png,image/webp,image/gif">
-                <button class="send-button" id="analyzeImageButton" type="button" style="width:auto;padding:0 16px;margin-top:10px">Analizar imagen</button>
-                <div id="imageAnalysisResult" style="margin-top:14px;white-space:pre-wrap;line-height:1.6"></div>
-            </div>
-        </div>
     </div>
 
     <!-- MODAL DE CONFIGURACIÓN -->
