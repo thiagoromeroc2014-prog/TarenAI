@@ -216,8 +216,20 @@ function closeAuthModal(){authBackdrop.hidden=true;}
 function setAuthStatus(message,error=false){authStatus.textContent=message;authStatus.classList.toggle("error",error);}
 function updateAccount(session){
  currentSession=session||null;
- document.getElementById("accountName").textContent=session?(session.user.email||"Cuenta conectada"):"INICIAR SESIÓN";
- document.getElementById("accountPlan").textContent=session?"Sesión iniciada":"Accede a tu cuenta";
+ const promo=document.getElementById("loginPromo");
+ const avatar=document.getElementById("accountAvatar");
+ const upgrade=document.getElementById("upgradeButton");
+ const title=document.getElementById("welcomeTitle");
+ const user=session?.user;
+ const displayName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"Tu cuenta";
+ const firstName=displayName.trim().split(/\\s+/)[0];
+ document.getElementById("accountName").textContent=session?displayName:"INICIAR SESIÓN";
+ document.getElementById("accountPlan").textContent=session?"Gratis":"Accede a tu cuenta";
+ avatar.hidden=!session;
+ avatar.textContent=session?displayName.split(/\\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase():"";
+ upgrade.hidden=!session;
+ promo.classList.toggle("is-authenticated",!!session);
+ if(title) title.textContent=session?("Hola, "+firstName+". ¿Todo listo para empezar?"):"¿Qué te gustaría crear hoy?";
 }
 async function initSupabaseAuth(){
  try{
