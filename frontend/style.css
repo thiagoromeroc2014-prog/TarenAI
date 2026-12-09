@@ -383,3 +383,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .inline-hashtag{color:#8cc9a7;font-weight:600}
 .message-body hr{border:0;border-top:1px solid #343a36;margin:16px 0}
 @media(max-width:520px){.markdown-table{font-size:12px}.markdown-table th,.markdown-table td{padding:7px 8px}.message-body pre.code-block{font-size:11px}}
+
+.message-body mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.message-body mjx-container[display="true"]{display:block;margin:14px 0!important;text-align:center}
+.message-body .math-display{max-width:100%;overflow-x:auto;text-align:center;padding:5px 0}
+@media(max-width:520px){.message-body mjx-container[display="true"]{text-align:left;margin:10px 0!important}}
