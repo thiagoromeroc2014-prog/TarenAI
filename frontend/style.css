@@ -171,3 +171,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .message-menu-time{padding:8px 10px 10px;color:#aaa;font-size:11px}
 .message-more-menu button{width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#eee;text-align:left;font-size:12px;cursor:pointer}
 .message-more-menu button:hover{background:#363636}
+
+.message-action.selected{color:#36c98a;background:#153b2d}
+.message-action.selected svg{stroke:#36c98a}
+.message-action.speaking{color:#36c98a;background:#153b2d}
+.message-action.speaking svg{stroke:#36c98a}
