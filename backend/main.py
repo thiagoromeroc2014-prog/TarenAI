@@ -97,7 +97,7 @@ app.add_middleware(
         "http://127.0.0.1:3000",
     ],
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
 
@@ -286,12 +286,12 @@ async def save_chat(request: SavedChatRequest, authorization: str | None = Heade
 
 @app.delete("/api/chats/{chat_id}")
 async def delete_saved_chat(chat_id: str, authorization: str | None = Header(default=None)):
-    verify_supabase_token(authorization)
+    user = verify_supabase_token(authorization)
     token = authorization.split(" ", 1)[1].strip()
     try:
         response = requests.delete(
             f"{SUPABASE_URL}/rest/v1/taren_chats",
-            params={"id": f"eq.{chat_id}"},
+            params={"id": f"eq.{chat_id}", "user_id": f"eq.{user.get('id')}"},
             headers={
                 "apikey": SUPABASE_PUBLISHABLE_KEY,
                 "Authorization": f"Bearer {token}",
