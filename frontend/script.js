@@ -170,7 +170,7 @@ function formatInlineMarkdown(value){
   safe=safe.replace(/(^|[^*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g,'$1<em>$2</em>');
   safe=safe.replace(/(^|[^_])_(?!\s)([^_\n]+?)(?<!\s)_(?!_)/g,'$1<em>$2</em>');
   safe=safe.replace(/~~([^~\n]+)~~/g,'<del>$1</del>');
-  safe=safe.replace(/(^|\\s)#([\\p{L}\\p{N}_-]+)/gu,'$1<span class="inline-hashtag">#$2</span>');
+  safe=safe.replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu,'$1<span class="inline-hashtag">#$2</span>');
   return safe;
 }
 function renderFormattedText(element,value){
