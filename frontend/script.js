@@ -21,6 +21,8 @@ let currentSession=null;
 let chatsOwner=null;
 let chatSaveQueue=Promise.resolve();
 let pendingEmail="";
+let pendingAttachments=[];
+
 const authBackdrop=document.getElementById("authBackdrop");
 const authStatus=document.getElementById("authStatus");
 
@@ -209,6 +211,31 @@ function addMessage(role,text,save=true){
   body.className="message-body";
   renderFormattedText(body,text);
   wrap.append(body);
+  if(role==="user"){
+    const actions=document.createElement("div");
+    actions.className="message-actions user-message-actions";
+    const edit=document.createElement("button");
+    edit.className="message-action";
+    edit.type="button";
+    edit.title="Editar mensaje";
+    edit.setAttribute("aria-label","Editar mensaje");
+    edit.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+    edit.addEventListener("click",()=>{
+      if(!currentChat||sending)return;
+      const messageIndex=[...messages.children].indexOf(wrap);
+      if(messageIndex<0)return;
+      const input=document.getElementById(conversation.hidden?"messageInput":"messageInputBottom");
+      input.value=text;
+      currentChat.messages.splice(messageIndex);
+      let node=wrap;
+      while(node){const next=node.nextElementSibling;node.remove();node=next;}
+      persistChat(currentChat).catch(error=>console.warn("No se pudo guardar la edición:",error));
+      input.focus();
+      notify("Edita el mensaje y vuelve a enviarlo.");
+    });
+    actions.append(edit);
+    wrap.append(actions);
+  }
   if(role==="assistant"){
     const actions=document.createElement("div");
     actions.className="message-actions";
@@ -504,7 +531,8 @@ async function sendMessage(input,options={}){
   if(sending) return;
   if(currentChat?.locked){notify("Este chat está bloqueado. Desbloquéalo desde los tres puntos para continuar.");return;}
   const text=input.value.trim();
-  if(!text) return;
+  const attachments=pendingAttachments.slice();
+  if(!text&&!attachments.length) return;
   if(!currentSession){
     input.value="";
     input.style.height="auto";
@@ -521,7 +549,10 @@ async function sendMessage(input,options={}){
   welcome.hidden=true;
   conversation.hidden=false;
   document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("selected"));
-  addMessage("user",text);
+  const attachmentNote=attachments.length?"\n\nArchivos adjuntos: "+attachments.map(file=>file.name).join(", "):"";
+  addMessage("user",text+attachmentNote);
+  pendingAttachments=[];
+  renderAttachmentPreviews();
   const assistant=addMessage("assistant","");
   assistant.wrap.classList.add("is-thinking");
   const thinking=document.createElement("div");
@@ -548,7 +579,7 @@ async function sendMessage(input,options={}){
     await readStream(await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
-      body:JSON.stringify({message:text,history,saved_context:savedContext})
+      body:JSON.stringify({message:text||"Analiza los archivos adjuntos y ayúdame con ellos.",history,saved_context:savedContext,attachments:attachments.map(({name,mime_type,data})=>({name,mime_type,data}))})
     }),piece=>{
       if(!answer){thinking.classList.add("finished");assistant.wrap.classList.remove("is-thinking");}
       answer+=piece;
@@ -603,12 +634,70 @@ document.getElementById("collapseButton").addEventListener("click",()=>setSideba
 sidebarOpenButton.addEventListener("click",()=>setSidebarCollapsed(false));
 document.getElementById("mobileMenu").addEventListener("click",()=>sidebar.classList.toggle("mobile-hidden"));
 document.getElementById("searchButton").addEventListener("click",()=>notify("El buscador se agregará más adelante."));
+const projectsModal=document.getElementById("projectsModal");
+function renderProjects(){
+  const host=document.getElementById("projectsList");host.replaceChildren();
+  const groups=new Map();
+  chats.filter(chat=>chat.project?.trim()).forEach(chat=>{if(!groups.has(chat.project))groups.set(chat.project,[]);groups.get(chat.project).push(chat);});
+  document.getElementById("projectsCount").textContent=groups.size+" proyectos";
+  if(!groups.size){const empty=document.createElement("p");empty.className="projects-empty";empty.textContent="Todavía no tienes proyectos. Crea uno desde una conversación guardada.";host.append(empty);return;}
+  [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([name,items])=>{
+    const card=document.createElement("section");card.className="project-card";
+    const head=document.createElement("div");head.className="project-card-head";
+    const title=document.createElement("strong");title.textContent="▰  "+name;
+    const count=document.createElement("span");count.textContent=items.length+" chats";
+    head.append(title,count);card.append(head);
+    items.forEach(chat=>{const button=document.createElement("button");button.className="project-chat";button.type="button";button.textContent=chat.title;button.addEventListener("click",()=>{projectsModal.hidden=true;openChat(chat);});card.append(button);});
+    const actions=document.createElement("div");actions.className="project-card-actions";
+    const rename=document.createElement("button");rename.type="button";rename.textContent="Renombrar";rename.addEventListener("click",()=>{const next=prompt("Nuevo nombre del proyecto:",name);if(next?.trim()){items.forEach(chat=>{chat.project=next.trim().slice(0,80);persistChat(chat).catch(()=>notify("No se pudo guardar el proyecto."));});renderProjects();renderRecent();}});
+    const remove=document.createElement("button");remove.type="button";remove.textContent="Quitar proyecto";remove.addEventListener("click",()=>{if(!confirm("¿Quitar este proyecto? Los chats se conservarán."))return;items.forEach(chat=>{chat.project="";persistChat(chat).catch(()=>notify("No se pudo guardar el cambio."));});renderProjects();renderRecent();});
+    actions.append(rename,remove);card.append(actions);host.append(card);
+  });
+}
+function openProjects(){renderProjects();projectsModal.hidden=false;}
+document.getElementById("projectsButton").addEventListener("click",openProjects);
+document.getElementById("projectsClose").addEventListener("click",()=>projectsModal.hidden=true);
+projectsModal.addEventListener("click",event=>{if(event.target===projectsModal)projectsModal.hidden=true;});
+document.getElementById("createProjectButton").addEventListener("click",()=>{
+  if(!currentChat||!currentChat.messages.length){notify("Abre primero un chat guardado para crear un proyecto con él.");return;}
+  const name=prompt("Nombre del nuevo proyecto:");
+  if(!name?.trim())return;
+  currentChat.project=name.trim().slice(0,80);
+  persistChat(currentChat).then(()=>notify("Proyecto creado y chat añadido.")).catch(()=>notify("No se pudo guardar el proyecto."));
+  renderProjects();renderRecent();
+});
 document.querySelectorAll("[data-placeholder]").forEach(button=>button.addEventListener("click",()=>notify(button.dataset.placeholder+" estará disponible más adelante.")));
 document.querySelectorAll(".mic-button").forEach(button=>button.addEventListener("click",()=>startVoiceInput(button)));
 document.getElementById("voiceButton").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
 document.getElementById("voiceButtonBottom").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
-document.getElementById("plusButton").addEventListener("click",()=>notify("Las herramientas se agregarán más adelante."));
-document.querySelectorAll(".plus-button").forEach(button=>{if(button.id!=="plusButton")button.addEventListener("click",()=>notify("Las herramientas se agregarán más adelante."));});
+document.querySelectorAll(".plus-button").forEach(button=>button.addEventListener("click",()=>document.getElementById("attachmentInput").click()));
+document.getElementById("attachmentInput").addEventListener("change",async event=>{
+  const files=[...event.target.files||[]];
+  event.target.value="";
+  for(const file of files){
+    if(pendingAttachments.length>=4){notify("Puedes adjuntar hasta 4 archivos por mensaje.");break;}
+    if(file.size>8*1024*1024){notify(file.name+" supera el límite de 8 MB.");continue;}
+    const allowed=file.type.startsWith("image/")||["application/pdf","text/plain","text/markdown","text/csv"].includes(file.type)||/\.(pdf|txt|md|csv)$/i.test(file.name);
+    if(!allowed){notify("Ese formato no es compatible. Usa imágenes, PDF o texto.");continue;}
+    try{
+      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});
+      pendingAttachments.push({name:file.name,mime_type:file.type||"application/octet-stream",data});
+    }catch{notify("No se pudo leer "+file.name);}
+  }
+  renderAttachmentPreviews();
+});
+function renderAttachmentPreviews(){
+  ["attachmentPreviewTop","attachmentPreviewBottom"].forEach(id=>{
+    const host=document.getElementById(id);if(!host)return;host.replaceChildren();
+    pendingAttachments.forEach((file,index)=>{
+      const chip=document.createElement("div");chip.className="attachment-chip";
+      const label=document.createElement("span");label.textContent="📎 "+file.name;
+      const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Quitar "+file.name);
+      remove.addEventListener("click",()=>{pendingAttachments.splice(index,1);renderAttachmentPreviews();});
+      chip.append(label,remove);host.append(chip);
+    });
+  });
+}
 bindForm("chatForm","messageInput");
 bindForm("chatFormBottom","messageInputBottom");
 renderRecent();
