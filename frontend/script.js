@@ -718,7 +718,7 @@ function openAttachmentMenu(button){
   const menu=document.createElement("div");menu.className="attachment-menu";
   Object.assign(menu.style,{position:"fixed",display:"block",visibility:"visible",opacity:"1",zIndex:"2147483000",width:"218px",padding:"7px",background:"rgba(30,30,30,.98)",border:"1px solid #555",borderRadius:"13px",boxShadow:"0 14px 38px #000",pointerEvents:"auto"});
   const options=[
-    {label:"Cargar Archivo",icon:"⌕",accept:".txt,.md,.csv,.json,.doc,.docx,.xlsx,.pptx",kind:"file"},
+    {label:"Cargar Archivo",icon:"⌕",accept:".txt,.md,.csv,.json,.docx,.xlsx,.pptx,.mp4,.mov,.webm,.mpeg,.mp3,.wav,.m4a,.ogg,audio/*,video/*",kind:"file"},
     {label:"Cargar PDF",icon:"▤",accept:".pdf,application/pdf",kind:"pdf"},
     {label:"Cargar IMAGEN",icon:"▧",accept:"image/*",kind:"image"}
   ];
@@ -748,13 +748,26 @@ document.getElementById("attachmentInput").addEventListener("change",async event
   for(const file of files){
     if(pendingAttachments.length>=4){notify("Puedes adjuntar hasta 4 archivos por mensaje.");break;}
     if(file.size>20*1024*1024){notify(file.name+" supera el límite de 20 MB.");continue;}
-    const isImage=file.type.startsWith("image/"),isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+    const extension=(file.name.split(".").pop()||"").toLowerCase();
+    const isImage=file.type.startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp|heic)$/i.test(file.name);
+    const isPdf=file.type==="application/pdf"||extension==="pdf";
+    const isVideo=file.type.startsWith("video/")||/\.(mp4|mov|webm|mpeg|mpg|m4v|3gp)$/i.test(file.name);
+    const isAudio=file.type.startsWith("audio/")||/\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(file.name);
+    const isOffice=["docx","xlsx","pptx"].includes(extension);
+    const isText=["txt","md","csv","json"].includes(extension)||["text/plain","text/markdown","text/csv","application/json"].includes(file.type);
     if((kind==="image"&&!isImage)||(kind==="pdf"&&!isPdf)){notify("Selecciona un archivo del tipo indicado.");continue;}
-    const allowed=isImage||isPdf||["text/plain","text/markdown","text/csv","application/json","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/msword","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.openxmlformats-officedocument.presentationml.presentation"].includes(file.type)||/\.(txt|md|csv|json|doc|docx|xlsx|pptx)$/i.test(file.name);
-    if(!allowed){notify("Ese formato no es compatible.");continue;}
+    const allowed=isImage||isPdf||isVideo||isAudio||isOffice||isText;
+    if(!allowed){notify("Formato no compatible. Usa imágenes, PDF, DOCX, XLSX, PPTX, TXT, CSV, JSON, audio o video.");continue;}
+    const inferredMime={
+      docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mpeg:"video/mpeg",mpg:"video/mpeg",m4v:"video/mp4",
+      mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",flac:"audio/flac",aac:"audio/aac"
+    }[extension];
     try{
       const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});
-      pendingAttachments.push({name:file.name,mime_type:file.type||"application/octet-stream",data});
+      pendingAttachments.push({name:file.name,mime_type:file.type||inferredMime||(isPdf?"application/pdf":isImage?"image/jpeg":"application/octet-stream"),data});
     }catch{notify("No se pudo leer "+file.name);}
   }
   renderAttachmentPreviews();
