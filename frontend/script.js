@@ -83,7 +83,7 @@ function formatInlineMarkdown(value){
   safe=safe.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/gi,(_,alt,url)=>'<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+alt+'" loading="lazy" referrerpolicy="no-referrer"></a>');
   safe=safe.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi,(_,label,url)=>{
     const isImage=/\.(?:avif|gif|jpe?g|png|webp)(?:[?#].*)?$/i.test(url)||/^https?:\/\/images?\./i.test(url)||/\/image(?:s)?\//i.test(url);
-    if(isImage)return '<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="'+label+'" loading="lazy" referrerpolicy="no-referrer"><span class="inline-reference-caption">'+label+'</span></a>';
+    if(isImage)return '<a class="inline-reference-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="inline-reference-image" src="'+url+'" alt="Imagen de referencia" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>';
     return '<a class="formatted-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
   });
   safe=safe.replace(/\\([*_~])/g,'$1');
