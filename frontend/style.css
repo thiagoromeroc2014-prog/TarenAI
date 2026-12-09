@@ -190,3 +190,16 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .message-body pre{overflow:auto;background:#171717;border:1px solid #383838;border-radius:10px;padding:12px;margin:10px 0}
 .message-body pre code{padding:0;border:0;background:transparent}
 .message-body del{opacity:.75}
+
+/* Indicador de pensamiento de Taren */
+.thinking-status{margin:0 0 12px;max-width:520px;color:#aeb4b0}
+.thinking-toggle{display:inline-flex;align-items:center;gap:7px;padding:5px 8px;border:0;border-radius:8px;background:transparent;color:#aeb4b0;font-size:11px;font-weight:650;letter-spacing:.08em;cursor:pointer}
+.thinking-toggle:hover{background:#1e2925;color:#dff8ec}
+.thinking-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .18s ease}
+.thinking-status.expanded .thinking-toggle svg{transform:rotate(180deg)}
+.thinking-details{margin:6px 0 4px;padding:12px 14px;background:#171d1a;border:1px solid #294238;border-radius:12px;color:#dce6e0;font-size:12px;line-height:1.55;animation:accountMenuIn .16s ease-out both}
+.thinking-details[hidden]{display:none}
+.thinking-details strong{display:block;margin-bottom:5px;color:#eafff2;font-size:12px}
+.thinking-details p{margin:0 0 7px}
+.thinking-details small{display:block;color:#99a79f;font-size:10px}
+.thinking-status.finished{display:none}
