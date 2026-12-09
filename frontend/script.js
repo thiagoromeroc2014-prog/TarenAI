@@ -18,6 +18,8 @@ let recognition=null;
 let listeningButton=null;
 let supabaseClient=null;
 let currentSession=null;
+let chatsOwner=null;
+let chatSaveQueue=Promise.resolve();
 let pendingEmail="";
 const authBackdrop=document.getElementById("authBackdrop");
 const authStatus=document.getElementById("authStatus");
@@ -42,7 +44,7 @@ function newChat(){
   document.getElementById("newChatButton").classList.add("selected");
 }
 function createChat(){
-  const chat={id:Date.now()+Math.random(),title:"Chat nuevo",messages:[]};
+  const chat={id:crypto.randomUUID(),title:"Chat nuevo",messages:[]};
   chats.unshift(chat);
   currentChat=chat;
   renderRecent();
@@ -72,6 +74,7 @@ function openChat(chat){
   conversation.hidden=false;
   messages.replaceChildren();
   chat.messages.forEach(item=>addMessage(item.role,item.text,false));
+  lastAnswer=[...chat.messages].reverse().find(item=>item.role==="assistant")?.text||"";
 }
 function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -477,6 +480,7 @@ async function sendMessage(input,options={}){
   sending=true;
   document.querySelectorAll(".send-button").forEach(x=>x.disabled=true);
   try{
+    await persistChat(chat);
     const history=chat.messages.slice(0,-2).map(m=>({role:m.role,text:m.text}));
     await readStream(await fetch(API_URL,{
       method:"POST",
@@ -490,6 +494,7 @@ async function sendMessage(input,options={}){
     });
     if(!answer.trim()) throw new Error("Taren no devolvió texto.");
     chat.messages[chat.messages.length-1].text=answer;
+    await persistChat(chat);
     lastAnswer=answer;
     renderFormattedText(assistant.body,answer);
     await Promise.all([
@@ -503,6 +508,7 @@ async function sendMessage(input,options={}){
     answer="No pude completar la respuesta. "+error.message;
     renderFormattedText(assistant.body,answer);
     if(chat.messages.length) chat.messages[chat.messages.length-1].text=answer;
+    await persistChat(chat).catch(error=>console.warn("No se pudo guardar el error del chat:",error));
   }finally{
     sending=false;
     document.querySelectorAll(".send-button").forEach(x=>x.disabled=false);
@@ -543,6 +549,39 @@ document.querySelectorAll(".plus-button").forEach(button=>{if(button.id!=="plusB
 bindForm("chatForm","messageInput");
 bindForm("chatFormBottom","messageInputBottom");
 renderRecent();
+async function persistChat(chat){
+ if(!currentSession||!chat||!chat.messages.length)return;
+ const snapshot={id:chat.id,title:chat.title||"Chat nuevo",messages:chat.messages.map(item=>({role:item.role,text:item.text}))};
+ const token=currentSession.access_token;
+ chatSaveQueue=chatSaveQueue.catch(()=>{}).then(async()=>{
+  const response=await fetch("https://tarenai-backend.onrender.com/api/chats",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+   body:JSON.stringify(snapshot)
+  });
+  if(!response.ok){let detail="No se pudo guardar el chat.";try{detail=(await response.json()).detail||detail;}catch{}throw new Error(detail);}
+ });
+ return chatSaveQueue;
+}
+async function loadSavedChats(session){
+ if(!session)return;
+ const owner=session.user.id;
+ chatsOwner=owner;
+ try{
+  const response=await fetch("https://tarenai-backend.onrender.com/api/chats",{
+   headers:{"Authorization":"Bearer "+session.access_token}
+  });
+  if(!response.ok){let detail="No se pudieron cargar tus chats.";try{detail=(await response.json()).detail||detail;}catch{}throw new Error(detail);}
+  const data=await response.json();
+  if(!currentSession||currentSession.user.id!==owner||chatsOwner!==owner)return;
+  const loaded=Array.isArray(data.chats)?data.chats:[];
+  chats=loaded.map(chat=>({id:chat.id,title:chat.title||"Chat nuevo",messages:Array.isArray(chat.messages)?chat.messages:[]}));
+  renderRecent();
+ }catch(error){
+  console.error("Error cargando chats:",error);
+  notify("No se pudieron cargar los chats guardados.");
+ }
+}
 function openAuthModal(){authBackdrop.hidden=false;setAuthStatus("");}
 function closeAuthModal(){authBackdrop.hidden=true;}
 function setAuthStatus(message,error=false){authStatus.textContent=message;authStatus.classList.toggle("error",error);}
@@ -573,6 +612,7 @@ async function initSupabaseAuth(){
   supabaseClient=window.supabase.createClient(cfg.supabase_url,cfg.supabase_publishable_key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
   updateAccount(data.session);
+  if(data.session)await loadSavedChats(data.session);
   if(data.session&&localStorage.getItem("taren_has_logged_in")==="yes"){
    document.getElementById("authTitle").textContent="Te damos la bienvenida de nuevo";
    document.getElementById("authDescription").textContent="Puedes continuar con tu cuenta guardada o usar otra.";
@@ -583,7 +623,8 @@ async function initSupabaseAuth(){
   }
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
    updateAccount(session);
-   if(session){localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();notify("Sesión iniciada correctamente.");}
+   if(session){localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();if(chatsOwner!==session.user.id)await loadSavedChats(session);}
+   else{chatsOwner=null;chats=[];currentChat=null;renderRecent();newChat();}
   });
  }catch(e){console.error(e);setAuthStatus(e.message,true);}
 }
@@ -640,7 +681,7 @@ document.getElementById("otpForm").addEventListener("submit",async e=>{
  e.preventDefault();const token=document.getElementById("authCode").value.trim();setAuthStatus("Verificando código…");
  const {data,error}=await supabaseClient.auth.verifyOtp({email:pendingEmail,token,type:"email"});
  if(error){setAuthStatus("Código incorrecto o caducado. Inténtalo de nuevo.",true);return;}
- updateAccount(data.session);localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();notify("Sesión iniciada correctamente.");
+ updateAccount(data.session);await loadSavedChats(data.session);localStorage.setItem("taren_has_logged_in","yes");closeAuthModal();notify("Sesión iniciada correctamente.");
 });
 document.getElementById("backToEmail").addEventListener("click",()=>{document.getElementById("otpForm").hidden=true;document.getElementById("emailForm").hidden=false;setAuthStatus("");});
 document.getElementById("useAnotherAccount").addEventListener("click",async()=>{
