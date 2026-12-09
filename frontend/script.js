@@ -116,7 +116,13 @@ function showChatMenu(chat,row){
     chatMenuButton("Mover a un proyecto",'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',()=>{const project=prompt("Nombre del proyecto (déjalo vacío para quitarlo):",chat.project||"");if(project!==null){chat.project=project.trim().slice(0,80);persistChat(chat).catch(()=>notify("No se pudo guardar el proyecto."));renderRecent();}close();}),
     chatMenuButton("Eliminar",'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>',async()=>{if(!confirm("¿Eliminar definitivamente este chat?"))return;close();try{const response=await fetch("https://tarenai-backend.onrender.com/api/chats/"+encodeURIComponent(chat.id),{method:"DELETE",headers:{"Authorization":"Bearer "+currentSession.access_token}});if(!response.ok)throw new Error();chats=chats.filter(item=>item.id!==chat.id);if(currentChat?.id===chat.id)newChat();renderRecent();}catch{notify("No se pudo eliminar el chat.");}}, "is-danger")
   );
-  row.append(menu);
+  document.body.append(menu);
+  const anchor=row.getBoundingClientRect();
+  const menuRect=menu.getBoundingClientRect();
+  const left=Math.max(8,Math.min(window.innerWidth-menuRect.width-8,anchor.right-menuRect.width));
+  const top=Math.max(8,Math.min(window.innerHeight-menuRect.height-8,anchor.top-menuRect.height/2+anchor.height/2));
+  menu.style.left=left+"px";
+  menu.style.top=top+"px";
   const dismiss=event=>{if(!menu.contains(event.target)&&event.target!==row.querySelector(".recent-more")){close();document.removeEventListener("click",dismiss);}};
   setTimeout(()=>document.addEventListener("click",dismiss),0);
 }
