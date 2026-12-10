@@ -24,6 +24,20 @@ let pendingEmail="";
 let pendingAttachments=[];
 let recentAttachments=[];
 let thinkingModeEnabled=false;
+function setThinkingMode(enabled){
+  thinkingModeEnabled=!!enabled;
+  document.querySelectorAll(".think-button").forEach(button=>{
+    button.classList.toggle("is-active",thinkingModeEnabled);
+    button.setAttribute("aria-pressed",String(thinkingModeEnabled));
+    button.title=thinkingModeEnabled?"Pensar activado":"Pensar";
+  });
+}
+document.querySelectorAll(".think-button").forEach(button=>{
+  button.addEventListener("click",event=>{
+    event.preventDefault();
+    setThinkingMode(!thinkingModeEnabled);
+  });
+});
 try{recentAttachments=JSON.parse(localStorage.getItem('taren_recent_attachments')||'[]').slice(0,8);}catch{recentAttachments=[];}
 let attachmentButtonsBound=false;
 function bindAttachmentButtons(){
@@ -815,14 +829,11 @@ function openAttachmentMenu(button){
   },{detail:"Vuelve a seleccionar archivos usados"});
   addDivider();
   addItem("Create Images","image",()=>notify("La generación de imágenes todavía necesita conectar un servicio de imágenes."),{detail:"Servicio de imágenes aún no conectado"});
-  addItem("Thinking","bulb",item=>{
-    thinkingModeEnabled=!thinkingModeEnabled;
-    item.classList.toggle("is-active",thinkingModeEnabled);
-    item.querySelector(".attachment-menu-copy span").textContent=thinkingModeEnabled?"Thinking activado":"Thinking";
-    item.querySelector(".attachment-menu-check")?.remove();
-    if(thinkingModeEnabled){const check=document.createElement("span");check.className="attachment-menu-check";check.textContent="✓";item.append(check);}
-    notify(thinkingModeEnabled?"Modo Thinking activado.":"Modo Thinking desactivado.");
-  },{active:thinkingModeEnabled,detail:"Más atención a preguntas complejas"});
+  addItem("Pensar","bulb",()=>{
+    setThinkingMode(!thinkingModeEnabled);
+    menu.remove();activeAttachmentMenu=null;
+    notify(thinkingModeEnabled?"Pensar activado.":"Pensar desactivado.");
+  },{active:thinkingModeEnabled,detail:"Activa el modo Pensar del cuadro de escritura"});
   addItem("Deep Research","telescope",()=>notify("Deep Research necesita conectar un servicio de búsqueda e investigación."),{detail:"Servicio de investigación aún no conectado"});
   addDivider();
   addItem("Projects","folder",()=>{menu.remove();activeAttachmentMenu=null;openProjects();},{detail:"Organiza tus conversaciones"});
