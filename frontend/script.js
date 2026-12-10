@@ -856,6 +856,8 @@ document.getElementById("attachmentInput").addEventListener("change",async event
     try{
       const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});
       pendingAttachments.push({name:file.name,mime_type:inferredMime||file.type||(isPdf?"application/pdf":isImage?"image/jpeg":"application/octet-stream"),data});
+      recentAttachments=[{name:file.name,kind:isImage?"image":"file"},...recentAttachments.filter(item=>item.name!==file.name)].slice(0,8);
+      try{localStorage.setItem("taren_recent_attachments",JSON.stringify(recentAttachments));}catch{}
     }catch{notify("No se pudo leer "+file.name);}
   }
   renderAttachmentPreviews();
