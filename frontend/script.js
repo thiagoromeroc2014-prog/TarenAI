@@ -22,6 +22,9 @@ let chatsOwner=null;
 let chatSaveQueue=Promise.resolve();
 let pendingEmail="";
 let pendingAttachments=[];
+let recentAttachments=[];
+let thinkingModeEnabled=false;
+try{recentAttachments=JSON.parse(localStorage.getItem('taren_recent_attachments')||'[]').slice(0,8);}catch{recentAttachments=[];}
 let attachmentButtonsBound=false;
 function bindAttachmentButtons(){
   if(attachmentButtonsBound)return;
@@ -642,7 +645,7 @@ async function sendMessage(input,options={}){
     await readStream(await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
-      body:JSON.stringify({message:text||"Analiza los archivos adjuntos y ayúdame con ellos.",history,saved_context:savedContext,attachments:attachments.map(({name,mime_type,data})=>({name,mime_type,data}))})
+      body:JSON.stringify({message:(thinkingModeEnabled?"Responde en modo de análisis cuidadoso: revisa los detalles, comprueba los pasos y explica claramente la conclusión sin revelar razonamiento interno.\\n\\n":"")+(text||"Analiza los archivos adjuntos y ayúdame con ellos."),history,saved_context:savedContext,attachments:attachments.map(({name,mime_type,data})=>({name,mime_type,data}))})
     }),piece=>{
       if(!answer){thinking.classList.add("finished");assistant.wrap.classList.remove("is-thinking");}
       answer+=piece;
@@ -762,31 +765,63 @@ document.querySelectorAll(".mic-button").forEach(button=>button.addEventListener
 document.getElementById("voiceButton").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
 document.getElementById("voiceButtonBottom").addEventListener("click",()=>lastAnswer?speak(lastAnswer):notify("Primero pídele algo a Taren."));
 let activeAttachmentMenu=null;
+function menuIcon(name){
+  const paths={
+    clip:'<path d="m21.4 11.1-8.5 8.5a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+    image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+    bulb:'<path d="M9 18h6m-5 4h4m-2-20a7 7 0 0 0-4 12.7c.6.4 1 1.1 1 1.8V17h6v-.5c0-.7.4-1.4 1-1.8A7 7 0 0 0 12 2Z"/>',
+    telescope:'<path d="m3 7 10-4 3 7-10 4z"/><path d="m13 10 5 11m-9-8 1 8m-5-8-2 8m13-10 4-2"/>',
+    folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>';
+}
 function openAttachmentMenu(button){
   document.querySelectorAll(".attachment-menu").forEach(menu=>menu.remove());
-  const menu=document.createElement("div");menu.className="attachment-menu";
-  Object.assign(menu.style,{position:"fixed",display:"block",visibility:"visible",opacity:"1",zIndex:"2147483000",width:"218px",padding:"7px",background:"rgba(30,30,30,.98)",border:"1px solid #555",borderRadius:"13px",boxShadow:"0 14px 38px #000",pointerEvents:"auto"});
-  const options=[
-    {label:"Cargar Archivo",detail:"DOCX, XLSX, PPTX, ODT y más",icon:"⌕",accept:".docx,.xlsx,.pptx,.odt,.ods,.odp,.rtf,.pdf,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.yaml,.yml,.log,.ini,.toml,.py,.js,.ts,.jsx,.tsx,.css,.sql,.sh,.java,.c,.cpp,.h,.hpp,.cs,.go,.rs,.php,.rb,.swift,.kt,.dart,.vue,.svelte,.ipynb,.mp4,.mov,.webm,.mpeg,.mpg,.m4v,.avi,.wmv,.flv,.3gp,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aiff,.png,.jpg,.jpeg,.webp,.gif,.bmp,audio/*,video/*,image/*",kind:"file"},
-    {label:"Cargar PDF",icon:"▤",accept:".pdf,application/pdf",kind:"pdf"},
-    {label:"Cargar IMAGEN",icon:"▧",accept:"image/*",kind:"image"}
-  ];
-  options.forEach(option=>{
-    const item=document.createElement("button");item.type="button";item.className="attachment-menu-option";
-    item.innerHTML='<span aria-hidden="true">'+option.icon+'</span><span class="attachment-menu-copy"><span>'+option.label+'</span>'+(option.detail?'<small>'+option.detail+'</small>':'')+'</span>';
-    item.addEventListener("click",event=>{
-      event.preventDefault();event.stopPropagation();
-      const picker=document.getElementById("attachmentInput");
-      picker.dataset.kind=option.kind;picker.accept=option.accept;picker.click();menu.remove();activeAttachmentMenu=null;
+  const menu=document.createElement("div");menu.className="attachment-menu attachment-menu-expanded";
+  const addDivider=()=>{const line=document.createElement("div");line.className="attachment-menu-divider";menu.append(line);};
+  const addItem=(label,icon,action,opts={})=>{
+    const item=document.createElement("button");item.type="button";item.className="attachment-menu-option"+(opts.active?" is-active":"");
+    if(opts.disabled)item.classList.add("is-unavailable");
+    item.innerHTML='<span class="attachment-menu-icon">'+menuIcon(icon)+'</span><span class="attachment-menu-copy"><span>'+label+'</span>'+(opts.detail?'<small>'+opts.detail+'</small>':'')+'</span>'+(opts.active?'<span class="attachment-menu-check">✓</span>':'');
+    item.disabled=!!opts.disabled;
+    item.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();action(item);});
+    menu.append(item);return item;
+  };
+  const chooseFiles=(kind,accept)=>{
+    const picker=document.getElementById("attachmentInput");picker.dataset.kind=kind;picker.accept=accept;picker.click();menu.remove();activeAttachmentMenu=null;
+  };
+  addItem("Cargar Archivos","clip",()=>chooseFiles("file",".docx,.xlsx,.pptx,.odt,.ods,.odp,.rtf,.pdf,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.yaml,.yml,.log,.ini,.toml,.py,.js,.ts,.jsx,.tsx,.css,.sql,.sh,.java,.c,.cpp,.h,.hpp,.cs,.go,.rs,.php,.rb,.swift,.kt,.dart,.vue,.svelte,.ipynb,.mp4,.mov,.webm,.mpeg,.mpg,.m4v,.avi,.wmv,.flv,.3gp,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aiff,.png,.jpg,.jpeg,.webp,.gif,.bmp,audio/*,video/*,image/*"),{detail:"Documentos, imágenes, audio y video"});
+  addItem("Archivos Recientes","clock",()=>{
+    const existing=menu.querySelector(".recent-files-panel");if(existing){existing.remove();return;}
+    const panel=document.createElement("div");panel.className="recent-files-panel";
+    if(!recentAttachments.length){const empty=document.createElement("p");empty.textContent="Los archivos que adjuntes aparecerán aquí.";panel.append(empty);}
+    else recentAttachments.slice(0,6).forEach(file=>{
+      const row=document.createElement("button");row.type="button";row.className="recent-file-item";
+      row.innerHTML='<span class="recent-file-symbol">'+menuIcon(file.kind==="image"?"image":"clip")+'</span><span><strong></strong><small></small></span>';
+      row.querySelector("strong").textContent=file.name;row.querySelector("small").textContent="Selecciona el archivo otra vez para adjuntarlo";
+      row.addEventListener("click",()=>chooseFiles(file.kind==="image"?"image":"file",file.kind==="image"?"image/*":"*/*"));panel.append(row);
     });
-    menu.append(item);
-  });
-  const limit=document.createElement("div");limit.className="attachment-menu-limit";limit.textContent="MÁXIMO 20 MB";
-  menu.append(limit);document.body.append(menu);
+    menu.append(panel);
+  },{detail:"Vuelve a seleccionar archivos usados"});
+  addDivider();
+  addItem("Create Images","image",()=>notify("La generación de imágenes todavía necesita conectar un servicio de imágenes."),{disabled:true,detail:"Generación de imágenes próximamente"});
+  addItem("Thinking","bulb",item=>{
+    thinkingModeEnabled=!thinkingModeEnabled;
+    item.classList.toggle("is-active",thinkingModeEnabled);
+    item.querySelector(".attachment-menu-copy span").textContent=thinkingModeEnabled?"Thinking activado":"Thinking";
+    item.querySelector(".attachment-menu-check")?.remove();
+    if(thinkingModeEnabled){const check=document.createElement("span");check.className="attachment-menu-check";check.textContent="✓";item.append(check);}
+    notify(thinkingModeEnabled?"Modo Thinking activado.":"Modo Thinking desactivado.");
+  },{active:thinkingModeEnabled,detail:"Más atención a preguntas complejas"});
+  addItem("Deep Research","telescope",()=>notify("Deep Research necesita conectar un servicio de búsqueda e investigación."),{disabled:true,detail:"Investigación profunda próximamente"});
+  addDivider();
+  addItem("Projects","folder",()=>{menu.remove();activeAttachmentMenu=null;openProjects();},{detail:"Organiza tus conversaciones"});
+  const limit=document.createElement("div");limit.className="attachment-menu-limit";limit.textContent="MÁXIMO 20 MB POR ARCHIVO";menu.append(limit);
+  document.body.append(menu);
   const rect=button.getBoundingClientRect(),bounds=menu.getBoundingClientRect();
   menu.style.left=Math.max(8,Math.min(innerWidth-bounds.width-8,rect.left))+"px";
   menu.style.top=Math.max(8,Math.min(innerHeight-bounds.height-8,rect.bottom+8))+"px";
-  menu.style.left=Math.max(8,Math.min(innerWidth-234,rect.left))+"px";
   activeAttachmentMenu=menu;
   const dismiss=event=>{if(!menu.contains(event.target)&&event.target!==button){menu.remove();activeAttachmentMenu=null;document.removeEventListener("pointerdown",dismiss);}};
   setTimeout(()=>document.addEventListener("pointerdown",dismiss),0);
