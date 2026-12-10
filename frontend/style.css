@@ -444,3 +444,14 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   .attachment-menu-expanded{width:205px!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}
   .attachment-menu-expanded .attachment-menu-option{min-height:32px}
 }
+
+
+/* Iconos SVG coherentes para el menú de cuenta */
+.account-menu-item{gap:12px;height:40px;font-size:12.5px;transition:background .15s ease,color .15s ease}
+.menu-symbol{width:21px;height:21px;color:#aeb7b1;font-size:0}
+.menu-symbol svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.account-menu-item:hover .menu-symbol{color:#8ed2a9}
+.account-switch .menu-symbol{color:#8ed2a9}
+.logout-item .menu-symbol{color:#d58c8c}
+.logout-item:hover{background:#3a2424;color:#ffb0b0}
+.logout-item:hover .menu-symbol{color:#ffaaaa}
