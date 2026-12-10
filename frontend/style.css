@@ -461,3 +461,12 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .message-actions{gap:2px!important;margin-top:2px!important}
 .message-action{width:26px!important;height:26px!important;margin:0!important;padding:0!important}
 .message-action svg{width:16px!important;height:16px!important}
+
+
+/* Botón flotante para volver al final de la conversación */
+.conversation{position:relative}
+.scroll-bottom-button{position:absolute;right:max(24px,calc((100% - 770px)/2));bottom:94px;z-index:8;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:50%;background:transparent!important;color:#aeb5b0;opacity:.82;cursor:pointer;transition:opacity .16s ease,background .16s ease,color .16s ease}
+.scroll-bottom-button[hidden]{display:none}
+.scroll-bottom-button:hover{background:#ffffff0a!important;color:#fff;opacity:1}
+.scroll-bottom-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.scroll-bottom-button{right:14px;bottom:82px;width:34px;height:34px}}
