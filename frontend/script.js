@@ -688,6 +688,15 @@ function bindForm(formId,inputId){
   });
 }
 document.getElementById("newChatButton").addEventListener("click",newChat);
+const scrollBottomButton=document.getElementById("scrollBottomButton");
+function updateScrollBottomButton(){
+  const away=messages.scrollHeight-messages.clientHeight-messages.scrollTop;
+  scrollBottomButton.hidden=away<110;
+}
+messages.addEventListener("scroll",updateScrollBottomButton,{passive:true});
+scrollBottomButton.addEventListener("click",()=>{
+  messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"});
+});
 const app=document.getElementById("app");
 const sidebarOpenButton=document.getElementById("sidebarOpenButton");
 function setSidebarCollapsed(collapsed){
