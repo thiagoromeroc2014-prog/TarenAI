@@ -805,7 +805,7 @@ function openAttachmentMenu(button){
     menu.append(panel);
   },{detail:"Vuelve a seleccionar archivos usados"});
   addDivider();
-  addItem("Create Images","image",()=>notify("La generación de imágenes todavía necesita conectar un servicio de imágenes."),{disabled:true,detail:"Generación de imágenes próximamente"});
+  addItem("Create Images","image",()=>notify("La generación de imágenes todavía necesita conectar un servicio de imágenes."),{detail:"Servicio de imágenes aún no conectado"});
   addItem("Thinking","bulb",item=>{
     thinkingModeEnabled=!thinkingModeEnabled;
     item.classList.toggle("is-active",thinkingModeEnabled);
@@ -814,7 +814,7 @@ function openAttachmentMenu(button){
     if(thinkingModeEnabled){const check=document.createElement("span");check.className="attachment-menu-check";check.textContent="✓";item.append(check);}
     notify(thinkingModeEnabled?"Modo Thinking activado.":"Modo Thinking desactivado.");
   },{active:thinkingModeEnabled,detail:"Más atención a preguntas complejas"});
-  addItem("Deep Research","telescope",()=>notify("Deep Research necesita conectar un servicio de búsqueda e investigación."),{disabled:true,detail:"Investigación profunda próximamente"});
+  addItem("Deep Research","telescope",()=>notify("Deep Research necesita conectar un servicio de búsqueda e investigación."),{detail:"Servicio de investigación aún no conectado"});
   addDivider();
   addItem("Projects","folder",()=>{menu.remove();activeAttachmentMenu=null;openProjects();},{detail:"Organiza tus conversaciones"});
   const limit=document.createElement("div");limit.className="attachment-menu-limit";limit.textContent="MÁXIMO 20 MB POR ARCHIVO";menu.append(limit);
