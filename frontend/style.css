@@ -68,7 +68,7 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .message-actions{display:flex;gap:8px}
 .read-aloud{border:0;background:transparent;color:#929292;padding:4px 6px;border-radius:6px;font-size:12px}
 .read-aloud:hover{background:#202020;color:#fff}
-.chat-composer-wrap{width:min(770px,calc(100% - 36px));margin:0 auto 18px}
+.chat-composer-wrap{width:min(820px,calc(100% - 28px));margin:0 auto 18px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);background:#252525;color:#eee;border:1px solid #414141;border-radius:9px;padding:10px 15px;font-size:12px;opacity:0;pointer-events:none;transition:.18s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .sidebar.collapsed{width:0;min-width:0;padding-left:0;padding-right:0;overflow:hidden;border:0}
@@ -465,8 +465,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 /* Botón flotante para volver al final de la conversación */
 .conversation{position:relative}
-.scroll-bottom-button{position:absolute;right:max(24px,calc((100% - 770px)/2));bottom:94px;z-index:8;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:50%;background:transparent!important;color:#aeb5b0;opacity:.82;cursor:pointer;transition:opacity .16s ease,background .16s ease,color .16s ease}
+.scroll-bottom-button{position:absolute;right:12px;bottom:72px;z-index:8;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:50%;background:transparent!important;color:#aeb5b0;opacity:.82;cursor:pointer;transition:opacity .16s ease,background .16s ease,color .16s ease}
 .scroll-bottom-button[hidden]{display:none}
 .scroll-bottom-button:hover{background:#ffffff0a!important;color:#fff;opacity:1}
 .scroll-bottom-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:700px){.scroll-bottom-button{right:14px;bottom:82px;width:34px;height:34px}}
+@media(max-width:700px){.chat-composer-wrap{width:calc(100% - 14px)}.scroll-bottom-button{right:10px;bottom:60px;width:34px;height:34px}}
