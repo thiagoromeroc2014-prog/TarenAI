@@ -1,18 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Taren AI — nudo de cuatro ganchos</title>
-  <rect width="64" height="64" rx="14" fill="#050505"/>
-  <g fill="none" stroke="#F5F5F5" stroke-width="6.5" stroke-linecap="butt" stroke-linejoin="round">
-    <path d="M29 29 15.5 15.5C8 8 2.5 20 10 27.5L29 46.5"/>
-    <path d="M35 29 48.5 15.5C56 8 61.5 20 54 27.5L35 46.5"/>
-    <path d="M29 35 15.5 48.5C8 56 20 61.5 27.5 54L46.5 35"/>
-    <path d="M35 35 48.5 48.5C56 56 61.5 44 54 36.5L35 17.5"/>
-  </g>
-  <g fill="none" stroke="#050505" stroke-width="9" stroke-linecap="butt">
-    <path d="M29 29 35 35"/>
-    <path d="M35 29 29 35"/>
-  </g>
-  <g fill="none" stroke="#F5F5F5" stroke-width="6.5" stroke-linecap="round">
-    <path d="M29 29 35 35"/>
-    <path d="M35 29 29 35"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 38">
+  <title>Taren AI — símbolo entrelazado de cuatro ganchos</title>
+  <rect width="43" height="38" rx="5" fill="#000"/>
+  <path fill="#fff" fill-rule="evenodd" d="
+    M9 9 9 12 16 20 12 25 15 29 18 29 26 22 31 26 34 25 35 20 32 16 35 12 35 9 32 6 29 7 26 10 24 9 23 10 24 12 22 14 13 6Z
+    M18 22 20 24 16 27 15 25Z
+    M30 18 32 20 31 23 28 20Z
+    M22 18 24 20 22 22 20 20Z
+    M26 14 28 16 26 18 24 16Z
+    M31 9 32 12 30 14 28 12Z
+    M12 10 13 9 20 16 18 18 12 12Z
+  "/>
 </svg>
