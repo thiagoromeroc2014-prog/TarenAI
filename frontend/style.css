@@ -455,3 +455,9 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .logout-item .menu-symbol{color:#d58c8c}
 .logout-item:hover{background:#3a2424;color:#ffb0b0}
 .logout-item:hover .menu-symbol{color:#ffaaaa}
+
+
+/* Reacciones y acciones de cada respuesta más juntas */
+.message-actions{gap:2px!important;margin-top:2px!important}
+.message-action{width:26px!important;height:26px!important;margin:0!important;padding:0!important}
+.message-action svg{width:16px!important;height:16px!important}
