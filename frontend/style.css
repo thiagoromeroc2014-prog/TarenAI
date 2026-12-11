@@ -473,7 +473,7 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 .think-button.is-active{color:#f2f2f2;background:#ffffff12;border-radius:8px;padding:5px 8px}
 
-.composer-mode-menu{position:fixed;z-index:2147483100;min-width:142px;padding:5px;background:rgba( thirty,30,30,.98);background:#242424;border:1px solid #414141;border-radius:12px;box-shadow:0 12px 32px #0009;display:flex;flex-direction:column;gap:3px}
+.composer-mode-menu{position:fixed;z-index:2147483100;min-width:142px;padding:5px;background:#242424;border:1px solid #414141;border-radius:12px;box-shadow:0 12px 32px #0009;display:flex;flex-direction:column;gap:3px}
 .composer-mode-option{height:36px;padding:0 10px;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;background:transparent;color:#eee;text-align:left;font-size:13px;cursor:pointer}
 .composer-mode-option:hover{background:#ffffff12}
 .composer-mode-option svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
