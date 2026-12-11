@@ -24,18 +24,63 @@ let pendingEmail="";
 let pendingAttachments=[];
 let recentAttachments=[];
 let thinkingModeEnabled=false;
-function setThinkingMode(enabled){
-  thinkingModeEnabled=!!enabled;
+let codeModeEnabled=false;
+let composerModeMenu=null;
+function setComposerMode(mode){
+  thinkingModeEnabled=mode==="think";
+  codeModeEnabled=mode==="code";
   document.querySelectorAll(".think-button").forEach(button=>{
-    button.classList.toggle("is-active",thinkingModeEnabled);
-    button.setAttribute("aria-pressed",String(thinkingModeEnabled));
-    button.title=thinkingModeEnabled?"Pensar activado":"Pensar";
+    const label=button.querySelector("span");
+    if(label)label.textContent=codeModeEnabled?"Code":"Pensar";
+    button.classList.toggle("is-active",thinkingModeEnabled||codeModeEnabled);
+    button.classList.toggle("is-code",codeModeEnabled);
+    button.setAttribute("aria-pressed",String(thinkingModeEnabled||codeModeEnabled));
+    button.title=codeModeEnabled?"Modo Code activado":thinkingModeEnabled?"Modo Pensar activado":"Elegir modo";
+    const svg=button.querySelector("svg");
+    if(svg)svg.innerHTML=codeModeEnabled
+      ?'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'
+      :'<path d="M9 3a4 4 0 0 0-4 4 4 4 0 0 0 0 8 4 4 0 0 0 4 4M15 3a4 4 0 0 1 4 4 4 4 0 0 1 0 8 4 4 0 0 1-4 4M9 3v18M15 3v18"/>';
   });
+}
+function closeComposerModeMenu(){
+  composerModeMenu?.remove();
+  composerModeMenu=null;
+}
+function openComposerModeMenu(button){
+  closeComposerModeMenu();
+  const menu=document.createElement("div");
+  menu.className="composer-mode-menu";
+  const options=[
+    {mode:"code",label:"Code",icon:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'},
+    {mode:"think",label:"Pensar",icon:'<path d="M9 3a4 4 0 0 0-4 4 4 4 0 0 0 0 8 4 4 0 0 0 4 4M15 3a4 4 0 0 1 4 4 4 4 0 0 1 0 8 4 4 0 0 1-4 4M9 3v18M15 3v18"/>'}
+  ];
+  options.forEach(option=>{
+    const item=document.createElement("button");
+    item.type="button";
+    item.className="composer-mode-option"+((option.mode==="code"&&codeModeEnabled)||(option.mode==="think"&&thinkingModeEnabled)?" is-active":"");
+    item.innerHTML='<svg viewBox="0 0 24 24">'+option.icon+'</svg><span>'+option.label+'</span>';
+    item.addEventListener("click",event=>{
+      event.preventDefault();event.stopPropagation();
+      setComposerMode(option.mode);closeComposerModeMenu();
+    });
+    menu.append(item);
+  });
+  document.body.append(menu);
+  const rect=button.getBoundingClientRect(),box=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(innerWidth-box.width-8,rect.left+rect.width-box.width))+"px";
+  menu.style.top=Math.max(8,rect.top-box.height-9)+"px";
+  composerModeMenu=menu;
+  const dismiss=event=>{
+    if(!menu.contains(event.target)&&!button.contains(event.target)){
+      closeComposerModeMenu();document.removeEventListener("pointerdown",dismiss);
+    }
+  };
+  setTimeout(()=>document.addEventListener("pointerdown",dismiss),0);
 }
 document.querySelectorAll(".think-button").forEach(button=>{
   button.addEventListener("click",event=>{
-    event.preventDefault();
-    setThinkingMode(!thinkingModeEnabled);
+    event.preventDefault();event.stopPropagation();
+    openComposerModeMenu(button);
   });
 });
 try{recentAttachments=JSON.parse(localStorage.getItem('taren_recent_attachments')||'[]').slice(0,8);}catch{recentAttachments=[];}
@@ -659,7 +704,7 @@ async function sendMessage(input,options={}){
     await readStream(await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
-      body:JSON.stringify({message:(thinkingModeEnabled?"Responde en modo de análisis cuidadoso: revisa los detalles, comprueba los pasos y explica claramente la conclusión sin revelar razonamiento interno.\\n\\n":"")+(text||"Analiza los archivos adjuntos y ayúdame con ellos."),history,saved_context:savedContext,attachments:attachments.map(({name,mime_type,data})=>({name,mime_type,data}))})
+      body:JSON.stringify({message:(codeModeEnabled?"Actúa en modo Code: ayuda a programar, crear y depurar código. Cuando corresponda, entrega soluciones completas, ejecutables y bien explicadas; usa bloques de código con el lenguaje correcto.\\n\\n":thinkingModeEnabled?"Responde en modo de análisis cuidadoso: revisa los detalles, comprueba los pasos y explica claramente la conclusión sin revelar razonamiento interno.\\n\\n":"")+(text||"Analiza los archivos adjuntos y ayúdame con ellos."),history,saved_context:savedContext,attachments:attachments.map(({name,mime_type,data})=>({name,mime_type,data}))})
     }),piece=>{
       if(!answer){thinking.classList.add("finished");assistant.wrap.classList.remove("is-thinking");}
       answer+=piece;
@@ -830,7 +875,7 @@ function openAttachmentMenu(button){
   addDivider();
   addItem("Create Images","image",()=>notify("La generación de imágenes todavía necesita conectar un servicio de imágenes."),{detail:"Servicio de imágenes aún no conectado"});
   addItem("Pensar","bulb",()=>{
-    setThinkingMode(!thinkingModeEnabled);
+    setComposerMode(thinkingModeEnabled?"normal":"think");
     menu.remove();activeAttachmentMenu=null;
     notify(thinkingModeEnabled?"Pensar activado.":"Pensar desactivado.");
   },{active:thinkingModeEnabled,detail:"Activa el modo Pensar del cuadro de escritura"});
