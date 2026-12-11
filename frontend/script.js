@@ -30,16 +30,11 @@ function setComposerMode(mode){
   thinkingModeEnabled=mode==="think";
   codeModeEnabled=mode==="code";
   document.querySelectorAll(".think-button").forEach(button=>{
-    const label=button.querySelector("span");
-    if(label)label.textContent=codeModeEnabled?"Code":"Pensar";
     button.classList.toggle("is-active",thinkingModeEnabled||codeModeEnabled);
     button.classList.toggle("is-code",codeModeEnabled);
     button.setAttribute("aria-pressed",String(thinkingModeEnabled||codeModeEnabled));
-    button.title=codeModeEnabled?"Modo Code activado":thinkingModeEnabled?"Modo Pensar activado":"Elegir modo";
-    const svg=button.querySelector("svg");
-    if(svg)svg.innerHTML=codeModeEnabled
-      ?'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'
-      :'<path d="M9 3a4 4 0 0 0-4 4 4 4 0 0 0 0 8 4 4 0 0 0 4 4M15 3a4 4 0 0 1 4 4 4 4 0 0 1 0 8 4 4 0 0 1-4 4M9 3v18M15 3v18"/>';
+    button.title="More";
+
   });
 }
 function closeComposerModeMenu(){
